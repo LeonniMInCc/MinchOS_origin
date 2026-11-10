@@ -1,0 +1,19 @@
+[0] 00hello_world base=0x80400000 size=5016
+[1] 01yield_a base=0x80420000 size=9163
+[2] 02yield_b base=0x80440000 size=9163
+[3] 03yield_c base=0x80460000 size=9163
+[4] 04power_hog base=0x80480000 size=8893
+[5] 07bad_syscall_arg base=0x804a0000 size=9411
+[6] 08bad_instruction base=0x804c0000 size=4773
+[7] 09bad_address base=0x804e0000 size=4757
+内核镜像: os/target/riscv64gc-unknown-none-elf/release/os.bin  (103360 字节)
+    Finished `release` profile [optimized + debuginfo] target(s) in 0.00s
+    Finished `release` profile [optimized + debuginfo] target(s) in 0.00s
+    Finished `release` profile [optimized + debuginfo] target(s) in 0.00s
+    Finished `release` profile [optimized + debuginfo] target(s) in 0.00s
+    Finished `release` profile [optimized + debuginfo] target(s) in 0.00s
+    Finished `release` profile [optimized + debuginfo] target(s) in 0.00s
+    Finished `release` profile [optimized + debuginfo] target(s) in 0.00s
+    Finished `release` profile [optimized + debuginfo] target(s) in 0.00s
+   Compiling os v0.4.0 (/home/dynamit/.hermes/cache/scratch/ch04-exercises-qctc2kco/cache/os)
+    Finished `release` profile [optimized + debuginfo] target(s) in 0.27s

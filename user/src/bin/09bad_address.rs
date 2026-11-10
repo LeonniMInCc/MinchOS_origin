@@ -25,7 +25,8 @@ pub fn main() -> i32 {
     println!("我要往地址 0x0 写一个字节。");
 
     unsafe {
-        (0x0 as *mut u8).write_volatile(0x42);
+        // 用汇编构造硬件错误，避免 Rust 空指针访问的未定义行为。
+        core::arch::asm!("sb {value}, 0(zero)", value = in(reg) 0x42usize, options(nostack));
     }
 
     println!("如果你看到这行，说明写成功了 —— 那说明地址 0 是可写的。");

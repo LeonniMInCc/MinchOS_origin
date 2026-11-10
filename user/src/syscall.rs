@@ -10,6 +10,17 @@ use core::arch::asm;
 const SYSCALL_WRITE: usize = 64;
 const SYSCALL_EXIT: usize = 93;
 
+pub fn yield_now() -> isize {
+    syscall(124, [0; 3])
+}
+/// 读取启动后的毫秒数；兼容第3章导出的函数名。
+pub fn sys_get_time() -> usize {
+    syscall(169, [0; 3]) as usize
+}
+pub fn get_time() -> isize {
+    sys_get_time() as isize
+}
+
 /// 执行一次系统调用。
 ///
 /// `ecall` 会触发一次同步异常，把 CPU 从 U 态切到 S 态，
@@ -33,10 +44,7 @@ fn syscall(id: usize, args: [usize; 3]) -> isize {
 
 /// 把缓冲区写到文件描述符 `fd`。返回写出的字节数，失败返回负数。
 pub fn sys_write(fd: usize, buffer: &[u8]) -> isize {
-    syscall(
-        SYSCALL_WRITE,
-        [fd, buffer.as_ptr() as usize, buffer.len()],
-    )
+    syscall(SYSCALL_WRITE, [fd, buffer.as_ptr() as usize, buffer.len()])
 }
 
 /// 裸的 write，可以传任意地址 —— 专门用来测试内核的参数校验。

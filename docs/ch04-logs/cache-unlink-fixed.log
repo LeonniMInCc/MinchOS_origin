@@ -1,0 +1,3 @@
+   Compiling user_lib v0.1.0 (/home/dynamit/.hermes/cache/scratch/ch04-exercises-qctc2kco/cache/user)
+    Finished `release` profile [optimized + debuginfo] target(s) in 0.04s
+after unlink ELF entry=0x80420000

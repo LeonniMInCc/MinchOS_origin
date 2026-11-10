@@ -1,0 +1,11 @@
+The target architecture is set to "riscv:rv64".
+0x0000000000001000 in ?? ()
+Breakpoint 1 at 0x8020006c
+
+Breakpoint 1, 0x000000008020006c in __restore ()
+BEFORE sp=0x802abef0 a0=0x80229f58
+=> 0x8020006c <__restore>:	mv	sp,a0
+0x000000008020006e in __restore ()
+AFTER sp=0x80229f58 a0=0x80229f58
+CHANGED=1 COPIED_A0=1
+[Inferior 1 (process 1) detached]

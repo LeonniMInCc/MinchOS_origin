@@ -1,0 +1,27 @@
+   Compiling user_lib v0.1.0 (/home/dynamit/项目/MinchOS1/ccnuos-campus/user)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.03s
+[0] 00hello_world base=0x80400000 size=11225
+   Compiling user_lib v0.1.0 (/home/dynamit/项目/MinchOS1/ccnuos-campus/user)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.04s
+[1] 01yield_a base=0x80420000 size=11699
+   Compiling user_lib v0.1.0 (/home/dynamit/项目/MinchOS1/ccnuos-campus/user)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.03s
+[2] 02yield_b base=0x80440000 size=11699
+   Compiling user_lib v0.1.0 (/home/dynamit/项目/MinchOS1/ccnuos-campus/user)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.03s
+[3] 03yield_c base=0x80460000 size=11707
+   Compiling user_lib v0.1.0 (/home/dynamit/项目/MinchOS1/ccnuos-campus/user)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.03s
+[4] 04power_hog base=0x80480000 size=10915
+   Compiling user_lib v0.1.0 (/home/dynamit/项目/MinchOS1/ccnuos-campus/user)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.03s
+[5] 07bad_syscall_arg base=0x804a0000 size=11259
+   Compiling user_lib v0.1.0 (/home/dynamit/项目/MinchOS1/ccnuos-campus/user)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.03s
+[6] 08bad_instruction base=0x804c0000 size=10754
+   Compiling user_lib v0.1.0 (/home/dynamit/项目/MinchOS1/ccnuos-campus/user)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.03s
+[7] 09bad_address base=0x804e0000 size=10746
+   Compiling os v0.4.0 (/home/dynamit/项目/MinchOS1/ccnuos-campus/os)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.09s
+内核镜像: os/target/riscv64gc-unknown-none-elf/debug/os.bin  (170176 字节)

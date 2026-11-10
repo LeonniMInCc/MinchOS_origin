@@ -56,6 +56,7 @@ SECTIONS
     ebss = .;
 
     ekernel = .;
+    ASSERT(ekernel <= 0x80400000, "kernel overlaps user slots")
 
     /DISCARD/ : {
         *(.eh_frame)

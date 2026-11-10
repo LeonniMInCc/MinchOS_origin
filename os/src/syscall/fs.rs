@@ -3,7 +3,7 @@
 //! 第 3 周只有 `write`，而且只认标准输出。第 10 周会把它扩展成
 //! 真正的文件描述符表，第 13 周接上文件系统。
 
-use crate::batch::is_user_accessible;
+use crate::task::is_user_accessible;
 
 /// 标准输出的文件描述符。
 const FD_STDOUT: usize = 1;

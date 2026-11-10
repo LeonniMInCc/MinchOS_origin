@@ -27,7 +27,7 @@ pub mod console;
 mod lang_items;
 pub mod syscall;
 
-pub use syscall::{sys_exit, sys_write, sys_write_raw};
+pub use syscall::{get_time, sys_exit, sys_get_time, sys_write, sys_write_raw, yield_now};
 
 /// 用户程序的真正入口。
 ///

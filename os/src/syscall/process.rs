@@ -1,21 +1,17 @@
-//! 进程相关的系统调用。
-//!
-//! 第 3 周是批处理系统：程序一个接一个跑，`exit` 就意味着"换下一个"。
-//! 第 9 周引入真正的进程模型后，`exit` 会变成"通知父进程、回收资源、
-//! 变成僵尸等待被 wait"。
-
-use crate::batch::run_next_app;
-
-/// `exit(code)` —— 用户程序主动退出。
-///
-/// 返回类型是 `!`：这个调用永远不会返回到用户程序。
-/// [`run_next_app`] 会直接 `__restore` 到下一个程序，
-/// 当前程序的执行流就此终止。
-pub fn sys_exit(exit_code: i32) -> ! {
-    if exit_code == 0 {
-        info!("用户程序正常退出，退出码 {}", exit_code);
-    } else {
-        warn!("用户程序退出，退出码 {}", exit_code);
+//! 协作式任务系统调用。
+pub fn sys_exit(code: i32) -> ! {
+    crate::task::exit_current_and_run_next(code)
+}
+pub fn sys_yield() -> isize {
+    crate::task::suspend_current_and_run_next();
+    0
+}
+/// QEMU virt 的 timebase 为 10 MHz；保留第3章 syscall 169 返回毫秒的接口。
+/// SBI TIME 是设置闹钟而非读时钟，不可拿来读时间。
+pub fn sys_get_time() -> isize {
+    let ticks: usize;
+    unsafe {
+        core::arch::asm!("rdtime {}", out(reg) ticks, options(nomem, nostack));
     }
-    run_next_app()
+    (ticks / 10_000) as isize
 }

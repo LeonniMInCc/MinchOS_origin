@@ -20,10 +20,17 @@ const KERNEL_TEXT: usize = 0x8020_0000;
 
 #[no_mangle]
 pub fn main() -> i32 {
+    // 当前是槽 5；即使 hello 已退出，槽 0 也不是我们的缓冲区。
+    assert_eq!(sys_write_raw(1, 0x8040_0000, 8), -1);
+    assert_eq!(sys_write_raw(1, 0x804a_0000 + 0x20000 - 1, 2), -1);
+    println!("跨任务槽指针被拒绝");
     println!("我要试着让内核把它自己的内存打印给我看。");
 
     let ret = sys_write_raw(1, KERNEL_TEXT, 64);
-    println!("sys_write(fd=1, buf={:#x}, len=64) 返回 {}", KERNEL_TEXT, ret);
+    println!(
+        "sys_write(fd=1, buf={:#x}, len=64) 返回 {}",
+        KERNEL_TEXT, ret
+    );
 
     if ret < 0 {
         println!("被内核拒绝了 —— 这是正确的行为。");

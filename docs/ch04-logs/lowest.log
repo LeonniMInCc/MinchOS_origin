@@ -1,0 +1,152 @@
+
+OpenSBI v1.8.1
+   ____                    _____ ____ _____
+  / __ \                  / ____|  _ \_   _|
+ | |  | |_ __   ___ _ __ | (___ | |_) || |
+ | |  | | '_ \ / _ \ '_ \ \___ \|  _ < | |
+ | |__| | |_) |  __/ | | |____) | |_) || |_
+  \____/| .__/ \___|_| |_|_____/|____/_____|
+        | |
+        |_|
+
+Platform Name               : riscv-virtio,qemu
+Platform Features           : medeleg
+Platform HART Count         : 1
+Platform HART Protection    : pmp
+Platform IPI Device         : aclint-mswi
+Platform Timer Device       : aclint-mtimer @ 10000000Hz
+Platform Console Device     : uart8250
+Platform HSM Device         : ---
+Platform PMU Device         : ---
+Platform Reboot Device      : syscon-reboot
+Platform Shutdown Device    : syscon-poweroff
+Platform Suspend Device     : ---
+Platform CPPC Device        : ---
+Firmware Base               : 0x80000000
+Firmware Size               : 321 KB
+Firmware RW Offset          : 0x40000
+Firmware RW Size            : 65 KB
+Firmware Heap Offset        : 0x47000
+Firmware Heap Size          : 37 KB (total), 0 KB (reserved), 12 KB (used), 23 KB (free)
+Firmware Scratch Size       : 4096 B (total), 1464 B (used), 2632 B (free)
+Runtime SBI Version         : 3.0
+Standard SBI Extensions     : time,rfnc,ipi,base,hsm,srst,pmu,dbcn,fwft,legacy,dbtr,sse
+Experimental SBI Extensions : none
+
+Domain0 Name                : root
+Domain0 Boot HART           : 0
+Domain0 HARTs               : 0*
+Domain0 Region00            : 0x0000000080040000-0x000000008005ffff M: (F,R,W) S/U: ()
+Domain0 Region01            : 0x0000000080000000-0x000000008003ffff M: (F,R,X) S/U: ()
+Domain0 Region02            : 0x0000000000100000-0x0000000000100fff M: (I,R,W) S/U: (R,W)
+Domain0 Region03            : 0x0000000010000000-0x0000000010000fff M: (I,R,W) S/U: (R,W)
+Domain0 Region04            : 0x0000000002000000-0x000000000200ffff M: (I,R,W) S/U: ()
+Domain0 Region05            : 0x000000000c400000-0x000000000c5fffff M: (I,R,W) S/U: (R,W)
+Domain0 Region06            : 0x000000000c000000-0x000000000c3fffff M: (I,R,W) S/U: (R,W)
+Domain0 Region07            : 0x0000000000000000-0xffffffffffffffff M: () S/U: (R,W,X)
+Domain0 Next Address        : 0x0000000080200000
+Domain0 Next Arg1           : 0x0000000087e00000
+Domain0 Next Mode           : S-mode
+Domain0 SysReset            : yes
+Domain0 SysSuspend          : yes
+
+Boot HART ID                : 0
+Boot HART Domain            : root
+Boot HART Priv Version      : v1.12
+Boot HART Base ISA          : rv64imafdch
+Boot HART ISA Extensions    : sstc,zicntr,zihpm,zicboz,zicbom,sdtrig,svadu
+Boot HART PMP Count         : 16
+Boot HART PMP Granularity   : 2 bits
+Boot HART PMP Address Bits  : 54
+Boot HART MHPM Info         : 16 (0x0007fff8)
+Boot HART Debug Triggers    : 2 triggers
+Boot HART MIDELEG           : 0x0000000000001666
+Boot HART MEDELEG           : 0x0000000000f4b509
+
+   ____   ____  _   _  _   _   ___   ____
+  / ___| / ___|| \ | || | | | / _ \ / ___|
+ | |    | |    |  \| || | | || | | |\___ \
+ | |___ | |___ | |\  || |_| || |_| | ___) |
+  \____| \____||_| \_| \___/  \___/ |____/
+
+       CCNUOS v0.4.0 — RISC-V 64 (SV39) 教学操作系统
+       第四周：多道程序 / 协作式轮转调度
+
+[INFO ] 内核已进入 S 态，启动栈可用，.bss 已清零
+[INFO ] 内核内存布局：
+[INFO ]   .text            [0x0080200000, 0x0080207000)    28672 B  (  28 KiB)
+[INFO ]   .rodata          [0x0080207000, 0x008020a000)    12288 B  (  12 KiB)
+[INFO ]   .data            [0x008020a000, 0x008021a000)    65536 B  (  64 KiB)
+[INFO ]   .bss             [0x008022a000, 0x00802eb000)   790528 B  ( 772 KiB)
+[INFO ]   boot_stack       [0x008021a000, 0x008022a000)    65536 B  (  64 KiB)
+[INFO ]   kernel total     [0x0080200000, 0x00802eb000)  共 940 KiB
+[INFO ] 内核堆就绪：[0x008022a000, 0x00802aa000)  512 KiB
+[INFO ] 堆自检通过：容量 512 KiB，峰值占用 6680 B，释放后回落至 0 B
+[INFO ] trap 入口已设置：stvec = 0x8020007c
+[INFO ] 装载任务 0：base=0x80400000, size=5016, ksp=0x802abef0, usp=0x802cc000
+[INFO ] 装载任务 1：base=0x80420000, size=9168, ksp=0x802adef0, usp=0x802ce000
+[INFO ] 装载任务 2：base=0x80440000, size=9168, ksp=0x802afef0, usp=0x802d0000
+[INFO ] 装载任务 3：base=0x80460000, size=9168, ksp=0x802b1ef0, usp=0x802d2000
+[INFO ] 装载任务 4：base=0x80480000, size=8896, ksp=0x802b3ef0, usp=0x802d4000
+[INFO ] 装载任务 5：base=0x804a0000, size=9416, ksp=0x802b5ef0, usp=0x802d6000
+[INFO ] 装载任务 6：base=0x804c0000, size=4776, ksp=0x802b7ef0, usp=0x802d8000
+[INFO ] 装载任务 7：base=0x804e0000, size=4757, ksp=0x802b9ef0, usp=0x802da000
+[INFO ] 任务管理器就绪：8 个任务，协作式轮转调度
+你好，我是跑在 U 态的第一个用户程序。
+我刚才那句话，是通过 ecall 请内核帮我打印的。
+不换行的输出也能用，拼接正常。
+clock: 42 -> 43 ms
+现在我要 exit(0) 了。
+[INFO ] 任务 0 退出，退出码 0
+[INFO ] switch 0 -> 1 (#1 )
+[A] 第 0 轮 —— 让出 CPU
+[A] 第 1 轮 —— 让出 CPU
+[A] 第 2 轮 —— 让出 CPU
+[A] 第 3 轮 —— 让出 CPU
+[A] 四轮跑完，隔离完好
+[INFO ] 任务 1 退出，退出码 0
+[INFO ] switch 1 -> 2 (#2 )
+[B] 第 0 轮 —— 让出 CPU
+[B] 第 1 轮 —— 让出 CPU
+[B] 第 2 轮 —— 让出 CPU
+[B] 第 3 轮 —— 让出 CPU
+[B] 四轮跑完，隔离完好
+[INFO ] 任务 2 退出，退出码 0
+[INFO ] switch 2 -> 3 (#3 )
+[C] 第 0 轮 —— 让出 CPU
+[C] 第 1 轮 —— 让出 CPU
+[C] 第 2 轮 —— 让出 CPU
+[C] 第 3 轮 —— 让出 CPU
+[C] 四轮跑完，隔离完好
+[INFO ] 任务 3 退出，退出码 0
+[INFO ] switch 3 -> 4 (#4 )
+[霸占者] 连算 30000 次乘法，中途不 yield。
+[霸占者] 3^10000 mod 998244353 = 942248388
+[霸占者] 3^20000 mod 998244353 = 692358339
+[霸占者] 3^30000 mod 998244353 = 813516892
+[霸占者] 算完了，现在才轮到别人。
+[INFO ] 任务 4 退出，退出码 0
+[INFO ] switch 4 -> 5 (#5 )
+[ERROR] sys_write：用户程序传来了越界的缓冲区 ptr=0x80400000 len=8，拒绝
+[ERROR] sys_write：用户程序传来了越界的缓冲区 ptr=0x804bffff len=2，拒绝
+跨任务槽指针被拒绝
+我要试着让内核把它自己的内存打印给我看。
+[ERROR] sys_write：用户程序传来了越界的缓冲区 ptr=0x80200000 len=64，拒绝
+sys_write(fd=1, buf=0x80200000, len=64) 返回 -1
+被内核拒绝了 —— 这是正确的行为。
+[ERROR] sys_write：用户程序传来了越界的缓冲区 ptr=0xfffffffffffffff7 len=64，拒绝
+sys_write(buf=0xfffffffffffffff7, len=64) 返回 -1
+溢出参数也被挡住了。
+[INFO ] 任务 5 退出，退出码 0
+[INFO ] switch 5 -> 6 (#6 )
+我要执行一条 S 态特权指令 sret，试图提权。
+system_opcode_insn: Invalid opcode for CSR read/write instruction[ERROR] 用户程序执行了非法指令，指令编码 0x10200073，位于 0x804c0050 —— 杀掉，换下一个
+[INFO ] 任务 6 退出，退出码 -1
+[INFO ] switch 6 -> 7 (#7 )
+我要往地址 0x0 写一个字节。
+[ERROR] 用户程序访存出错：StoreFault，地址 0x0，指令位于 0x804e0054 —— 杀掉，换下一个
+[INFO ] 任务 7 退出，退出码 -1
+[INFO ] 总切换次数：7（不含启动及同任务继续）
+[INFO ] 没有就绪任务了，全部执行完毕，关机
+
+HOST: timed_out=False, returncode=0

@@ -89,14 +89,13 @@ __alltraps:
 #
 # 有两种进入方式，它们走的是同一段代码 —— 这正是设计的精妙之处：
 #
-#   1) 从 trap_handler 自然落下来，a0 = 刚处理完的 TrapContext
-#   2) 被 batch::run_next_app 直接调用，a0 = 伪造的初始 TrapContext
+#   1) 从 trap_handler 自然落下来，sp 仍指向 TrapContext
+#   2) __switch ret 到这里，sp 从 TaskContext 加载，指向初始 TrapContext
 #
 # 第 2 种就是"启动一个用户程序"。我们不需要另写一套进入用户态的逻辑，
 # 只要伪造一份"仿佛刚从用户态陷入"的现场，再走一遍返回流程就行了。
 __restore:
-    # a0 指向要恢复的 TrapContext，把 sp 指过去
-    mv sp, a0
+    # sp 已由 trap_handler 的 ABI 或 __switch 设置，不能使用 a0。
 
     # --- 先恢复 CSR ---
     # 必须赶在恢复通用寄存器之前，因为这里要用 t0/t1/t2 当中转

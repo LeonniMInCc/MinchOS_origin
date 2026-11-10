@@ -1,0 +1,27 @@
+{
+  "total": 25,
+  "earned": 0,
+  "failed_checks": 1,
+  "pass": false,
+  "chapters": [
+    {
+      "chapter": 4,
+      "name": "多道程序",
+      "tag": "v0.4",
+      "points": 25,
+      "earned": 0,
+      "checks": [
+        {
+          "name": "三个任务交替执行，各自的状态精确保留",
+          "type": "run",
+          "points": 25,
+          "earned": 0,
+          "fails": [
+            "缺少应有的输出：'页帧核对'",
+            "缺少应有的输出：'无泄漏'"
+          ]
+        }
+      ]
+    }
+  ]
+}
