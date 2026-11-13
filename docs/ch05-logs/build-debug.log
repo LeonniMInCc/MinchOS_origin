@@ -1,0 +1,33 @@
+[0] 00hello_world base=0x80400000 size=16375
+[1] 01yield_a base=0x80420000 size=16827
+[2] 02yield_b base=0x80440000 size=16835
+[3] 03yield_c base=0x80460000 size=16835
+[4] 04spin_x base=0x80480000 size=16467
+[5] 05spin_y base=0x804a0000 size=16451
+[6] 06timer base=0x804c0000 size=15927
+[7] 07bad_syscall_arg base=0x804e0000 size=16427
+[8] 08bad_instruction base=0x80500000 size=11799
+[9] 09bad_address base=0x80520000 size=11791
+内核镜像: os/target/riscv64gc-unknown-none-elf/debug/os.bin  (235896 字节)
+   Compiling user_lib v0.1.0 (/home/dynamit/项目/MinchOS1/ccnuos-campus/user)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.03s
+   Compiling user_lib v0.1.0 (/home/dynamit/项目/MinchOS1/ccnuos-campus/user)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.03s
+   Compiling user_lib v0.1.0 (/home/dynamit/项目/MinchOS1/ccnuos-campus/user)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.03s
+   Compiling user_lib v0.1.0 (/home/dynamit/项目/MinchOS1/ccnuos-campus/user)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.03s
+   Compiling user_lib v0.1.0 (/home/dynamit/项目/MinchOS1/ccnuos-campus/user)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.03s
+   Compiling user_lib v0.1.0 (/home/dynamit/项目/MinchOS1/ccnuos-campus/user)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.03s
+   Compiling user_lib v0.1.0 (/home/dynamit/项目/MinchOS1/ccnuos-campus/user)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.02s
+   Compiling user_lib v0.1.0 (/home/dynamit/项目/MinchOS1/ccnuos-campus/user)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.03s
+   Compiling user_lib v0.1.0 (/home/dynamit/项目/MinchOS1/ccnuos-campus/user)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.02s
+   Compiling user_lib v0.1.0 (/home/dynamit/项目/MinchOS1/ccnuos-campus/user)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.02s
+   Compiling os v0.4.0 (/home/dynamit/项目/MinchOS1/ccnuos-campus/os)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.09s

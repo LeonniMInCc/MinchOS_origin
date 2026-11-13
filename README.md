@@ -13,9 +13,13 @@
 | ✅ 第 2 周 (`v0.2`) | 伙伴系统堆分配器，`Box`/`Vec`/`String`/`BTreeMap` 可用 |
 | ✅ 第 3 周 (`v0.3`) | 特权级切换、Trap 处理、系统调用、批处理运行 5 个用户程序 |
 | ✅ 第 4 周 (`v0.4`) | 多道程序、`__switch` 任务切换、`sys_yield` 协作式轮转 |
-| ⬜ 第 5 周 | 时钟中断、时间片轮转、抢占式调度 |
+| ✅ 第 5 周（当前工作树） | 10 ms 时钟抢占、非让出 X/Y、独立抢占/yield 计数；release/debug 与六项练习已验证 |
 
 完整计划见 [ROADMAP.md](ROADMAP.md)。
+
+第 5 章实现、复现实验及真实日志索引见 [docs/ch05.md](docs/ch05.md)。
+注意：未修改的 `origin/main` 判题器实测 **0/25**，两条检查都仅缺后续章节的
+全局“页帧核对 / 无泄漏”输出；本章专属要求已满足。没有伪造这些标记，也没有提交或推送。
 
 ## 快速开始
 
@@ -73,7 +77,7 @@ ccnuos/
         ├── lang_items.rs   panic handler
         ├── sync.rs         UPSafeCell：单核下的内部可变性
         ├── csr.rs          RISC-V 控制状态寄存器访问
-        ├── loader.rs       把全部用户程序装入各自槽位
+        ├── timer.rs        rdtime、SBI TIME、100 Hz 时钟
         ├── mm/
         │   └── heap_allocator.rs   伙伴系统分配器 + #[global_allocator]
         ├── trap/
@@ -81,13 +85,12 @@ ccnuos/
         │   └── context.rs  TrapContext（34 个寄存器，硬件随时打断）
         ├── task/
         │   ├── switch.S    手写的 __switch
-        │   ├── context.rs  TaskContext（14 个寄存器，借力调用约定）
-        │   └── tcb.rs      任务控制块
+        │   └── mod.rs      定址装载、TaskContext、任务状态与统一轮转调度
         └── syscall/        系统调用分派
 
 user/                     用户程序（独立 crate）
 ├── src/lib.rs            最小运行库：_start、clear_bss、println!
-└── src/bin/              8 个用户程序，含 3 个故意作恶的
+└── src/bin/              10 个用户程序，含 X/Y 计算、计时及 3 个故障测试
 
 tools/build-user.py       逐个编译用户程序，每个链接到不同基址
                           （没有分页的代价，第 7 周后可退休）

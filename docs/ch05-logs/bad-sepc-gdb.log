@@ -1,0 +1,22 @@
+The target architecture is set to "riscv:rv64".
+0x0000000000001000 in ?? ()
+Breakpoint 1 at 0x80201cb4: file src/trap/mod.rs, line 49.
+
+Breakpoint 1, os::trap::trap_handler (cx=0x802bbef0 <os::task::KSTACKS+40688>) at src/trap/mod.rs:49
+49	pub fn trap_handler(cx: &mut TrapContext) -> &mut TrapContext {
+Warning: the current language does not match this frame.
+BEFORE frame=802bbef0 sepc=8048008c
+   0x8048008c:	slli	a3,a0,0x1
+   0x80480090:	add	a0,a0,a3
+   0x80480092:	addi	a0,a0,1
+   0x80480094:	sd	a0,16(sp)
+Hardware watchpoint 2: *(unsigned long*)($frame+264)
+
+Hardware watchpoint 2: *(unsigned long*)($frame+264)
+
+Old value = 2152202380
+New value = 2152202384
+os::trap::trap_handler (cx=0x802bbef0 <os::task::KSTACKS+40688>) at src/trap/mod.rs:57
+57	            crate::timer::set_next_trigger();
+AFTER sepc=80480090 DELTA=4
+[Inferior 1 (process 1) detached]

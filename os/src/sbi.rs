@@ -55,6 +55,12 @@ pub fn console_putchar(c: usize) {
     sbi_call(EID_LEGACY_CONSOLE_PUTCHAR, 0, c, 0, 0);
 }
 
+/// SBI v0.2 TIME extension, FID 0; RV64 absolute time ticks.
+pub fn set_timer(deadline: usize) {
+    let (error, _) = sbi_call(0x5449_4d45, 0, deadline, 0, 0);
+    assert_eq!(error, 0, "SBI TIME set_timer failed");
+}
+
 /// 关机。`failure` 为真时告诉固件这是一次异常退出。
 ///
 /// 优先用 SRST 扩展；老固件上 SRST 会返回 `ERR_NOT_SUPPORTED`，

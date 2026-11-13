@@ -83,6 +83,8 @@ define_csr!(
     sscratch
 );
 
+define_csr!(sie);
+
 /// `sstatus` 里我们关心的几个位。
 pub mod sstatus_bits {
     /// Supervisor Previous Privilege：记录进入 S 态之前处于哪个特权级。

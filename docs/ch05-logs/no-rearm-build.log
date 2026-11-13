@@ -1,0 +1,33 @@
+[0] 00hello_world base=0x80400000 size=9312
+[1] 01yield_a base=0x80420000 size=9363
+[2] 02yield_b base=0x80440000 size=9363
+[3] 03yield_c base=0x80460000 size=9363
+[4] 04spin_x base=0x80480000 size=9371
+[5] 05spin_y base=0x804a0000 size=9371
+[6] 06timer base=0x804c0000 size=9008
+[7] 07bad_syscall_arg base=0x804e0000 size=9611
+[8] 08bad_instruction base=0x80500000 size=9080
+[9] 09bad_address base=0x80520000 size=9064
+内核镜像: os/target/riscv64gc-unknown-none-elf/release/os.bin  (136200 字节)
+   Compiling user_lib v0.1.0 (/home/dynamit/.hermes/cache/scratch/ch05-exercises-b51dud9u/no-rearm/user)
+    Finished `release` profile [optimized + debuginfo] target(s) in 0.11s
+   Compiling user_lib v0.1.0 (/home/dynamit/.hermes/cache/scratch/ch05-exercises-b51dud9u/no-rearm/user)
+    Finished `release` profile [optimized + debuginfo] target(s) in 0.10s
+   Compiling user_lib v0.1.0 (/home/dynamit/.hermes/cache/scratch/ch05-exercises-b51dud9u/no-rearm/user)
+    Finished `release` profile [optimized + debuginfo] target(s) in 0.10s
+   Compiling user_lib v0.1.0 (/home/dynamit/.hermes/cache/scratch/ch05-exercises-b51dud9u/no-rearm/user)
+    Finished `release` profile [optimized + debuginfo] target(s) in 0.10s
+   Compiling user_lib v0.1.0 (/home/dynamit/.hermes/cache/scratch/ch05-exercises-b51dud9u/no-rearm/user)
+    Finished `release` profile [optimized + debuginfo] target(s) in 0.10s
+   Compiling user_lib v0.1.0 (/home/dynamit/.hermes/cache/scratch/ch05-exercises-b51dud9u/no-rearm/user)
+    Finished `release` profile [optimized + debuginfo] target(s) in 0.10s
+   Compiling user_lib v0.1.0 (/home/dynamit/.hermes/cache/scratch/ch05-exercises-b51dud9u/no-rearm/user)
+    Finished `release` profile [optimized + debuginfo] target(s) in 0.09s
+   Compiling user_lib v0.1.0 (/home/dynamit/.hermes/cache/scratch/ch05-exercises-b51dud9u/no-rearm/user)
+    Finished `release` profile [optimized + debuginfo] target(s) in 0.09s
+   Compiling user_lib v0.1.0 (/home/dynamit/.hermes/cache/scratch/ch05-exercises-b51dud9u/no-rearm/user)
+    Finished `release` profile [optimized + debuginfo] target(s) in 0.08s
+   Compiling user_lib v0.1.0 (/home/dynamit/.hermes/cache/scratch/ch05-exercises-b51dud9u/no-rearm/user)
+    Finished `release` profile [optimized + debuginfo] target(s) in 0.08s
+   Compiling os v0.4.0 (/home/dynamit/.hermes/cache/scratch/ch05-exercises-b51dud9u/no-rearm/os)
+    Finished `release` profile [optimized + debuginfo] target(s) in 0.42s

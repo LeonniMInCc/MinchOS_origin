@@ -1,0 +1,6 @@
+[0] 04spin_x base=0x80400000 size=9371
+内核镜像: os/target/riscv64gc-unknown-none-elf/release/os.bin  (52568 字节)
+   Compiling user_lib v0.1.0 (/home/dynamit/.hermes/cache/scratch/ch05-exercises-b51dud9u/solo/user)
+    Finished `release` profile [optimized + debuginfo] target(s) in 0.12s
+   Compiling os v0.4.0 (/home/dynamit/.hermes/cache/scratch/ch05-exercises-b51dud9u/solo/os)
+    Finished `release` profile [optimized + debuginfo] target(s) in 0.42s

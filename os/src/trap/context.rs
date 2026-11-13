@@ -67,8 +67,9 @@ impl TrapContext {
         // 把 SPP 清零，这样 sret 之后 CPU 会落到 U 态。
         // 这一位就是"用户程序凭什么跑在用户态"的全部答案。
         sstatus &= !sstatus_bits::SPP;
-        // 第 3 周还没开中断，用户态也先不开。第 5 周会把 SPIE 置 1。
-        sstatus &= !sstatus_bits::SPIE;
+        // U 态响应 S 中断不依赖 SIE。恢复帧时仍在内核中，必须清 SIE；
+        // SPIE 也清零，避免 sret 后继承开启状态。每次 trap 硬件清 SIE。
+        sstatus &= !(sstatus_bits::SPIE | sstatus_bits::SIE);
 
         let mut cx = Self {
             x: [0; 32],

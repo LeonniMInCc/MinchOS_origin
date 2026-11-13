@@ -1,0 +1,108 @@
+
+OpenSBI v1.8.1
+   ____                    _____ ____ _____
+  / __ \                  / ____|  _ \_   _|
+ | |  | |_ __   ___ _ __ | (___ | |_) || |
+ | |  | | '_ \ / _ \ '_ \ \___ \|  _ < | |
+ | |__| | |_) |  __/ | | |____) | |_) || |_
+  \____/| .__/ \___|_| |_|_____/|____/_____|
+        | |
+        |_|
+
+Platform Name               : riscv-virtio,qemu
+Platform Features           : medeleg
+Platform HART Count         : 1
+Platform HART Protection    : pmp
+Platform IPI Device         : aclint-mswi
+Platform Timer Device       : aclint-mtimer @ 10000000Hz
+Platform Console Device     : uart8250
+Platform HSM Device         : ---
+Platform PMU Device         : ---
+Platform Reboot Device      : syscon-reboot
+Platform Shutdown Device    : syscon-poweroff
+Platform Suspend Device     : ---
+Platform CPPC Device        : ---
+Firmware Base               : 0x80000000
+Firmware Size               : 321 KB
+Firmware RW Offset          : 0x40000
+Firmware RW Size            : 65 KB
+Firmware Heap Offset        : 0x47000
+Firmware Heap Size          : 37 KB (total), 0 KB (reserved), 12 KB (used), 23 KB (free)
+Firmware Scratch Size       : 4096 B (total), 1464 B (used), 2632 B (free)
+Runtime SBI Version         : 3.0
+Standard SBI Extensions     : time,rfnc,ipi,base,hsm,srst,pmu,dbcn,fwft,legacy,dbtr,sse
+Experimental SBI Extensions : none
+
+Domain0 Name                : root
+Domain0 Boot HART           : 0
+Domain0 HARTs               : 0*
+Domain0 Region00            : 0x0000000080040000-0x000000008005ffff M: (F,R,W) S/U: ()
+Domain0 Region01            : 0x0000000080000000-0x000000008003ffff M: (F,R,X) S/U: ()
+Domain0 Region02            : 0x0000000000100000-0x0000000000100fff M: (I,R,W) S/U: (R,W)
+Domain0 Region03            : 0x0000000010000000-0x0000000010000fff M: (I,R,W) S/U: (R,W)
+Domain0 Region04            : 0x0000000002000000-0x000000000200ffff M: (I,R,W) S/U: ()
+Domain0 Region05            : 0x000000000c400000-0x000000000c5fffff M: (I,R,W) S/U: (R,W)
+Domain0 Region06            : 0x000000000c000000-0x000000000c3fffff M: (I,R,W) S/U: (R,W)
+Domain0 Region07            : 0x0000000000000000-0xffffffffffffffff M: () S/U: (R,W,X)
+Domain0 Next Address        : 0x0000000080200000
+Domain0 Next Arg1           : 0x0000000087e00000
+Domain0 Next Mode           : S-mode
+Domain0 SysReset            : yes
+Domain0 SysSuspend          : yes
+
+Boot HART ID                : 0
+Boot HART Domain            : root
+Boot HART Priv Version      : v1.12
+Boot HART Base ISA          : rv64imafdch
+Boot HART ISA Extensions    : sstc,zicntr,zihpm,zicboz,zicbom,sdtrig,svadu
+Boot HART PMP Count         : 16
+Boot HART PMP Granularity   : 2 bits
+Boot HART PMP Address Bits  : 54
+Boot HART MHPM Info         : 16 (0x0007fff8)
+Boot HART Debug Triggers    : 2 triggers
+Boot HART MIDELEG           : 0x0000000000001666
+Boot HART MEDELEG           : 0x0000000000f4b509
+
+   ____   ____  _   _  _   _   ___   ____
+  / ___| / ___|| \ | || | | | / _ \ / ___|
+ | |    | |    |  \| || | | || | | |\___ \
+ | |___ | |___ | |\  || |_| || |_| | ___) |
+  \____| \____||_| \_| \___/  \___/ |____/
+
+       CCNUOS v0.5.0 — RISC-V 64 (SV39) 教学操作系统
+       第五周：时钟中断 / 抢占式轮转调度
+
+[INFO ] 内核已进入 S 态，启动栈可用，.bss 已清零
+[INFO ] 内核内存布局：
+[INFO ]   .text            [0x0080200000, 0x0080207000)    28672 B  (  28 KiB)
+[INFO ]   .rodata          [0x0080207000, 0x008020a000)    12288 B  (  12 KiB)
+[INFO ]   .data            [0x008020a000, 0x0080222000)    98304 B  (  96 KiB)
+[INFO ]   .bss             [0x0080232000, 0x00802f3000)   790528 B  ( 772 KiB)
+[INFO ]   boot_stack       [0x0080222000, 0x0080232000)    65536 B  (  64 KiB)
+[INFO ]   kernel total     [0x0080200000, 0x00802f3000)  共 972 KiB
+[INFO ] 内核堆就绪：[0x0080232000, 0x00802b2000)  512 KiB
+[INFO ] 堆自检通过：容量 512 KiB，峰值占用 6680 B，释放后回落至 0 B
+[INFO ] trap 入口已设置：stvec = 0x80200010
+[INFO ] 装载任务 0：base=0x80400000, size=9312, ksp=0x802b3ef0, usp=0x802d4000
+[INFO ] 装载任务 1：base=0x80420000, size=9368, ksp=0x802b5ef0, usp=0x802d6000
+[INFO ] 装载任务 2：base=0x80440000, size=9368, ksp=0x802b7ef0, usp=0x802d8000
+[INFO ] 装载任务 3：base=0x80460000, size=9368, ksp=0x802b9ef0, usp=0x802da000
+[INFO ] 装载任务 4：base=0x80480000, size=9376, ksp=0x802bbef0, usp=0x802dc000
+[INFO ] 装载任务 5：base=0x804a0000, size=9376, ksp=0x802bdef0, usp=0x802de000
+[INFO ] 装载任务 6：base=0x804c0000, size=9008, ksp=0x802bfef0, usp=0x802e0000
+[INFO ] 装载任务 7：base=0x804e0000, size=9616, ksp=0x802c1ef0, usp=0x802e2000
+[INFO ] 装载任务 8：base=0x80500000, size=9080, ksp=0x802c3ef0, usp=0x802e4000
+[INFO ] 装载任务 9：base=0x80520000, size=9064, ksp=0x802c5ef0, usp=0x802e6000
+[INFO ] 任务管理器就绪：10 个任务，抢占式轮转调度
+[INFO ] 时钟中断已开启：100 Hz，内核自身不可抢占
+[INFO ] timer: hz=100 slice_ticks=100000 STIE=1 SIE=0
+你好，我是跑在 U 态的第一个用户程序。
+我刚才那句话，是通过 ecall 请内核帮我打印的。
+不换行的输出也能用，拼接正常。
+clock: 45 -> 46 ms
+现在我要 exit(0) 了。
+[INFO ] 统计 task=0 preempt=0 yield=0
+[INFO ] 任务 0 退出，退出码 0
+[KERNEL PANIC] src/sync.rs:49:20 — RefCell already borrowed
+
+HOST: timed_out=False, returncode=0

@@ -1,0 +1,37 @@
+{
+  "total": 25,
+  "earned": 0,
+  "failed_checks": 2,
+  "pass": false,
+  "chapters": [
+    {
+      "chapter": 5,
+      "name": "抢占式调度",
+      "tag": "v0.5",
+      "points": 25,
+      "earned": 0,
+      "checks": [
+        {
+          "name": "时钟中断已开启，内核自身保持不可抢占",
+          "type": "selfcheck",
+          "points": 10,
+          "earned": 0,
+          "fails": [
+            "缺少应有的输出：'页帧核对'",
+            "缺少应有的输出：'无泄漏'"
+          ]
+        },
+        {
+          "name": "从不让出的程序也会被切走，不会饿死别人",
+          "type": "run",
+          "points": 15,
+          "earned": 0,
+          "fails": [
+            "缺少应有的输出：'页帧核对'",
+            "缺少应有的输出：'无泄漏'"
+          ]
+        }
+      ]
+    }
+  ]
+}

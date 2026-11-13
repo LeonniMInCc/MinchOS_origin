@@ -14,7 +14,7 @@ OS_DIR          := os
 KERNEL_ELF      := $(OS_DIR)/target/$(TARGET)/$(MODE)/os
 KERNEL_BIN      := $(KERNEL_ELF).bin
 
-# 用户程序是一个独立的 crate，链接到 0x80400000。
+# 用户程序是一个独立的 crate，每个程序链接到独立的 128 KiB 槽。
 # 编译产物被 build.rs 用 .incbin 嵌进内核镜像，所以必须先于内核构建。
 USER_DIR        := user
 USER_OUT        := $(USER_DIR)/target/$(TARGET)/release
@@ -69,10 +69,8 @@ env:
 # 先编译用户程序，再剥成裸二进制 —— 内核的 build.rs 会用 .incbin
 # 把这些 .bin 嵌进自己的 .data 段。本章还没有文件系统，
 # 这是内核携带用户程序的唯一办法。
-# 每个程序要链接到不同的基址（本章没有分页，它们同时躺在物理内存里），
-# 所以必须逐个编译。详见 tools/build-user.py。
 user: env
-	@python3 tools/build-user.py
+	@python3 tools/build-user.py --mode $(MODE)
 
 # 注意：必须 cd 进 os/ 再调 cargo。cargo 是按"当前工作目录"向上查找
 # .cargo/config.toml 的，用 --manifest-path 的话 os/.cargo/config.toml

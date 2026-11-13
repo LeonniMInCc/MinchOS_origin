@@ -11,7 +11,7 @@
 
 mod context;
 
-use crate::csr::{decode_scause, scause, sepc, stval, stvec, Exception, Trap};
+use crate::csr::{decode_scause, scause, sepc, stval, stvec, Exception, Interrupt, Trap};
 use crate::syscall::syscall;
 use crate::task::exit_current_and_run_next;
 use core::arch::global_asm;
@@ -51,6 +51,11 @@ pub fn trap_handler(cx: &mut TrapContext) -> &mut TrapContext {
     let stval = stval::read();
 
     match decode_scause(scause) {
+        Trap::Interrupt(Interrupt::SupervisorTimer) => {
+            // 异步中断不消费指令，保留 cx.sepc；先重设闹钟再切换。
+            crate::timer::set_next_trigger();
+            crate::task::preempt_current_and_run_next();
+        }
         // --- 系统调用 ---
         Trap::Exception(Exception::UserEnvCall) => {
             // sepc 指向的是 `ecall` 这条指令本身。如果直接返回，
@@ -78,7 +83,7 @@ pub fn trap_handler(cx: &mut TrapContext) -> &mut TrapContext {
                 stval,
                 sepc::read()
             );
-            exit_current_and_run_next();
+            exit_current_and_run_next(-1);
         }
 
         // --- 非法指令：比如用户程序试图执行只有内核能用的指令 ---
@@ -88,7 +93,7 @@ pub fn trap_handler(cx: &mut TrapContext) -> &mut TrapContext {
                 stval,
                 sepc::read()
             );
-            exit_current_and_run_next();
+            exit_current_and_run_next(-1);
         }
 
         // --- 还没处理的情况 ---

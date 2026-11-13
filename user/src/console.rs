@@ -10,19 +10,42 @@ use core::fmt::{self, Write};
 
 const STDOUT: usize = 1;
 
-struct Stdout;
-
+// 格式化会多次调用 write_str；先在用户栈缓冲，短行只做一次 ecall，
+// 避免时钟抢占把一行的数字/文字拆到别的任务输出中。长输出按 UTF-8 片段刷新。
+struct Stdout {
+    bytes: [u8; 512],
+    len: usize,
+}
+impl Stdout {
+    fn flush(&mut self) {
+        if self.len != 0 {
+            sys_write(STDOUT, &self.bytes[..self.len]);
+            self.len = 0;
+        }
+    }
+}
 impl Write for Stdout {
     fn write_str(&mut self, s: &str) -> fmt::Result {
-        // 一次系统调用写完整个字符串，而不是逐字节调用 ——
-        // 每次 ecall 都要陷入内核再返回，代价远高于一次函数调用。
-        sys_write(STDOUT, s.as_bytes());
+        if s.len() > self.bytes.len() - self.len {
+            self.flush();
+        }
+        if s.len() > self.bytes.len() {
+            sys_write(STDOUT, s.as_bytes());
+        } else {
+            self.bytes[self.len..self.len + s.len()].copy_from_slice(s.as_bytes());
+            self.len += s.len();
+        }
         Ok(())
     }
 }
 
 pub fn print(args: fmt::Arguments) {
-    Stdout.write_fmt(args).unwrap();
+    let mut out = Stdout {
+        bytes: [0; 512],
+        len: 0,
+    };
+    out.write_fmt(args).unwrap();
+    out.flush();
 }
 
 #[macro_export]

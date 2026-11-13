@@ -1,0 +1,12 @@
+The target architecture is set to "riscv:rv64".
+0x0000000000001000 in ?? ()
+Breakpoint 1 at 0x80201cb4: file src/trap/mod.rs, line 49.
+
+Breakpoint 1, os::trap::trap_handler (cx=0x802d3ee0 <os::task::USTACKS+7904>) at src/trap/mod.rs:49
+49	pub fn trap_handler(cx: &mut TrapContext) -> &mut TrapContext {
+Warning: the current language does not match this frame.
+NESTED SPP=1 SIE=0 SPIE=1 sepc=802027ee sp=802d3ee0 sscratch=802b3ca0
+#0  os::trap::trap_handler (cx=0x802d3ee0 <os::task::USTACKS+7904>) at src/trap/mod.rs:49
+#1  0x000000008020006c in __alltraps ()
+Backtrace stopped: frame did not save the PC
+[Inferior 1 (process 1) detached]

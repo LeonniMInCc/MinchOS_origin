@@ -1,0 +1,13 @@
+The target architecture is set to "riscv:rv64".
+0x0000000000001000 in ?? ()
+Breakpoint 1 at 0x802021d0: file src/trap/mod.rs, line 49.
+
+Breakpoint 1, os::trap::trap_handler (cx=0x0) at src/trap/mod.rs:49
+49	pub fn trap_handler(cx: &mut TrapContext) -> &mut TrapContext {
+Warning: the current language does not match this frame.
+Breakpoint 2 at 0x80202448: file src/trap/mod.rs, line 57.
+
+Breakpoint 2, os::trap::trap_handler (cx=0x802d0ef0 <os::task::KSTACKS+24304>) at src/trap/mod.rs:57
+57	            crate::task::preempt_current_and_run_next();
+NORMAL sepc_before=80440c28 sepc_after=80440c28 SAME=1 SIE=0 STIE=1 SPP=0 SPIE=0
+[Inferior 1 (process 1) detached]

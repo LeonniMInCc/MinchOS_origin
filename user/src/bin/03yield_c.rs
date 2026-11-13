@@ -1,21 +1,24 @@
-//! 协作式调度演示 C。见 `01yield_a.rs`。
-
 #![no_std]
 #![no_main]
-
 #[macro_use]
 extern crate user_lib;
-
-use user_lib::yield_now;
-
-const ROUNDS: usize = 4;
-
+static mut COOKIE: usize = 0;
 #[no_mangle]
 pub fn main() -> i32 {
-    for round in 0..ROUNDS {
-        println!("  [C] 第 {} 轮 —— 让出 CPU", round);
-        yield_now();
+    let mut local = [333usize; 32];
+    for round in 0..4 {
+        unsafe {
+            core::ptr::addr_of_mut!(COOKIE).write_volatile(333 + round);
+        }
+        local[round] += round;
+        println!("[C] 第 {} 轮 —— 让出 CPU", round);
+        assert_eq!(user_lib::yield_now(), 0);
+        assert_eq!(
+            unsafe { core::ptr::addr_of!(COOKIE).read_volatile() },
+            333 + round
+        );
+        assert_eq!(core::hint::black_box(&local)[round], 333 + round);
     }
-    println!("  [C] 四轮跑完，退出");
+    println!("[C] 四轮跑完，隔离完好");
     0
 }
