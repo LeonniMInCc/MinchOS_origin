@@ -1,0 +1,53 @@
+   Compiling user_lib v0.1.0 (/home/dynamit/.hermes/cache/scratch/ch06-exercise1-3zfev0wa/user)
+    Finished `release` profile [optimized + debuginfo] target(s) in 0.09s
+[0] 00hello_world base=0x80800000 entry=0x80800000 size=4829
+   Compiling user_lib v0.1.0 (/home/dynamit/.hermes/cache/scratch/ch06-exercise1-3zfev0wa/user)
+    Finished `release` profile [optimized + debuginfo] target(s) in 0.08s
+[1] 01yield_a base=0x80820000 entry=0x80820000 size=4712
+   Compiling user_lib v0.1.0 (/home/dynamit/.hermes/cache/scratch/ch06-exercise1-3zfev0wa/user)
+    Finished `release` profile [optimized + debuginfo] target(s) in 0.08s
+[2] 02yield_b base=0x80840000 entry=0x80840000 size=4712
+   Compiling user_lib v0.1.0 (/home/dynamit/.hermes/cache/scratch/ch06-exercise1-3zfev0wa/user)
+    Finished `release` profile [optimized + debuginfo] target(s) in 0.08s
+[3] 03yield_c base=0x80860000 entry=0x80860000 size=4712
+   Compiling user_lib v0.1.0 (/home/dynamit/.hermes/cache/scratch/ch06-exercise1-3zfev0wa/user)
+    Finished `release` profile [optimized + debuginfo] target(s) in 0.09s
+[4] 04spin_x base=0x80880000 entry=0x80880000 size=8893
+   Compiling user_lib v0.1.0 (/home/dynamit/.hermes/cache/scratch/ch06-exercise1-3zfev0wa/user)
+    Finished `release` profile [optimized + debuginfo] target(s) in 0.09s
+[5] 05spin_y base=0x808a0000 entry=0x808a0000 size=8885
+   Compiling user_lib v0.1.0 (/home/dynamit/.hermes/cache/scratch/ch06-exercise1-3zfev0wa/user)
+    Finished `release` profile [optimized + debuginfo] target(s) in 0.08s
+[6] 06timer base=0x808c0000 entry=0x808c0000 size=4877
+   Compiling user_lib v0.1.0 (/home/dynamit/.hermes/cache/scratch/ch06-exercise1-3zfev0wa/user)
+    Finished `release` profile [optimized + debuginfo] target(s) in 0.08s
+[7] 07bad_syscall_arg base=0x808e0000 entry=0x808e0000 size=4992
+   Compiling user_lib v0.1.0 (/home/dynamit/.hermes/cache/scratch/ch06-exercise1-3zfev0wa/user)
+    Finished `release` profile [optimized + debuginfo] target(s) in 0.07s
+[8] 08bad_instruction base=0x80900000 entry=0x80900000 size=4773
+   Compiling user_lib v0.1.0 (/home/dynamit/.hermes/cache/scratch/ch06-exercise1-3zfev0wa/user)
+    Finished `release` profile [optimized + debuginfo] target(s) in 0.08s
+[9] 09bad_address base=0x80920000 entry=0x80920000 size=4757
+   Compiling os v0.6.0 (/home/dynamit/.hermes/cache/scratch/ch06-exercise1-3zfev0wa/os)
+warning: unreachable statement
+  --> src/mm/mod.rs:50:5
+   |
+42 | /     loop {
+43 | |         if count % 4096 == 0 || count >= (0x88000000 - 0x80a00000) / 4096 - 1 {
+44 | |             println!("EX1 allocating index={} next={:#x}", count, 0x80a00000usize + count * 4096);
+...  |
+48 | |         count += 1;
+49 | |     }
+   | |_____- any code following this expression is unreachable
+50 | /     assert_eq!(
+51 | |         heap_allocator::stats().0,
+52 | |         *HEAP_BASELINE.exclusive_access(),
+53 | |         "selftest heap leak"
+54 | |     );
+   | |_____^ unreachable statement
+   |
+   = note: `#[warn(unreachable_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `os` (bin "os") generated 1 warning
+    Finished `release` profile [optimized + debuginfo] target(s) in 0.51s
+内核镜像: os/target/riscv64gc-unknown-none-elf/release/os.bin  (53304 字节)

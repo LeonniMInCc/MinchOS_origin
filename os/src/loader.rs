@@ -6,11 +6,11 @@
 //! # 内存布局
 //!
 //! ```text
-//!   0x80400000  ┌────────────────┐
+//!   0x80800000  ┌────────────────┐
 //!               │   程序 0 槽位   │  128 KiB
-//!   0x80420000  ├────────────────┤
+//!   0x80820000  ├────────────────┤
 //!               │   程序 1 槽位   │  128 KiB
-//!   0x80440000  ├────────────────┤
+//!   0x80840000  ├────────────────┤
 //!               │      ...       │
 //!               └────────────────┘
 //! ```
@@ -21,9 +21,7 @@
 //! 内核、还没处理完就切到了程序 B。A 在内核里的执行状态（局部变量、返回地址）
 //! 必须原样留在它自己的内核栈上，等它被调度回来时继续。共用一个栈会互相覆盖。
 
-use crate::config::{
-    app_base, APP_SIZE_LIMIT, KERNEL_STACK_SIZE, MAX_APP_NUM, USER_STACK_SIZE,
-};
+use crate::config::{app_base, APP_SIZE_LIMIT, KERNEL_STACK_SIZE, MAX_APP_NUM, USER_STACK_SIZE};
 use crate::trap::TrapContext;
 use core::arch::asm;
 use core::mem::size_of;
@@ -105,19 +103,54 @@ fn app_bytes(app_id: usize) -> (usize, usize) {
     // SAFETY: app_id < num_app() 由调用方保证；表长由 num_app 决定。
     unsafe {
         let starts = app_table().add(1);
-        (starts.add(app_id).read_volatile(), starts.add(app_id + 1).read_volatile())
+        (
+            starts.add(app_id).read_volatile(),
+            starts.add(app_id + 1).read_volatile(),
+        )
     }
+}
+
+/// Reserve every slot, including currently unused ones.
+pub fn reserved_apps_end() -> usize {
+    crate::config::APP_BASE_ADDRESS
+        .checked_add(
+            MAX_APP_NUM
+                .checked_mul(APP_SIZE_LIMIT)
+                .expect("slot size overflow"),
+        )
+        .expect("app reservation overflow")
 }
 
 /// 把全部用户程序装入各自的槽位。开机时调用一次。
 pub fn load_apps() {
     let n = num_app();
     assert!(n <= MAX_APP_NUM, "用户程序数量 {n} 超过上限 {MAX_APP_NUM}");
-    info!("装载 {} 个用户程序：", n);
+    extern "C" {
+        static ekernel: u8;
+    }
+    let kernel_end = &raw const ekernel as usize;
+    assert!(
+        kernel_end <= crate::config::APP_BASE_ADDRESS,
+        "kernel/app overlap"
+    );
+    assert!(
+        reserved_apps_end() <= crate::config::MEMORY_END,
+        "app slots outside RAM"
+    );
+    info!(
+        "装载 {} 个用户程序（内核终点 {:#x}，程序区 {:#x}..{:#x}）：",
+        n,
+        kernel_end,
+        crate::config::APP_BASE_ADDRESS,
+        reserved_apps_end()
+    );
 
     for app_id in 0..n {
         let (src_start, src_end) = app_bytes(app_id);
-        let size = src_end - src_start;
+        let size = src_end
+            .checked_sub(src_start)
+            .expect("invalid embedded app range");
+        assert!(src_end <= kernel_end, "embedded app outside kernel");
         let base = app_base(app_id);
         assert!(
             size <= APP_SIZE_LIMIT,

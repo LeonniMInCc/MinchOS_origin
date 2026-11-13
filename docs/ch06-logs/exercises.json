@@ -1,0 +1,61 @@
+[
+  {
+    "name": "exercise1",
+    "exit": 0,
+    "scratch": "/home/dynamit/.hermes/cache/scratch/ch06-exercise1-3zfev0wa",
+    "required": [
+      "EX1 allocating index=30208 next=0x88000000",
+      "EX1 trap scause=0x7 stval=0x88000000"
+    ]
+  },
+  {
+    "name": "exercise2",
+    "exit": 0,
+    "scratch": "/home/dynamit/.hermes/cache/scratch/ch06-exercise2-rkbz_hdj",
+    "required": [
+      "EX2 reused byte=0xab",
+      "recycled frame not zero"
+    ]
+  },
+  {
+    "name": "exercise3-root",
+    "exit": 0,
+    "scratch": "/home/dynamit/.hermes/cache/scratch/ch06-exercise3-root-au47rl1q",
+    "required": [
+      "EX3 translate=None",
+      "dump L2",
+      "flags=0x03 leaf"
+    ]
+  },
+  {
+    "name": "exercise3-middle",
+    "exit": 0,
+    "scratch": "/home/dynamit/.hermes/cache/scratch/ch06-exercise3-middle-yp2p5533",
+    "required": [
+      "EX3 translate=None",
+      "dump L1",
+      "flags=0x03 leaf"
+    ]
+  },
+  {
+    "name": "exercise4",
+    "exit": 0,
+    "scratch": "/home/dynamit/.hermes/cache/scratch/ch06-exercise4-pc62ewl5",
+    "required": [
+      "EX4 written_heap_bytes=6291456",
+      "EX4 overwritten_live_heap_bytes="
+    ]
+  },
+  {
+    "name": "exercise5",
+    "exit": 0,
+    "scratch": "/home/dynamit/.hermes/cache/scratch/ch06-exercise5-h_onv9g_",
+    "required": [
+      "dump L2",
+      "dump L1",
+      "dump L0",
+      "VA=0xffffffc000001000",
+      "完全一致，无泄漏"
+    ]
+  }
+]

@@ -1,0 +1,21 @@
+--- os/src/mm/selftest.rs
++++ os/src/mm/selftest.rs
+@@ -45,6 +45,7 @@
+         drop(frame);
+         let frame = frame_alloc().unwrap();
+         assert_eq!(frame.ppn(), ppn);
++        println!("EX2 reused byte={:#x}", frame.bytes()[0]);
+         assert!(
+             frame.bytes().iter().all(|&b| b == 0),
+             "recycled frame not zero"
+--- os/src/mm/frame_allocator.rs
++++ os/src/mm/frame_allocator.rs
+@@ -87,7 +87,7 @@
+ impl FrameTracker {
+     fn new(ppn: PhysPageNum) -> Self {
+         let mut frame = Self { ppn };
+-        frame.bytes_mut().fill(0);
++        // exercise: deliberately omit zeroing
+         frame
+     }
+     pub fn ppn(&self) -> PhysPageNum {

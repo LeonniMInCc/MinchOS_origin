@@ -1,0 +1,22 @@
+--- os/src/mm/page_table.rs
++++ os/src/mm/page_table.rs
+@@ -110,7 +110,7 @@
+                     pending.push(frame_alloc().ok_or(MapError::OutOfMemory)?);
+                 }
+                 for (depth, frame) in (level..2).zip(pending) {
+-                    let entry = PageTableEntry::new(frame.ppn(), PteFlags::V);
++                    let entry = PageTableEntry::new(frame.ppn(), if depth == 0 { PteFlags::V | PteFlags::R } else { PteFlags::V });
+                     let next = self.frames.len();
+                     self.frames.push(frame);
+                     self.write(table, indexes[depth], entry);
+--- os/src/mm/selftest.rs
++++ os/src/mm/selftest.rs
+@@ -60,6 +60,8 @@
+         for (vpn, count) in [(0x10000, 3), (0x10001, 3), (0x10200, 4), (0x50000, 6)] {
+             let vpn = VirtPageNum::new(vpn).unwrap();
+             pt.map(vpn, data.ppn(), flags).unwrap();
++            println!("EX3 translate={:?}", pt.translate(vpn));
++            pt.dump();
+             assert_eq!(pt.table_pages(), count);
+             assert_eq!(pt.translate(vpn).unwrap().ppn(), data.ppn());
+             assert_eq!(pt.translate(vpn).unwrap().flags(), flags | PteFlags::V);

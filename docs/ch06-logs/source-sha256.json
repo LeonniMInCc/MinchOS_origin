@@ -1,0 +1,23 @@
+{
+  "docs/ch06.md": "a9913a7d9ce5cfd47acfac7b04c3d7f538022d763fe8465dd67591c0866dda65",
+  "os/src/mm/address.rs": "67a5feaba6fd2e56029db316dd3ce88af46075f90fb943668bec3c416cc5c3f6",
+  "os/src/mm/frame_allocator.rs": "7d7a71c488fd0a7ac607d44b3399fbe8c6ecd56ec8f369af31b47634007b2709",
+  "os/src/mm/page_table.rs": "8e86b46945f9f74b4c3072a1cf94643941b8f2e670a875bdf83cfc9274662228",
+  "os/src/mm/selftest.rs": "ef9abf0a3d8e35e7b00faa26a543cb24d3d87fb750731cef38e1898502830a7d",
+  "tools/exercise-ch06.py": "0c6ac97b687cae755e5ab3aa8c1703b96bee08891d7f0b7bf2ec95d4ef910202",
+  "tools/grade-ch06.py": "72b676f3f40d6f802c3c52f98c3f9b6205241afe01628ec7d3e50010bffa533a",
+  "tools/test-ch06.py": "95c8b001e6727b8fcbaa7fab3b0e69f506d505bbe7976de52cca948998af56ee",
+  "tools/verify-ch06.py": "fcc499fb1083a96c6b5833376ca62683f8b602c81b04629b179c67304903721e",
+  "user/src/linker.ld": "e9fb041735851977483c638e1207f08e6c9a6d0a0879ace56d1efcf4d3430cf9",
+  ".gitignore": "985a41166ea57db96be714c79f0cf3bbf35ad178a1d531636c515ec78590c9cc",
+  "Makefile": "07dae27ed61d3fca4797c3fed2d513ac058f4b315e4f84eb43014b3b4651c899",
+  "os/Cargo.lock": "f097af08eff0ad58a8bdc37b016b50e9f9ee33461230b89015b97bde5287188c",
+  "os/Cargo.toml": "20dfb60b2559851137fad0a5bf16f1fe6b754e48e0f67da91741c297a4f8fa6b",
+  "os/build.rs": "957535c2e80d97be3c7321281e7945fad1f61c4da9f74a76055e78eb72c3f5c8",
+  "os/src/config.rs": "1ada1871899106c5fc1a1dc7121077ebee4e3e9c53bee49c6eda13aec0a45a7c",
+  "os/src/loader.rs": "5eaeb03d87473b15caa17a4595e80c56d3266ab02484d2da70a225eb2fcbd968",
+  "os/src/main.rs": "a72817832483037f6aa7959e599939ae8b3fa07a41c66169e9f6b411f1d74806",
+  "os/src/mm/mod.rs": "4844161442a3d20973014a7faf6028053261f2600dced9d21cf4283f6eeb8147",
+  "os/src/task/mod.rs": "348254a951b136fda5e80bc16f4251a15bb87c4c2212965b7de71f73385ad287",
+  "tools/build-user.py": "5c9f886850f9bf59f28de566df543912805a49957a8eca301c6cc6d41faebc55"
+}

@@ -1,0 +1,43 @@
+--- os/src/main.rs
++++ os/src/main.rs
+@@ -165,3 +165,12 @@
+     // 此后内核只在 trap（系统调用、异常）发生时才重新获得执行权。
+     task::run_first_task()
+ }
++
++core::arch::global_asm!(".section .text", ".balign 4", ".global exercise_trap", "exercise_trap:", "j exercise_fault");
++#[no_mangle]
++pub extern "C" fn exercise_fault() -> ! {
++    let cause: usize; let value: usize; let pc: usize;
++    unsafe { core::arch::asm!("csrr {}, scause", out(reg) cause); core::arch::asm!("csrr {}, stval", out(reg) value); core::arch::asm!("csrr {}, sepc", out(reg) pc); }
++    println!("EX1 trap scause={:#x} stval={:#x} sepc={:#x}", cause, value, pc);
++    crate::sbi::shutdown(false)
++}
+--- os/src/config.rs
++++ os/src/config.rs
+@@ -55,4 +55,4 @@
+ pub const MAX_APP_NUM: usize = 16;
+ 
+ /// QEMU virt -m 128M physical RAM upper bound.
+-pub const MEMORY_END: usize = 0x8800_0000;
++pub const MEMORY_END: usize = 0x9000_0000;
+--- os/src/mm/mod.rs
++++ os/src/mm/mod.rs
+@@ -36,6 +36,17 @@
+     frame_allocator::init();
+     *HEAP_BASELINE.exclusive_access() = heap_allocator::stats().0;
+     selftest::run();
++    extern "C" { fn exercise_trap(); }
++    unsafe { core::arch::asm!("csrw stvec, {}", in(reg) exercise_trap as *const () as usize); }
++    let mut count = 0;
++    loop {
++        if count % 4096 == 0 || count >= (0x88000000 - 0x80a00000) / 4096 - 1 {
++            println!("EX1 allocating index={} next={:#x}", count, 0x80a00000usize + count * 4096);
++        }
++        let frame = frame_allocator::frame_alloc().unwrap();
++        core::mem::forget(frame);
++        count += 1;
++    }
+     assert_eq!(
+         heap_allocator::stats().0,
+         *HEAP_BASELINE.exclusive_access(),

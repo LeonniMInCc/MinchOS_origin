@@ -1,0 +1,77 @@
+--- tools/build-user.py
++++ tools/build-user.py
+@@ -9,7 +9,7 @@
+ 
+ ROOT = Path(__file__).resolve().parents[1]
+ TARGET = 'riscv64gc-unknown-none-elf'
+-APP_BASE_ADDRESS = 0x80800000
++APP_BASE_ADDRESS = 0x80400000
+ 
+ def main():
+     p = argparse.ArgumentParser()
+--- os/src/main.rs
++++ os/src/main.rs
+@@ -158,7 +158,29 @@
+     trap::enable_timer_interrupt();
+     timer::set_next_trigger(); // 上好第一次闹钟，之后由 trap_handler 续期
+ 
++    // Occupy and write six MiB of real heap blocks, not merely reserve capacity.
++    let layout = core::alloc::Layout::from_size_align(65536, 4096).unwrap();
++    let mut blocks = [core::ptr::null_mut::<u8>(); 96];
++    let mut overlaps = 0;
++    for p in &mut blocks {
++        *p = unsafe { alloc::alloc::alloc(layout) };
++        assert!(!p.is_null());
++        unsafe { core::ptr::write_bytes(*p, 0x5a, 65536); }
++        let start = *p as usize;
++        if start < 0x80540000 && start + 65536 > 0x80400000 { overlaps += 1; }
++    }
++    println!("EX4 written_heap_bytes={} overlapping_blocks={}", 96*65536, overlaps);
++    assert!(overlaps > 0);
+     loader::load_apps();
++    let mut corrupted = 0;
++    for p in blocks {
++        for offset in 0..65536 {
++            if unsafe { p.add(offset).read_volatile() } != 0x5a { corrupted += 1; }
++        }
++    }
++    println!("EX4 overwritten_live_heap_bytes={}", corrupted);
++    assert!(corrupted > 0);
++    crate::sbi::shutdown(false);
+     task::init();
+ 
+     // 一去不回：__switch 到第一个任务，它会走 __restore 进 U 态。
+--- os/src/config.rs
++++ os/src/config.rs
+@@ -7,7 +7,7 @@
+ /// 够装下进程表、页表、文件描述符表这些元数据了。注意它是一个静态数组，
+ /// 整块落在 `.bss` 段里 —— 所以这个数字直接决定内核镜像加载后占多少物理内存。
+ /// 第 1 章那张布局表里 `.bss` 还是 0 字节，这一章之后会一下子涨到 3 MiB。
+-pub const KERNEL_HEAP_SIZE: usize = 3 * 1024 * 1024;
++pub const KERNEL_HEAP_SIZE: usize = 8 * 1024 * 1024;
+ 
+ /// 用户程序区的起始地址。
+ ///
+@@ -24,7 +24,7 @@
+ ///
+ /// 第 7 周引入分页后，这会变成**虚拟地址**，所有程序都可以以为
+ /// 自己独占 `0x80800000`，而实际占用互不相同的物理页。
+-pub const APP_BASE_ADDRESS: usize = 0x8080_0000;
++pub const APP_BASE_ADDRESS: usize = 0x8040_0000;
+ 
+ /// 单个用户程序的槽位大小：128 KiB。
+ pub const APP_SIZE_LIMIT: usize = 0x2_0000;
+--- os/src/loader.rs
++++ os/src/loader.rs
+@@ -129,10 +129,7 @@
+         static ekernel: u8;
+     }
+     let kernel_end = &raw const ekernel as usize;
+-    assert!(
+-        kernel_end <= crate::config::APP_BASE_ADDRESS,
+-        "kernel/app overlap"
+-    );
++    // exercise: remove overlap guard
+     assert!(
+         reserved_apps_end() <= crate::config::MEMORY_END,
+         "app slots outside RAM"

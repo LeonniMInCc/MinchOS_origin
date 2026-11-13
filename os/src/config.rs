@@ -15,16 +15,16 @@ pub const KERNEL_HEAP_SIZE: usize = 3 * 1024 * 1024;
 /// [`APP_SIZE_LIMIT`] 大小的槽位：
 ///
 /// ```text
-///   程序 0 → 0x80400000
-///   程序 1 → 0x80420000
-///   程序 2 → 0x80440000
+///   程序 0 → 0x80800000
+///   程序 1 → 0x80820000
+///   程序 2 → 0x80840000
 /// ```
 ///
 /// 每个程序在链接时就被写死了自己槽位的地址（见 `tools/build-user.py`）。
 ///
 /// 第 7 周引入分页后，这会变成**虚拟地址**，所有程序都可以以为
-/// 自己独占 `0x80400000`，而实际占用互不相同的物理页。
-pub const APP_BASE_ADDRESS: usize = 0x8040_0000;
+/// 自己独占 `0x80800000`，而实际占用互不相同的物理页。
+pub const APP_BASE_ADDRESS: usize = 0x8080_0000;
 
 /// 单个用户程序的槽位大小：128 KiB。
 pub const APP_SIZE_LIMIT: usize = 0x2_0000;
@@ -34,7 +34,15 @@ pub const APP_SIZE_LIMIT: usize = 0x2_0000;
 /// 必须和 `tools/build-user.py` 里的计算完全一致 —— 内核算错了，
 /// 程序就会被装到一个和它链接地址不符的位置上，启动即跑飞。
 pub const fn app_base(app_id: usize) -> usize {
-    APP_BASE_ADDRESS + app_id * APP_SIZE_LIMIT
+    assert!(app_id < MAX_APP_NUM, "app id outside reserved slots");
+    let offset = match app_id.checked_mul(APP_SIZE_LIMIT) {
+        Some(v) => v,
+        None => panic!("slot offset overflow"),
+    };
+    match APP_BASE_ADDRESS.checked_add(offset) {
+        Some(v) => v,
+        None => panic!("slot base overflow"),
+    }
 }
 
 /// 用户栈大小：8 KiB。
@@ -45,3 +53,6 @@ pub const KERNEL_STACK_SIZE: usize = 4096 * 2;
 
 /// 最多能链接进内核的用户程序数量。
 pub const MAX_APP_NUM: usize = 16;
+
+/// QEMU virt -m 128M physical RAM upper bound.
+pub const MEMORY_END: usize = 0x8800_0000;

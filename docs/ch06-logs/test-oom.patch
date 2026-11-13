@@ -1,0 +1,42 @@
+--- os/src/config.rs
++++ os/src/config.rs
+@@ -55,4 +55,4 @@
+ pub const MAX_APP_NUM: usize = 16;
+ 
+ /// QEMU virt -m 128M physical RAM upper bound.
+-pub const MEMORY_END: usize = 0x8800_0000;
++pub const MEMORY_END: usize = 0x80a1_0000;
+--- os/src/mm/mod.rs
++++ os/src/mm/mod.rs
+@@ -36,6 +36,31 @@
+     frame_allocator::init();
+     *HEAP_BASELINE.exclusive_access() = heap_allocator::stats().0;
+     selftest::run();
++    let before = frame_allocator::available();
++    {
++        let mut table = page_table::PageTable::new().unwrap();
++        let data = frame_allocator::frame_alloc().unwrap();
++        let mut held = alloc::vec::Vec::new();
++        while frame_allocator::available() > 1 { held.push(frame_allocator::frame_alloc().unwrap()); }
++        let vpn = address::VirtPageNum::new(0x12345).unwrap();
++        assert_eq!(table.map(vpn, data.ppn(), page_table::PteFlags::R), Err(page_table::MapError::OutOfMemory));
++        assert_eq!(table.table_pages(), 1);
++        assert_eq!(frame_allocator::available(), 1);
++        assert!(table.translate(vpn).is_none());
++        let last = frame_allocator::frame_alloc().unwrap();
++        assert!(frame_allocator::frame_alloc().is_none());
++        assert!(page_table::PageTable::new().is_err());
++        drop(last);
++        drop(held);
++        table.map(vpn, data.ppn(), page_table::PteFlags::R).unwrap();
++        assert_eq!(table.translate(vpn).unwrap().ppn(), data.ppn());
++        drop(table);
++        assert_eq!(frame_allocator::available(), before-1); // mapping never owns data
++        assert!(data.bytes().iter().all(|&b| b == 0));
++    }
++    assert_eq!(frame_allocator::available(), before);
++    println!("OOM rollback/exhaustion/recovery/non-owning mapping PASS");
++
+     assert_eq!(
+         heap_allocator::stats().0,
+         *HEAP_BASELINE.exclusive_access(),

@@ -1,0 +1,33 @@
+[
+  {
+    "name": "test-oom",
+    "exit": 0,
+    "scratch": "/home/dynamit/.hermes/cache/scratch/ch06-test-oom-fb1puhb_",
+    "required": [
+      "OOM rollback/exhaustion/recovery/non-owning mapping PASS",
+      "shutdown 页帧核对"
+    ]
+  },
+  {
+    "name": "test-overlap-guard",
+    "exit": 0,
+    "scratch": "/home/dynamit/.hermes/cache/scratch/ch06-test-overlap-guard-mnnfn7pj",
+    "required": [
+      "kernel/app overlap"
+    ]
+  },
+  {
+    "name": "test-oom-debug",
+    "exit": 0,
+    "scratch": "/home/dynamit/.hermes/cache/scratch/ch06-test-oom-debug-5a9bxk1x",
+    "required": [
+      "OOM rollback/exhaustion/recovery/non-owning mapping PASS",
+      "shutdown 页帧核对"
+    ]
+  },
+  {
+    "name": "test-build-cache",
+    "scratch": "/home/dynamit/.hermes/cache/scratch/ch06-cache-ckyjrjhi",
+    "pass": true
+  }
+]

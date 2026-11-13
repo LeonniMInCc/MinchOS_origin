@@ -89,6 +89,7 @@ fn schedule_next() {
         let Some(next) = find_next_ready(&inner) else {
             info!("没有就绪任务了，全部执行完毕，关机");
             drop(inner); // shutdown 不返回，必须手动释放借用
+            crate::mm::audit();
             shutdown(false);
         };
 

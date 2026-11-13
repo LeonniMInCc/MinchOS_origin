@@ -8,4 +8,5 @@ qemu.log
 .DS_Store
 .idea/
 .vscode/
-user/src/linker.ld
+__pycache__/
+*.pyc

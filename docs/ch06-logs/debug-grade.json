@@ -1,0 +1,31 @@
+{
+  "total": 30,
+  "earned": 30,
+  "failed_checks": 0,
+  "pass": true,
+  "chapters": [
+    {
+      "chapter": 6,
+      "name": "页帧分配器与 SV39 页表",
+      "tag": "v0.6",
+      "points": 30,
+      "earned": 30,
+      "checks": [
+        {
+          "name": "页帧分配/复用/清零/回收均正确",
+          "type": "selfcheck",
+          "points": 15,
+          "earned": 15,
+          "fails": []
+        },
+        {
+          "name": "SV39 三级映射、权限位、解除映射、RAII 回收",
+          "type": "selfcheck",
+          "points": 15,
+          "earned": 15,
+          "fails": []
+        }
+      ]
+    }
+  ]
+}
