@@ -3,7 +3,7 @@
 //! 第 3 周只有 `write`，而且只认标准输出。第 10 周会把它扩展成
 //! 真正的文件描述符表，第 13 周接上文件系统。
 
-use crate::loader::is_accessible_by;
+use crate::mm::memory_set::read_user;
 use crate::task::current_task_id;
 
 /// 标准输出的文件描述符。
@@ -33,7 +33,7 @@ pub fn sys_write(fd: usize, buf: *const u8, len: usize) -> isize {
     // 检查是针对**当前任务**做的：现在内存里同时躺着好几个程序，
     // 所以这个检查除了挡住"读内核内存"，还顺带挡住了"读别的程序的槽位"。
     let app_id = current_task_id();
-    if !is_accessible_by(app_id, buf as usize, len) {
+    let Some(slice) = read_user(app_id, buf as usize, len) else {
         // 注意这里打印的是 ptr 和 len 而不是 [start, end)：
         // 用户完全可以传一个让 start + len 溢出的参数（这正是下面
         // 02bad_syscall_arg 干的事），而在 debug 构建下整数溢出会 panic ——
@@ -43,11 +43,9 @@ pub fn sys_write(fd: usize, buf: *const u8, len: usize) -> isize {
             app_id, buf as usize, len
         );
         return -1;
-    }
-
-    // SAFETY: 上面已经验证过 [buf, buf+len) 完全落在当前用户程序
-    // 可访问的区域内。
-    let slice = unsafe { core::slice::from_raw_parts(buf, len) };
+    };
+    // Owned copy from checked PTEs through supervisor-only physical aliases;
+    // no supervisor dereference of a U page and no temporary SUM toggles.
 
     // 用户程序送来的是任意字节，不保证是合法 UTF-8。
     // 非法字节用 U+FFFD 替换，而不是让内核 panic ——

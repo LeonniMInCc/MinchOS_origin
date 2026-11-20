@@ -1,0 +1,24 @@
+   Compiling os v0.6.0 (/home/dynamit/.hermes/cache/scratch/ch07-cache-mn7gekbp/os)
+error: failed to run custom build command for `os v0.6.0 (/home/dynamit/.hermes/cache/scratch/ch07-cache-mn7gekbp/os)`
+
+Caused by:
+  process didn't exit successfully: `/home/dynamit/.hermes/cache/scratch/ch07-cache-mn7gekbp/os/target/debug/build/os-6b752fd53ae75d41/build-script-build` (exit status: 101)
+  --- stdout
+  cargo:rerun-if-env-changed=LOG
+  cargo:rerun-if-changed=src/linker.ld
+  cargo:rerun-if-changed=src/entry.asm
+  cargo:rerun-if-changed=src/trap/trap.S
+  cargo:rerun-if-changed=../user/src/bin
+  cargo:rerun-if-changed=../user/target/riscv64gc-unknown-none-elf/debug
+  cargo:rerun-if-changed=src/task/switch.S
+  cargo:rerun-if-changed=../user/target/riscv64gc-unknown-none-elf/debug/verified-inputs.txt
+  cargo:rerun-if-changed=../user/src
+  cargo:rerun-if-changed=../user/src/bin/00hello_world.rs
+
+  --- stderr
+
+  thread 'main' (433380) panicked at build.rs:50:9:
+  assertion `left == right` failed: stale user ELF: user/src/bin/00hello_world.rs; run make build
+    left: "f0be23d382c09529"
+   right: "762b4bf6f176f488"
+  note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace

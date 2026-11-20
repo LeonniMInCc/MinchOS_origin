@@ -125,6 +125,7 @@ pub fn suspend_current_and_run_next() {
 
 /// 结束当前任务，切到下一个。永不返回。
 pub fn exit_current_and_run_next() -> ! {
+    crate::mm::memory_set::remove_user(current_task_id());
     {
         let mut inner = TASK_MANAGER.exclusive_access();
         let current = inner.current_task;

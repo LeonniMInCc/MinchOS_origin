@@ -24,7 +24,7 @@ def main():
         dest.write_bytes(data)
         assert dest.read_bytes() == data
         files[name] = hashlib.sha256(data).hexdigest()
-    logs = ROOT/'docs/ch07-logs'
+    logs = ROOT/'docs/ch07-assignment-logs'
     logs.mkdir(parents=True, exist_ok=True)
     kernel = ROOT/f'os/target/riscv64gc-unknown-none-elf/{a.mode}/os.bin'
     assert kernel.exists(), 'run verify-ch07.py first'

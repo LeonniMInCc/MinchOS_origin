@@ -9,7 +9,7 @@ import subprocess
 import tempfile
 
 ROOT = Path(__file__).resolve().parents[1]
-LOGS = ROOT/'docs/ch07-logs'
+LOGS = ROOT/'docs/ch07-assignment-logs'
 
 def run(cmd, cwd, name, ok=True):
     r = subprocess.run(cmd, cwd=cwd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, timeout=180)

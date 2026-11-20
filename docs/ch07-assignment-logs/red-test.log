@@ -1,0 +1,8 @@
+Traceback (most recent call last):
+  File "/home/dynamit/项目/MinchOS1/ccnuos-campus/tools/verify-ch07.py", line 49, in <module>
+    main()
+    ~~~~^^
+  File "/home/dynamit/项目/MinchOS1/ccnuos-campus/tools/verify-ch07.py", line 30, in main
+    assert 'SUM 保持关闭' in text, 'assignment requires SUM=0 with supervisor aliases'
+           ^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: assignment requires SUM=0 with supervisor aliases

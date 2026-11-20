@@ -1,0 +1,26 @@
+--- os/src/mm/memory_set.rs
++++ os/src/mm/memory_set.rs
+@@ -248,12 +248,12 @@
+             }
+         }
+         unsafe {
+-            core::arch::asm!("sfence.vma", options(nostack));
++            // EXERCISE: deliberately omit sfence.vma
+         }
+         self.areas.retain(|a| a.owner != Some(id));
+         self.table.reclaim_empty();
+         unsafe {
+-            core::arch::asm!("sfence.vma", options(nostack));
++            // EXERCISE: deliberately omit sfence.vma
+         }
+     }
+     fn user_bytes(&self, id: usize, start: usize, len: usize, flags: PteFlags) -> Option<Vec<u8>> {
+@@ -341,7 +341,7 @@
+     unsafe {
+         sstatus::write(sstatus::read() & !sstatus_bits::SUM);
+         satp::write(token);
+-        core::arch::asm!("sfence.vma", options(nostack));
++        // EXERCISE: deliberately omit sfence.vma
+     }
+     assert_eq!(satp::read(), token);
+     assert_sum_off();

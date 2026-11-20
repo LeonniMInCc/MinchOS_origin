@@ -22,7 +22,7 @@ use crate::config::{
     app_base, app_region_end, user_stack_range, APP_BASE_ADDRESS, APP_SIZE_LIMIT,
     KERNEL_STACK_SIZE, MAX_APP_NUM, USER_STACK_BASE,
 };
-use crate::mm::elf::{flags_str, ElfFile, PT_LOAD};
+use crate::mm::elf::ElfFile;
 use crate::trap::TrapContext;
 use core::arch::asm;
 use core::mem::size_of;
@@ -130,9 +130,14 @@ pub fn load_apps() {
             .validate_slot(app_base(app_id), APP_SIZE_LIMIT)
             .unwrap_or_else(|e| panic!("ELF rejected before copying: app {app_id}: {e}"));
     }
+    let mut apps = alloc::vec::Vec::new();
     for app_id in 0..n {
-        load_one(app_id);
+        let (set, entry) = crate::mm::memory_set::MemorySet::from_elf(app_elf_bytes(app_id), app_id)
+            .expect("ELF rejected before installing");
+        info!("  [{}] ELF framed entry {:#x}", app_id, entry);
+        apps.push(set);
     }
+    crate::mm::memory_set::install_apps(apps).expect("install user mappings");
 
     // 我们刚把一大堆数据当作**代码**写进了内存。CPU 的取指单元可能还
     // 缓存着这些地址的旧内容，`fence.i` 让它丢弃指令缓存重新取指。
@@ -143,67 +148,10 @@ pub fn load_apps() {
     }
 }
 
-fn load_one(app_id: usize) {
-    let elf = parse_app(app_id);
-    let base = app_base(app_id);
-    let limit = base + APP_SIZE_LIMIT;
-    elf.validate_slot(base, APP_SIZE_LIMIT)
-        .expect("ELF rejected before copying");
-
-    // 先清空整个槽位。ELF 里 `memsz > filesz` 的那部分就是 `.bss`，
-    // 它在文件里不占空间但运行时必须是 0 —— 清空槽位正好一并解决。
-    // SAFETY: 槽位是内核独占的物理内存，此刻没有程序在运行。
-    unsafe {
-        core::slice::from_raw_parts_mut(base as *mut u8, APP_SIZE_LIMIT).fill(0);
-    }
-
-    let mut segments = 0;
-    for ph in elf.program_headers().filter(|p| p.p_type == PT_LOAD) {
-        // 用户程序是不可信输入。一个构造出来的 ELF 完全可以把段的
-        // 目标地址指到内核里 —— 必须在拷贝**之前**拦住。
-        let seg_end = ph.vaddr.checked_add(ph.memsz).expect("段的目标地址溢出");
-        assert!(
-            ph.vaddr >= base && seg_end <= limit,
-            "程序 {} 的段目标 [{:#x}, {:#x}) 越出了它的槽位 [{:#x}, {:#x})",
-            app_id,
-            ph.vaddr,
-            seg_end,
-            base,
-            limit
-        );
-
-        let src = elf.segment_data(&ph).expect("段内容超出了 ELF 文件范围");
-        // SAFETY: 上面已验证目标区间完全落在本程序的槽位内。
-        unsafe {
-            core::slice::from_raw_parts_mut(ph.vaddr as *mut u8, src.len()).copy_from_slice(src);
-        }
-
-        let [r, w, x] = flags_str(ph.flags);
-        debug!(
-            "    段 {}{}{}  [{:#012x}, {:#012x})  文件 {} 字节，内存 {} 字节",
-            r, w, x, ph.vaddr, seg_end, ph.filesz, ph.memsz
-        );
-        segments += 1;
-    }
-
-    assert!(segments > 0, "程序 {app_id} 没有任何可加载的段");
-    info!(
-        "  [{}] {} 个段，入口 {:#012x}，槽位 {:#012x}",
-        app_id,
-        segments,
-        elf.entry(),
-        base
-    );
-}
-
 /// 构造第 `app_id` 个程序的初始 [`TrapContext`]，压到它自己的内核栈上，
 /// 返回压入后的栈顶地址。
 pub fn init_app_cx(app_id: usize) -> usize {
-    let (stack_bottom, stack_top) = user_stack_range(app_id);
-    // Reserved user RAM, initialized before the first user context can run.
-    unsafe {
-        core::slice::from_raw_parts_mut(stack_bottom as *mut u8, stack_top - stack_bottom).fill(0);
-    }
+    let (_, stack_top) = user_stack_range(app_id);
     let cx = TrapContext::app_init_context(app_entry(app_id), stack_top);
     let ptr = (kernel_stack_top(app_id) - size_of::<TrapContext>()) as *mut TrapContext;
     // SAFETY: 内核栈 8 KiB，减去 TrapContext 的 272 字节后仍在栈内。
@@ -211,25 +159,4 @@ pub fn init_app_cx(app_id: usize) -> usize {
         ptr.write(cx);
     }
     ptr as usize
-}
-
-/// 第 `app_id` 个程序能否合法访问 `[start, start + len)`。
-///
-/// 内核在系统调用入口用它验证用户传来的指针。
-///
-/// 从第 7 周起，硬件（页表的 `U` 位）已经能挡住用户**直接**解引用内核
-/// 地址了。但这个软件检查依然要留着：用户完全可以把一个合法的内核地址
-/// 当作**系统调用参数**传进来，那条路径绕过了 MMU 的 U 位检查 ——
-/// 因为访存是内核自己做的，而内核当然有权限。
-pub fn is_accessible_by(app_id: usize, start: usize, len: usize) -> bool {
-    // 先防整数溢出：用户传 (start=usize::MAX-8, len=64) 的话，
-    // start + len 会绕回一个很小的数，让后面的比较全部失效。
-    let Some(end) = start.checked_add(len) else {
-        return false;
-    };
-    let base = app_base(app_id);
-    let (stack_bottom, stack_top) = user_stack_range(app_id);
-    let in_own_slot = start >= base && end <= base + APP_SIZE_LIMIT;
-    let in_own_stack = start >= stack_bottom && end <= stack_top;
-    in_own_slot || in_own_stack
 }

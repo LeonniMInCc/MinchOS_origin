@@ -1,0 +1,20 @@
+--- os/src/mm/memory_set.rs
++++ os/src/mm/memory_set.rs
+@@ -359,7 +359,7 @@
+         static erodata: u8;
+         static sdata: u8;
+         static edata: u8;
+-        static sbss_with_stack: u8;
++        static sbss: u8;
+         static ebss: u8;
+         static ekernel: u8;
+     }
+@@ -378,7 +378,7 @@
+         .unwrap();
+     set.identical(".data", sym!(sdata), sym!(edata), r | w)
+         .unwrap();
+-    set.identical(".bss+stack", sym!(sbss_with_stack), sym!(ebss), r | w)
++    set.identical(".bss+stack", sym!(sbss), sym!(ebss), r | w)
+         .unwrap();
+     set.identical("gap", sym!(ekernel), APP_BASE_ADDRESS, r | w)
+         .unwrap();

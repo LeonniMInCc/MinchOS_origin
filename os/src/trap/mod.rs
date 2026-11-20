@@ -116,6 +116,7 @@ pub fn trap_handler(cx: &mut TrapContext) -> &mut TrapContext {
     // 会走清晰的 panic 路径，而不是被 __alltraps 当成一次用户态 trap
     // 再折腾一遍（那样只会得到一个指向 __alltraps 内部的假现场）。
     set_kernel_trap_entry();
+    crate::mm::memory_set::assert_sum_off();
 
     let scause = scause::read();
     let stval = stval::read();
@@ -151,6 +152,7 @@ pub fn trap_handler(cx: &mut TrapContext) -> &mut TrapContext {
             e @ (Exception::StoreFault
             | Exception::StorePageFault
             | Exception::LoadFault
+            | Exception::InstructionPageFault
             | Exception::LoadPageFault
             | Exception::StoreMisaligned
             | Exception::LoadMisaligned),

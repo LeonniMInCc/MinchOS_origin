@@ -1,0 +1,22 @@
+--- os/src/main.rs
++++ os/src/main.rs
+@@ -157,6 +157,8 @@
+     trap::enable_timer_interrupt();
+     timer::set_next_trigger(); // 上好第一次闹钟，之后由 trap_handler 续期
+ 
++    unsafe { (0x80200000 as *mut u8).write_volatile(0); }
++    info!("EXERCISE text write completed");
+     loader::load_apps();
+     task::init();
+ 
+--- os/src/mm/memory_set.rs
++++ os/src/mm/memory_set.rs
+@@ -372,7 +372,7 @@
+     info!("建立内核地址空间：内核权限按链接段，用户页使用独立物理帧");
+     let mut set = MemorySet::new().unwrap();
+     let (r, w, x) = (PteFlags::R, PteFlags::W, PteFlags::X);
+-    set.identical(".text", sym!(stext), sym!(etext), r | x)
++    set.identical(".text", sym!(stext), sym!(etext), r | w | x)
+         .unwrap();
+     set.identical(".rodata", sym!(srodata), sym!(erodata), r)
+         .unwrap();

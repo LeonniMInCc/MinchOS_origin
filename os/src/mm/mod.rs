@@ -12,7 +12,7 @@ mod address;
 pub mod elf;
 mod frame_allocator;
 mod heap_allocator;
-mod memory_set;
+pub mod memory_set;
 mod page_table;
 mod selftest;
 
@@ -22,6 +22,7 @@ pub use heap_allocator::heap_test;
 static HEAP_BASELINE: crate::sync::UPSafeCell<usize> = unsafe { crate::sync::UPSafeCell::new(0) };
 
 pub fn audit() {
+    memory_set::compact_metadata();
     frame_allocator::audit(memory_set::live_table_pages());
     assert_eq!(
         heap_allocator::stats().0,
@@ -44,7 +45,8 @@ pub fn init() {
         "selftest heap leak"
     );
     memory_set::selftest();
-    memory_set::init();
+    memory_set::init_kernel_space();
+    memory_set::compact_metadata();
     *HEAP_BASELINE.exclusive_access() = heap_allocator::stats().0;
     info!(
         "permanent kernel heap baseline={} after={} 无泄漏",

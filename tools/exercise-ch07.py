@@ -13,7 +13,7 @@ import subprocess
 import tempfile
 
 ROOT=Path(__file__).resolve().parents[1]
-LOGS=ROOT/'docs/ch07-logs'
+LOGS=ROOT/'docs/ch07-assignment-logs'
 
 def copy_case(name):
     path=Path(tempfile.mkdtemp(prefix=f'ch07-{name}-',dir=os.environ['TMPDIR']))
@@ -70,8 +70,8 @@ def main():
         elif name=='no-sfence':
             diff+=change(root,'os/src/mm/memory_set.rs','core::arch::asm!("sfence.vma", options(nostack));','// EXERCISE: deliberately omit sfence.vma')
         elif name=='sum-off':
-            diff+=change(root,'os/src/mm/memory_set.rs','sstatus::read() | sstatus_bits::SUM','sstatus::read() & !sstatus_bits::SUM')
-            diff+=change(root,'os/src/mm/memory_set.rs','assert_ne!(sstatus::read() & sstatus_bits::SUM, 0);','assert_eq!(sstatus::read() & sstatus_bits::SUM, 0);')
+            # Corrected assignment already runs with SUM=0: aliases must work.
+            pass
         elif name=='malicious-elf':
             # Scratch build mutates a data segment in the LAST embedded ELF, after
             # loading bytes but before parsing; manifest/cache production stays intact.
@@ -99,11 +99,11 @@ def main():
             elif name=='no-sfence':
                 assert '全部执行完毕' in text and '[KERNEL PANIC]' not in text
             elif name=='sum-off':
-                assert 'scause=0xf' in text and 'stval=0x80800000' in text
-                gdb_fault(root,name)
+                assert 'SUM 保持关闭' in text and '全部执行完毕' in text
+                assert '[KERNEL PANIC]' not in text
             elif name=='malicious-elf':
                 assert 'ELF rejected before copying: app 10: segment outside slot' in text
-                assert '  [0] 2 个段' not in text
+                assert '  [0] ELF framed entry' not in text
             outcome='Assertions on actual guest output passed'
         results.append({'case':name,'scratch':str(root),'outcome':outcome})
         (LOGS/'exercises.json').write_text(json.dumps(results,indent=2)+'\n')

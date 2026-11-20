@@ -15,7 +15,7 @@ impl PteFlags {
     pub const G: Self = Self(32);
     pub const A: Self = Self(64);
     pub const D: Self = Self(128);
-    fn contains(self, other: Self) -> bool {
+    pub fn contains(self, other: Self) -> bool {
         self.0 & other.0 == other.0
     }
     fn leaf(self) -> bool {
@@ -51,6 +51,7 @@ impl PageTableEntry {
 pub enum MapError {
     OutOfMemory,
     InvalidFlags,
+    InvalidRange,
     AlreadyMapped,
     NotMapped,
     InvalidDirectory,
@@ -63,6 +64,9 @@ impl PageTable {
     pub fn new() -> Result<Self, MapError> {
         let frames = alloc::vec![frame_alloc().ok_or(MapError::OutOfMemory)?];
         Ok(Self { frames })
+    }
+    pub fn compact_metadata(&mut self) {
+        self.frames.shrink_to_fit();
     }
     pub fn table_pages(&self) -> usize {
         self.frames.len()
@@ -157,6 +161,26 @@ impl PageTable {
         self.write(table, index, PageTableEntry(0));
         // Empty directories remain owned until Drop; this is not a frame leak.
         Ok(())
+    }
+    pub fn reclaim_empty(&mut self) {
+        loop {
+            let empty = (1..self.frames.len())
+                .rev()
+                .find(|&i| self.frames[i].bytes().iter().all(|&b| b == 0));
+            let Some(index) = empty else {
+                break;
+            };
+            let ppn = self.frames[index].ppn();
+            for t in 0..self.frames.len() {
+                for slot in 0..512 {
+                    let pte = self.read(t, slot);
+                    if pte.valid() && !pte.flags().leaf() && pte.ppn() == ppn {
+                        self.write(t, slot, PageTableEntry(0));
+                    }
+                }
+            }
+            self.frames.remove(index);
+        }
     }
     pub fn dump(&self) {
         self.dump_level(0, 0, 0);

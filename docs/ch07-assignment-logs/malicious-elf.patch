@@ -1,0 +1,19 @@
+--- os/src/loader.rs
++++ os/src/loader.rs
+@@ -83,7 +83,15 @@
+ }
+ 
+ fn parse_app(app_id: usize) -> ElfFile<'static> {
+-    ElfFile::parse(app_elf_bytes(app_id))
++    let original = app_elf_bytes(app_id);
++    let bytes = if app_id == num_app() - 1 {
++        let mut bad = original.to_vec();
++        let phoff = u64::from_le_bytes(bad[32..40].try_into().unwrap()) as usize;
++        let off = phoff + 56 + 16;
++        bad[off..off+8].copy_from_slice(&0x80200000u64.to_le_bytes());
++        alloc::boxed::Box::leak(bad.into_boxed_slice())
++    } else { original };
++    ElfFile::parse(bytes)
+         .unwrap_or_else(|e| panic!("程序 {app_id} 不是合法的 ELF：{e}"))
+ }
+ 

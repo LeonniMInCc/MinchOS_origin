@@ -1,0 +1,31 @@
+{
+  "ref": "269a2b5ae6d11d8ba646ec341f9572e5cdc48375",
+  "files_sha256": {
+    "tools/grade.py": "d0d3bac6c2f51974086a5b09afcdd4c536cb177b6a6afc2ec2b44606d6177acc",
+    "tools/checker.py": "4e0916e00569f10c2a329b9bc9074b737bcd1b740aae80a9f57785d8ff66dd41",
+    "docs/checkpoints.toml": "3841d32b8f921b3008400c4acd5b7b874922f1a9f538f6d1b36e2fc8d36cd65e"
+  },
+  "scratch": "/home/dynamit/.hermes/cache/scratch/ch07-grader-tune8_cr",
+  "command": [
+    "python3",
+    "/home/dynamit/.hermes/cache/scratch/ch07-grader-tune8_cr/tools/grade.py",
+    "--ch",
+    "7",
+    "--json",
+    "--out",
+    "/home/dynamit/\u9879\u76ee/MinchOS1/ccnuos-campus/docs/ch07-assignment-logs/debug-grade.json",
+    "--",
+    "qemu-system-riscv64",
+    "-machine",
+    "virt",
+    "-m",
+    "128M",
+    "-nographic",
+    "-bios",
+    "default",
+    "-kernel",
+    "/home/dynamit/\u9879\u76ee/MinchOS1/ccnuos-campus/os/target/riscv64gc-unknown-none-elf/debug/os.bin"
+  ],
+  "returncode": 0,
+  "kernel_sha256": "06e0ed930109c780944eff52338168aeca1afac1931c2fd656426ca318b7723c"
+}
