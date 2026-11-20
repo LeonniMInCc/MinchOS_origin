@@ -1,0 +1,11 @@
+--- os/src/main.rs
++++ os/src/main.rs
+@@ -157,6 +157,8 @@
+     trap::enable_timer_interrupt();
+     timer::set_next_trigger(); // 上好第一次闹钟，之后由 trap_handler 续期
+ 
++    unsafe { (0x80200000 as *mut u8).write_volatile(0); }
++    info!("EXERCISE text write completed");
+     loader::load_apps();
+     task::init();
+ 

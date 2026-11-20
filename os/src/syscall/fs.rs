@@ -40,9 +40,7 @@ pub fn sys_write(fd: usize, buf: *const u8, len: usize) -> isize {
         // 内核就被一条日志搞崩了。**错误处理路径本身也在信任边界上。**
         error!(
             "sys_write：任务 {} 传来了越界的缓冲区 ptr={:#x} len={}，拒绝",
-            app_id,
-            buf as usize,
-            len
+            app_id, buf as usize, len
         );
         return -1;
     }

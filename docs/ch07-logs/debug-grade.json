@@ -1,0 +1,40 @@
+{
+  "total": 35,
+  "earned": 20,
+  "failed_checks": 1,
+  "pass": false,
+  "chapters": [
+    {
+      "chapter": 7,
+      "name": "开启分页",
+      "tag": "v0.7",
+      "points": 35,
+      "earned": 20,
+      "checks": [
+        {
+          "name": "内核在 SV39 下运行，SUM 保持关闭",
+          "type": "selfcheck",
+          "points": 15,
+          "earned": 0,
+          "fails": [
+            "缺少应有的输出：'SUM 保持关闭'"
+          ]
+        },
+        {
+          "name": "地址空间抽象：Framed 映射、跨页拷贝、RAII 整体回收",
+          "type": "selfcheck",
+          "points": 10,
+          "earned": 10,
+          "fails": []
+        },
+        {
+          "name": "用户程序写内核代码段被 MMU 拦下",
+          "type": "run",
+          "points": 10,
+          "earned": 10,
+          "fails": []
+        }
+      ]
+    }
+  ]
+}

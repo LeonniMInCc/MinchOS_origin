@@ -1,0 +1,198 @@
+
+OpenSBI v1.8.1
+   ____                    _____ ____ _____
+  / __ \                  / ____|  _ \_   _|
+ | |  | |_ __   ___ _ __ | (___ | |_) || |
+ | |  | | '_ \ / _ \ '_ \ \___ \|  _ < | |
+ | |__| | |_) |  __/ | | |____) | |_) || |_
+  \____/| .__/ \___|_| |_|_____/|____/_____|
+        | |
+        |_|
+
+Platform Name               : riscv-virtio,qemu
+Platform Features           : medeleg
+Platform HART Count         : 1
+Platform HART Protection    : pmp
+Platform IPI Device         : aclint-mswi
+Platform Timer Device       : aclint-mtimer @ 10000000Hz
+Platform Console Device     : uart8250
+Platform HSM Device         : ---
+Platform PMU Device         : ---
+Platform Reboot Device      : syscon-reboot
+Platform Shutdown Device    : syscon-poweroff
+Platform Suspend Device     : ---
+Platform CPPC Device        : ---
+Firmware Base               : 0x80000000
+Firmware Size               : 321 KB
+Firmware RW Offset          : 0x40000
+Firmware RW Size            : 65 KB
+Firmware Heap Offset        : 0x47000
+Firmware Heap Size          : 37 KB (total), 0 KB (reserved), 12 KB (used), 23 KB (free)
+Firmware Scratch Size       : 4096 B (total), 1464 B (used), 2632 B (free)
+Runtime SBI Version         : 3.0
+Standard SBI Extensions     : time,rfnc,ipi,base,hsm,srst,pmu,dbcn,fwft,legacy,dbtr,sse
+Experimental SBI Extensions : none
+
+Domain0 Name                : root
+Domain0 Boot HART           : 0
+Domain0 HARTs               : 0*
+Domain0 Region00            : 0x0000000080040000-0x000000008005ffff M: (F,R,W) S/U: ()
+Domain0 Region01            : 0x0000000080000000-0x000000008003ffff M: (F,R,X) S/U: ()
+Domain0 Region02            : 0x0000000000100000-0x0000000000100fff M: (I,R,W) S/U: (R,W)
+Domain0 Region03            : 0x0000000010000000-0x0000000010000fff M: (I,R,W) S/U: (R,W)
+Domain0 Region04            : 0x0000000002000000-0x000000000200ffff M: (I,R,W) S/U: ()
+Domain0 Region05            : 0x000000000c400000-0x000000000c5fffff M: (I,R,W) S/U: (R,W)
+Domain0 Region06            : 0x000000000c000000-0x000000000c3fffff M: (I,R,W) S/U: (R,W)
+Domain0 Region07            : 0x0000000000000000-0xffffffffffffffff M: () S/U: (R,W,X)
+Domain0 Next Address        : 0x0000000080200000
+Domain0 Next Arg1           : 0x0000000087e00000
+Domain0 Next Mode           : S-mode
+Domain0 SysReset            : yes
+Domain0 SysSuspend          : yes
+
+Boot HART ID                : 0
+Boot HART Domain            : root
+Boot HART Priv Version      : v1.12
+Boot HART Base ISA          : rv64imafdch
+Boot HART ISA Extensions    : sstc,zicntr,zihpm,zicboz,zicbom,sdtrig,svadu
+Boot HART PMP Count         : 16
+Boot HART PMP Granularity   : 2 bits
+Boot HART PMP Address Bits  : 54
+Boot HART MHPM Info         : 16 (0x0007fff8)
+Boot HART Debug Triggers    : 2 triggers
+Boot HART MIDELEG           : 0x0000000000001666
+Boot HART MEDELEG           : 0x0000000000f4b509
+
+   ____   ____  _   _  _   _   ___   ____
+  / ___| / ___|| \ | || | | | / _ \ / ___|
+ | |    | |    |  \| || | | || | | |\___ \
+ | |___ | |___ | |\  || |_| || |_| | ___) |
+  \____| \____||_| \_| \___/  \___/ |____/
+
+       CCNUOS v0.7.0 — RISC-V 64 (SV39) 教学操作系统
+       第七周：共享 SV39 恒等映射 / ELF 装载 / 内核保护
+
+[34m[INFO ] 内核已进入 S 态，启动栈可用，.bss 已清零[0m
+[34m[INFO ] 内核内存布局：[0m
+[34m[INFO ]   .text            [0x0080200000, 0x008020c000)    49152 B  (  48 KiB)[0m
+[34m[INFO ]   .rodata          [0x008020c000, 0x0080211000)    20480 B  (  20 KiB)[0m
+[34m[INFO ]   .data            [0x0080211000, 0x008025d000)   311296 B  ( 304 KiB)[0m
+[34m[INFO ]   .bss             [0x008026d000, 0x008058f000)  3284992 B  (3208 KiB)[0m
+[34m[INFO ]   boot_stack       [0x008025d000, 0x008026d000)    65536 B  (  64 KiB)[0m
+[34m[INFO ]   kernel total     [0x0080200000, 0x008058f000)  共 3644 KiB[0m
+[34m[INFO ] trap 入口已设置：内核态 0x80203640，用户态 0x80203580[0m
+[34m[INFO ] 内核堆就绪：[0x008028e000, 0x008058e000)  3072 KiB[0m
+[34m[INFO ] 堆自检通过：容量 3072 KiB，峰值占用 6680 B，释放后回落至 0 B[0m
+[34m[INFO ] 物理页帧分配器就绪：[0x80a20000, 0x88000000) 30176 pages[0m
+[34m[INFO ] 地址自检通过：对齐/宽度/SV39 canonical/高地址往返[0m
+[34m[INFO ] 页帧自检通过：分配/复用/清零/回收均正确[0m
+[34m[INFO ] table ownership: VPN=0x10000 pages=3[0m
+[34m[INFO ] table ownership: VPN=0x10001 pages=3[0m
+[34m[INFO ] table ownership: VPN=0x10200 pages=4[0m
+[34m[INFO ] table ownership: VPN=0x50000 pages=6[0m
+[34m[INFO ] dump L2 index=0 VA=0x0 PPN=0x80a22 flags=0x01 directory[0m
+[34m[INFO ] dump L1 index=128 VA=0x10000000 PPN=0x80a23 flags=0x01 directory[0m
+[34m[INFO ] dump L0 index=0 VA=0x10000000 PPN=0x80a20 flags=0xd7 leaf[0m
+[34m[INFO ] dump L0 index=1 VA=0x10001000 PPN=0x80a20 flags=0xd7 leaf[0m
+[34m[INFO ] dump L1 index=129 VA=0x10200000 PPN=0x80a24 flags=0x01 directory[0m
+[34m[INFO ] dump L0 index=0 VA=0x10200000 PPN=0x80a20 flags=0xd7 leaf[0m
+[34m[INFO ] dump L2 index=1 VA=0x40000000 PPN=0x80a25 flags=0x01 directory[0m
+[34m[INFO ] dump L1 index=128 VA=0x50000000 PPN=0x80a26 flags=0x01 directory[0m
+[34m[INFO ] dump L0 index=0 VA=0x50000000 PPN=0x80a20 flags=0xd7 leaf[0m
+[34m[INFO ] dump L2 index=256 VA=0xffffffc000000000 PPN=0x80a27 flags=0x01 directory[0m
+[34m[INFO ] dump L1 index=0 VA=0xffffffc000000000 PPN=0x80a28 flags=0x01 directory[0m
+[34m[INFO ] dump L0 index=1 VA=0xffffffc000001000 PPN=0x80a20 flags=0x29 leaf[0m
+[34m[INFO ] 页表 token=0x8000000000080a21 (not installed)[0m
+[34m[INFO ] 页表自检通过：SV39 三级映射、权限位、解除映射、RAII 回收均正确[0m
+[34m[INFO ] 页帧核对：before=30176 after=30176 完全一致，无泄漏[0m
+[34m[INFO ] satp hardware=0x0[0m
+[34m[INFO ] 地址空间自检通过：Framed 映射、跨页拷贝、RAII 整体回收均正确[0m
+[34m[INFO ] 建立内核地址空间（共享恒等映射）：[0m
+[34m[INFO ]   内核空间 .text [0x80200000, 0x8020c000) PteFlags(14)[0m
+[34m[INFO ]   内核空间 .rodata [0x8020c000, 0x80211000) PteFlags(2)[0m
+[34m[INFO ]   内核空间 .data [0x80211000, 0x8025d000) PteFlags(6)[0m
+[34m[INFO ]   内核空间 .bss+stack [0x8025d000, 0x8058f000) PteFlags(6)[0m
+[34m[INFO ]   内核空间 gap [0x8058f000, 0x80800000) PteFlags(6)[0m
+[34m[INFO ]   内核空间 apps [0x80800000, 0x80a00000) PteFlags(30)[0m
+[34m[INFO ]   内核空间 stacks [0x80a00000, 0x80a20000) PteFlags(22)[0m
+[34m[INFO ]   内核空间 frames [0x80a20000, 0x88000000) PteFlags(6)[0m
+[34m[INFO ] 分页已开启：satp = 0x8000000000080a24，8 个逻辑段，页表自身占 65 页（已开 SUM）[0m
+[34m[INFO ] permanent kernel heap baseline=263168 after=263168 无泄漏[0m
+[34m[INFO ] 时钟中断已开启：时间片 10 ms（内核自身不可抢占）[0m
+[34m[INFO ] EXERCISE text write completed[0m
+[34m[INFO ] 装载 11 个用户程序（内核终点 0x8058f000，程序区 0x80800000..0x80a00000，栈区 0x80a00000..0x80a20000）：[0m
+[34m[INFO ]   [0] 2 个段，入口 0x0080800000，槽位 0x0080800000[0m
+[34m[INFO ]   [1] 2 个段，入口 0x0080820000，槽位 0x0080820000[0m
+[34m[INFO ]   [2] 2 个段，入口 0x0080840000，槽位 0x0080840000[0m
+[34m[INFO ]   [3] 2 个段，入口 0x0080860000，槽位 0x0080860000[0m
+[34m[INFO ]   [4] 2 个段，入口 0x0080880000，槽位 0x0080880000[0m
+[34m[INFO ]   [5] 2 个段，入口 0x00808a0000，槽位 0x00808a0000[0m
+[34m[INFO ]   [6] 2 个段，入口 0x00808c0000，槽位 0x00808c0000[0m
+[34m[INFO ]   [7] 2 个段，入口 0x00808e0000，槽位 0x00808e0000[0m
+[34m[INFO ]   [8] 2 个段，入口 0x0080900000，槽位 0x0080900000[0m
+[34m[INFO ]   [9] 2 个段，入口 0x0080920000，槽位 0x0080920000[0m
+[34m[INFO ]   [10] 2 个段，入口 0x0080940000，槽位 0x0080940000[0m
+[34m[INFO ] 任务管理器就绪：11 个任务，抢占式轮转调度[0m
+你好，我是跑在 U 态的第一个用户程序。
+我刚才那句话，是通过 ecall 请内核帮我打印的。
+不换行的输出也能用，拼接正常。
+现在我要 exit(0) 了。
+[34m[INFO ] 任务 0 正常退出，退出码 0[0m
+  [A] 第 0 轮 —— 让出 CPU
+  [B] 第 0 轮 —— 让出 CPU
+  [C] 第 0 轮 —— 让出 CPU
+  [X] 开始。我从头到尾一次都不调 yield。
+  [Y] 开始。我也一次都不调 yield。
+我要试着让内核把它自己的内存打印给我看。
+[31m[ERROR] sys_write：任务 7 传来了越界的缓冲区 ptr=0x80200000 len=64，拒绝[0m
+sys_write(fd=1, buf=0x80200000, len=64) 返回 -1
+被内核拒绝了 —— 这是正确的行为。
+[31m[ERROR] sys_write：任务 7 传来了越界的缓冲区 ptr=0xfffffffffffffff7 len=64，拒绝[0m
+sys_write(buf=0xfffffffffffffff7, len=64) 返回 -1
+溢出参数也被挡住了。
+[34m[INFO ] 任务 7 正常退出，退出码 0[0m
+我要执行一条 S 态特权指令 sret，试图提权。
+system_opcode_insn: Invalid opcode for CSR read/write instruction[31m[ERROR] 用户程序执行了非法指令，指令编码 0x10200073，位于 0x80900050 —— 杀掉，换下一个[0m
+我要往地址 0x0 写一个字节。
+[31m[ERROR] 用户程序访存出错：StorePageFault，地址 0x0，指令位于 0x80920054 —— 杀掉，换下一个[0m
+  [越权] 我要直接往内核代码段 0x80200000 写一个字节。
+  [越权] 第 6 周之前这会成功，而且内核不会察觉。
+[31m[ERROR] 用户程序访存出错：StorePageFault，地址 0x80200000，指令位于 0x80940080 —— 杀掉，换下一个[0m
+  [A] 第 1 轮 —— 让出 CPU
+  [B] 第 1 轮 —— 让出 CPU
+  [C] 第 1 轮 —— 让出 CPU
+  [Y] 第 0 段算完，墙钟 33 ms
+  [计时] 5000000 次乘法，墙钟耗时 33 ms（acc=865307757）
+  [计时] 这里面既有我自己算的时间，也有被别的任务抢走的时间。
+  [A] 第 2 轮 —— 让出 CPU
+  [B] 第 2 轮 —— 让出 CPU
+  [C] 第 2 轮 —— 让出 CPU
+  [Y] 第 1 段算完，墙钟 23 ms
+  [A] 第 3 轮 —— 让出 CPU
+  [B] 第 3 轮 —— 让出 CPU
+  [C] 第 3 轮 —— 让出 CPU
+  [X] 第 0 段算完，墙钟 64 ms
+  [A] 四轮跑完，退出
+[34m[INFO ] 任务 1 正常退出，退出码 0[0m
+  [B] 四轮跑完，退出
+[34m[INFO ] 任务 2 正常退出，退出码 0[0m
+  [C] 四轮跑完，退出
+[34m[INFO ] 任务 3 正常退出，退出码 0[0m
+  [X] 第 1 段算完，墙钟 24 ms
+  [Y] 第 2 段算完，墙钟 33 ms
+  [计时] 忙等 50 ms 期间，我主动让出了 3 次 CPU。
+[34m[INFO ] 任务 6 正常退出，退出码 0[0m
+  [Y] 第 3 段算完，墙钟 23 ms
+  [X] 第 2 段算完，墙钟 34 ms
+  [Y] 第 4 段算完，墙钟 23 ms
+  [X] 第 3 段算完，墙钟 24 ms
+  [X] 第 4 段算完，墙钟 23 ms
+  [Y] 第 5 段算完，墙钟 34 ms
+  [Y] 全部算完，总墙钟 171 ms，acc = 191031492
+[34m[INFO ] 任务 5 正常退出，退出码 0[0m
+  [X] 第 5 段算完，墙钟 14 ms
+  [X] 全部算完，总墙钟 184 ms，acc = 909808417
+[34m[INFO ] 任务 4 正常退出，退出码 0[0m
+[34m[INFO ] 没有就绪任务了，全部执行完毕，关机[0m
+[34m[INFO ] shutdown 页帧核对：total=30176 available=30111 live_kernel_tables=65 完全一致，无泄漏[0m
+[34m[INFO ] shutdown 页帧核对：堆元数据也与启动基线一致，无泄漏[0m

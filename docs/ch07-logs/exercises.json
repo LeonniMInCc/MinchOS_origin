@@ -1,0 +1,32 @@
+[
+  {
+    "case": "text-rwx",
+    "scratch": "/home/dynamit/.hermes/cache/scratch/ch07-text-rwx-q63k4n3k",
+    "outcome": "Assertions on actual guest output passed"
+  },
+  {
+    "case": "text-rx",
+    "scratch": "/home/dynamit/.hermes/cache/scratch/ch07-text-rx-cs3lzsl8",
+    "outcome": "Assertions on actual guest output passed"
+  },
+  {
+    "case": "boot-stack",
+    "scratch": "/home/dynamit/.hermes/cache/scratch/ch07-boot-stack-ri0784a0",
+    "outcome": "First trap captured in GDB before handler stack access; see exact sepc/stval/sp."
+  },
+  {
+    "case": "no-sfence",
+    "scratch": "/home/dynamit/.hermes/cache/scratch/ch07-no-sfence-id69c78y",
+    "outcome": "Assertions on actual guest output passed"
+  },
+  {
+    "case": "sum-off",
+    "scratch": "/home/dynamit/.hermes/cache/scratch/ch07-sum-off-0jkhxe0o",
+    "outcome": "Assertions on actual guest output passed"
+  },
+  {
+    "case": "malicious-elf",
+    "scratch": "/home/dynamit/.hermes/cache/scratch/ch07-malicious-elf-o6qp3qan",
+    "outcome": "Assertions on actual guest output passed"
+  }
+]

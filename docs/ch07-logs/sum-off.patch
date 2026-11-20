@@ -1,0 +1,22 @@
+--- os/src/mm/memory_set.rs
++++ os/src/mm/memory_set.rs
+@@ -124,7 +124,7 @@
+     // The tables remain owned for the entire lifetime of the active satp.
+     unsafe {
+         KERNEL_SPACE.exclusive_access().as_ref().unwrap().activate();
+-        sstatus::write(sstatus::read() | sstatus_bits::SUM);
++        sstatus::write(sstatus::read() & !sstatus_bits::SUM);
+     }
+     assert_eq!(satp::read(), token);
+     assert_ne!(sstatus::read() & sstatus_bits::SUM, 0);
+--- os/src/mm/memory_set.rs
++++ os/src/mm/memory_set.rs
+@@ -127,7 +127,7 @@
+         sstatus::write(sstatus::read() & !sstatus_bits::SUM);
+     }
+     assert_eq!(satp::read(), token);
+-    assert_ne!(sstatus::read() & sstatus_bits::SUM, 0);
++    assert_eq!(sstatus::read() & sstatus_bits::SUM, 0);
+     info!(
+         "分页已开启：satp = {:#x}，{} 个逻辑段，页表自身占 {} 页（已开 SUM）",
+         token,

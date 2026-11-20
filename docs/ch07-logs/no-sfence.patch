@@ -1,0 +1,11 @@
+--- os/src/mm/memory_set.rs
++++ os/src/mm/memory_set.rs
+@@ -63,7 +63,7 @@
+     }
+     unsafe fn activate(&self) {
+         satp::write(self.table.token());
+-        core::arch::asm!("sfence.vma", options(nostack));
++        // EXERCISE: deliberately omit sfence.vma
+     }
+ }
+ static KERNEL_SPACE: UPSafeCell<Option<MemorySet>> = unsafe { UPSafeCell::new(None) };

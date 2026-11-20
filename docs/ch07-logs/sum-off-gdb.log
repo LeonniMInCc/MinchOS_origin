@@ -1,0 +1,16 @@
+The target architecture is set to "riscv:rv64".
+0x0000000000001000 in ?? ()
+Hardware assisted breakpoint 1 at 0x80206864
+
+Breakpoint 1, 0x0000000080206864 in __kernel_trap ()
+pc             0x80206864	0x80206864 <__kernel_trap>
+sp             0x8026de00	0x8026de00
+scause         0xf	15
+stval          0x80800000	2155872256
+sepc           0x8020c084	2149630084
+satp           0x8000000000080a24	-9223372036854248924
+sstatus        0x8000000200006100	-9223372028264816384
+   0x8020c084 <compiler_builtins::mem::memset::memset+72>:	sd	a5,0(a4)
+$1 = 0x8026e000
+$2 = 0x8025e000
+[Inferior 1 (process 1) detached]

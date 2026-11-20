@@ -146,16 +146,14 @@ pub fn rust_main() -> ! {
     clear_bss();
 
     println!("{}", BANNER);
-    println!("       CCNUOS v0.6.0 — RISC-V 64 (SV39) 教学操作系统");
-    println!("       第六周：物理页帧分配器 / SV39 多级页表\n");
+    println!("       CCNUOS v0.7.0 — RISC-V 64 (SV39) 教学操作系统");
+    println!("       第七周：共享 SV39 恒等映射 / ELF 装载 / 内核保护\n");
 
     info!("内核已进入 S 态，启动栈可用，.bss 已清零");
     print_memory_layout();
 
-    mm::init();
-    mm::self_test();
-
     trap::init();
+    mm::init();
     trap::enable_timer_interrupt();
     timer::set_next_trigger(); // 上好第一次闹钟，之后由 trap_handler 续期
 

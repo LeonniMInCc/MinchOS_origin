@@ -11,19 +11,10 @@ pub const KERNEL_HEAP_SIZE: usize = 3 * 1024 * 1024;
 
 /// 用户程序区的起始地址。
 ///
-/// 本章没有分页，所有程序**同时**躺在物理内存里，各占一个
-/// [`APP_SIZE_LIMIT`] 大小的槽位：
-///
-/// ```text
-///   程序 0 → 0x80400000
-///   程序 1 → 0x80420000
-///   程序 2 → 0x80440000
-/// ```
-///
-/// 每个程序在链接时就被写死了自己槽位的地址（见 `tools/build-user.py`）。
-///
-/// 第 7 周引入分页后，这会变成**虚拟地址**，所有程序都可以以为
-/// 自己独占 `0x80400000`，而实际占用互不相同的物理页。
+/// 本章开启分页，但所有程序仍共享恒等映射，各占一个固定槽位。
+/// 程序 0/1/2 分别链接到 0x80800000/0x80820000/0x80840000。
+/// 每个程序的链接地址由 tools/build-user.py 的 --defsym 指定。
+/// 第 8 章才引入独立地址空间；本章不能阻止用户直接访问其他用户槽位。
 /// 这个地址必须**在内核镜像之上**。内核的 `.bss` 里有 3 MiB 的堆，
 /// 加上代码、数据、各任务的栈，镜像一直长到 `0x8056xxxx` 附近 ——
 /// 所以起点要留出足够余量。`loader::load_apps` 开头有一条断言
@@ -34,11 +25,32 @@ pub const APP_BASE_ADDRESS: usize = 0x8080_0000;
 pub const APP_SIZE_LIMIT: usize = 0x2_0000;
 
 /// 用户程序区的终点（不含）。
-///
-/// 物理页帧分配器必须从这里之后开始 —— 否则它会把用户程序正躺着的
-/// 内存当成空闲页分出去。
 pub const fn app_region_end() -> usize {
     APP_BASE_ADDRESS + MAX_APP_NUM * APP_SIZE_LIMIT
+}
+
+/// 用户栈区的起点，紧接在用户程序区之后。
+///
+/// # 为什么从第 7 周起用户栈不能再放在内核 `.bss` 里
+///
+/// 开启分页后，"用户能不能访问某一页"由页表项的 `U` 位决定。
+/// 内核 `.bss` 整体是不带 `U` 的（里面有内核堆、内核栈这些绝不能给
+/// 用户碰的东西），如果用户栈混在里面，就没法只给它单独开 `U`。
+///
+/// 所以把用户栈单独拎出来，放进一块自己的物理区域。这也让
+/// "哪些内存是给用户的"在内存布局上一目了然。
+pub const USER_STACK_BASE: usize = app_region_end();
+
+/// 用户栈区的终点（不含）。物理页帧分配器必须从这里之后开始 ——
+/// 否则它会把用户程序或用户栈正躺着的内存当成空闲页分出去。
+pub const fn user_stack_region_end() -> usize {
+    USER_STACK_BASE + MAX_APP_NUM * USER_STACK_SIZE
+}
+
+/// 第 `app_id` 个任务的用户栈范围 `[低地址, 栈顶)`。
+pub const fn user_stack_range(app_id: usize) -> (usize, usize) {
+    let bottom = USER_STACK_BASE + app_id * USER_STACK_SIZE;
+    (bottom, bottom + USER_STACK_SIZE)
 }
 
 /// 第 `app_id` 个程序的槽位基址。
@@ -60,9 +72,6 @@ pub const MAX_APP_NUM: usize = 16;
 
 /// 页大小：4 KiB。SV39 的基本单位。
 pub const PAGE_SIZE: usize = 4096;
-
-/// 页内偏移占的位数。`4096 = 2^12`，所以是 12。
-pub const PAGE_SIZE_BITS: usize = 12;
 
 /// 物理内存的终点。
 ///

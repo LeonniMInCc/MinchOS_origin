@@ -1,0 +1,8 @@
+
+running 3 tests
+test rejects_filesz_larger_than_memsz ... ok
+test valid_segments ... ok
+test rejects_header_and_table_corruption ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
