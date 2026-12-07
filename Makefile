@@ -14,7 +14,7 @@ OS_DIR          := os
 KERNEL_ELF      := $(OS_DIR)/target/$(TARGET)/$(MODE)/os
 KERNEL_BIN      := $(KERNEL_ELF).bin
 
-# 用户程序是一个独立的 crate，链接到 0x80400000。
+# 用户程序是一个独立的 crate，链接到 0x80800000。
 # 编译产物被 build.rs 用 .incbin 嵌进内核镜像，所以必须先于内核构建。
 USER_DIR        := user
 USER_OUT        := $(USER_DIR)/target/$(TARGET)/release
@@ -48,7 +48,7 @@ QEMU       := qemu-system-riscv64
 # 它要靠 QEMU 填进来的启动信息才知道下一级该跳到哪。用 -device loader 只是把
 # 字节搬进内存，固件的 "Next Address" 会是 0，于是 OpenSBI 打完 banner 就卡死。
 # -kernel 则会让 QEMU 把内核加载到 0x80200000 并把这个地址告诉 OpenSBI。
-QEMU_ARGS  := -machine virt \
+QEMU_ARGS  := -machine virt -m 128M \
               -nographic \
               -bios default \
               -kernel $(KERNEL_BIN)
@@ -72,7 +72,7 @@ env:
 # 每个程序要链接到不同的基址（本章没有分页，它们同时躺在物理内存里），
 # 所以必须逐个编译。详见 tools/build-user.py。
 user: env
-	@python3 tools/build-user.py
+	@python3 tools/build-user.py --mode $(MODE)
 
 # 注意：必须 cd 进 os/ 再调 cargo。cargo 是按"当前工作目录"向上查找
 # .cargo/config.toml 的，用 --manifest-path 的话 os/.cargo/config.toml

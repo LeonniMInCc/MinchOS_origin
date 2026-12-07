@@ -1,0 +1,31 @@
+{
+  "total": 30,
+  "earned": 30,
+  "failed_checks": 0,
+  "pass": true,
+  "chapters": [
+    {
+      "chapter": 8,
+      "name": "跳板页与独立地址空间",
+      "tag": "v0.8",
+      "points": 30,
+      "earned": 30,
+      "checks": [
+        {
+          "name": "跳板页映射在每个地址空间的同一虚拟地址",
+          "type": "selfcheck",
+          "points": 10,
+          "earned": 10,
+          "fails": []
+        },
+        {
+          "name": "三个程序在同一虚拟地址上各持有不同的值",
+          "type": "run",
+          "points": 20,
+          "earned": 20,
+          "fails": []
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+The target architecture is set to "riscv:rv64".
+0x0000000000001000 in ?? ()
+Hardware assisted breakpoint 1 at 0x802063a4: file src/trap/mod.rs, line 230.
+
+Breakpoint 1, os::trap::trap_return () at src/trap/mod.rs:230
+230	pub fn trap_return() -> ! {
+FIRST ARCHITECTURAL FAULT cause=13 step=116
+pc             0xfffffffffffff000	0xfffffffffffff000
+sp             0xffffffffffffe000	0xffffffffffffe000
+satp           0x80000000000805d4	-9223372036854250028
+scause         0xd	13
+stval          0xffffffffffffe100	-7936
+sepc           0xfffffffffffff074	-3980
+sstatus        0x8000000200006100	-9223372028264816384
+priv           0x1	prv:1 [Supervisor]
+
+[Inferior 1 (process 1) detached]

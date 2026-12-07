@@ -1,158 +1,174 @@
-//! 任务管理与调度。
-//!
-//! 第 5 周起是**抢占式调度**。任务让出 CPU 有三条路径：
-//!
-//! 1. 主动调 `sys_yield`（协作，第 4 周就有了）
-//! 2. 调 `sys_exit` 退出
-//! 3. **时间片用完，被时钟中断强行切走**（第 5 周新增）
-//!
-//! 第 3 条是关键：调度不再需要任务配合。一个 `loop {}` 的任务
-//! 再也卡不死系统了。
-//!
-//! # 调度算法
-//!
-//! 最朴素的轮转（Round Robin）：从当前任务的下一个开始，
-//! 环形扫描找第一个 `Ready` 的任务。
-//!
-//! 注意这三条路径最终都汇到同一个 [`schedule_next`]。
-//! 无论是"我主动让"还是"被硬件夺走"，切换动作本身完全一样 ——
-//! 差别只在于是谁触发的。
-
+//! Round robin with an independent scheduler on the permanent boot stack.
+//! All exits switch here BEFORE dropping user context or guarded kernel stack.
 mod context;
 mod switch;
 mod tcb;
-
-use crate::config::MAX_APP_NUM;
-use crate::loader::{init_app_cx, num_app};
-use crate::sbi::shutdown;
+use crate::config::*;
+use crate::loader::{get_app_data, num_app};
+use crate::mm::memory_set::{self, MemorySet};
+use crate::mm::page_table::PteFlags;
 use crate::sync::UPSafeCell;
+use crate::trap::TrapContext;
+use alloc::vec::Vec;
 use context::TaskContext;
 use switch::__switch;
 use tcb::{TaskControlBlock, TaskStatus};
-
-struct TaskManagerInner {
-    num_app: usize,
+struct Manager {
     tasks: [TaskControlBlock; MAX_APP_NUM],
-    current_task: usize,
+    count: usize,
+    current: usize,
+    scheduler: TaskContext,
 }
-
-impl TaskManagerInner {
-    const fn empty() -> Self {
-        Self {
-            num_app: 0,
-            tasks: [const { TaskControlBlock::uninit() }; MAX_APP_NUM],
-            current_task: 0,
-        }
-    }
-}
-
-static TASK_MANAGER: UPSafeCell<TaskManagerInner> =
-    // SAFETY: 单核，且所有访问都限制在 exclusive_access 的短作用域内。
-    unsafe { UPSafeCell::new(TaskManagerInner::empty()) };
-
-/// 初始化任务管理器：为每个程序准备好初始上下文。
+static TASK_MANAGER: UPSafeCell<Manager> = unsafe {
+    UPSafeCell::new(Manager {
+        tasks: [const { TaskControlBlock::uninit() }; MAX_APP_NUM],
+        count: 0,
+        current: 0,
+        scheduler: TaskContext::zero_init(),
+    })
+};
 pub fn init() {
     let n = num_app();
+    assert!(n > 0 && n <= MAX_APP_NUM);
     let mut inner = TASK_MANAGER.exclusive_access();
-    inner.num_app = n;
-    for (app_id, task) in inner.tasks.iter_mut().enumerate().take(n) {
-        // goto_restore 让这个任务第一次被调度时直接走 __restore，
-        // 于是它会"从一次不存在的 trap 返回"到用户态 —— 和第 3 章同一个套路。
-        task.task_cx = TaskContext::goto_restore(init_app_cx(app_id));
-        task.task_status = TaskStatus::Ready;
-    }
-    info!("任务管理器就绪：{} 个任务，抢占式轮转调度", n);
-}
-
-/// 当前正在运行的任务编号。系统调用里用它做权限检查。
-pub fn current_task_id() -> usize {
-    TASK_MANAGER.exclusive_access().current_task
-}
-
-/// 从当前任务的下一个开始环形扫描，找第一个就绪的任务。
-fn find_next_ready(inner: &TaskManagerInner) -> Option<usize> {
-    let n = inner.num_app;
-    let current = inner.current_task;
-    (current + 1..current + 1 + n)
-        .map(|id| id % n)
-        .find(|&id| inner.tasks[id].task_status == TaskStatus::Ready)
-}
-
-/// 切到下一个就绪任务。没有就绪任务时关机。
-///
-/// 注意这个函数**会返回** —— 但返回的时机是"当前任务将来再次被调度时"。
-/// 中间可能已经跑过了别的任务。
-fn schedule_next() {
-    let (current_cx, next_cx) = {
-        let mut inner = TASK_MANAGER.exclusive_access();
-
-        let Some(next) = find_next_ready(&inner) else {
-            info!("没有就绪任务了，全部执行完毕，关机");
-            drop(inner); // shutdown 不返回，必须手动释放借用
-            shutdown(false);
+    inner.count = n;
+    inner.current = n - 1;
+    for id in 0..n {
+        let (mut memory, entry) = MemorySet::from_elf(get_app_data(id), id).unwrap();
+        memory.protection_test(id);
+        let kernel_sp = memory_set::alloc_kernel_stack(id);
+        memory.with_trap(|cx| {
+            *cx = TrapContext::app_init_context(
+                entry,
+                user_stack_range(id).1,
+                memory_set::kernel_token(),
+                kernel_sp,
+                crate::trap::trap_handler as *const () as usize,
+            )
+        });
+        info!(
+            "TASK {} satp={:#x} page_table_frames={} context_pa={:#x} kernel_sp={:#x}",
+            id,
+            memory.token(),
+            memory.page_table_frames(),
+            memory.physical(TRAP_CONTEXT).unwrap(),
+            kernel_sp
+        );
+        inner.tasks[id] = TaskControlBlock {
+            task_status: TaskStatus::Ready,
+            task_cx: TaskContext::goto_trap_return(kernel_sp),
+            memory: Some(memory),
         };
-
-        let current = inner.current_task;
-        inner.tasks[next].task_status = TaskStatus::Running;
-        inner.current_task = next;
-
-        // 用 &raw 而不是 &mut / &：同时借用 tasks 的两个元素会过不了借用检查，
-        // 而裸指针的创建不会产生持续的借用。
-        let current_cx = &raw mut inner.tasks[current].task_cx;
-        let next_cx = &raw const inner.tasks[next].task_cx;
-        (current_cx, next_cx)
-        // inner 在这里析构 —— 必须的。__switch 之后我们就不在这个
-        // 执行流里了，Drop 不会在"离开"的那一刻运行。
-    };
-
-    // SAFETY: 两个指针都指向 TASK_MANAGER 里静态存活的 TaskContext。
-    unsafe {
-        __switch(current_cx, next_cx);
     }
-    // 能走到这里，说明当前任务又被调度回来了。
+    info!("GUARDS and supervisor mappings PASS");
+    info!("COPY protection PASS");
+    info!("任务管理器就绪：{} 个任务，各自拥有独立地址空间", n);
 }
-
-/// 挂起当前任务，切到下一个。`sys_yield` 的落地点。
+pub fn current_task_id() -> usize {
+    TASK_MANAGER.exclusive_access().current
+}
+pub fn current_user_token() -> usize {
+    let inner = TASK_MANAGER.exclusive_access();
+    inner.tasks[inner.current].memory.as_ref().unwrap().token()
+}
+pub fn with_current_trap<R>(f: impl FnOnce(&mut TrapContext) -> R) -> R {
+    let mut inner = TASK_MANAGER.exclusive_access();
+    let id = inner.current;
+    inner.tasks[id].memory.as_mut().unwrap().with_trap(f)
+}
+pub fn read_user(id: usize, start: usize, len: usize) -> Option<Vec<u8>> {
+    let inner = TASK_MANAGER.exclusive_access();
+    if id != inner.current {
+        return None;
+    }
+    inner.tasks[id]
+        .memory
+        .as_ref()?
+        .user_bytes(id, start, len, PteFlags::R)
+}
+/// Report actual translated MARK page from the user's single write buffer.
+pub fn report_mark(bytes: &[u8]) {
+    let Ok(text) = core::str::from_utf8(bytes) else {
+        return;
+    };
+    let id = current_task_id();
+    if !(1..=3).contains(&id) {
+        return;
+    }
+    let Some((_, tail)) = text.split_once("MARK @ 0x") else {
+        return;
+    };
+    let Some(va) = tail
+        .split_whitespace()
+        .next()
+        .and_then(|s| usize::from_str_radix(s, 16).ok())
+    else {
+        return;
+    };
+    let inner = TASK_MANAGER.exclusive_access();
+    let pa = inner.tasks[id]
+        .memory
+        .as_ref()
+        .unwrap()
+        .physical(va)
+        .unwrap();
+    info!(
+        "ISOLATION {} va={:#x} ppn={:#x}",
+        (b'A' + id as u8 - 1) as char,
+        va,
+        pa / PAGE_SIZE
+    );
+}
+fn to_scheduler(status: TaskStatus) {
+    memory_set::assert_sum_off();
+    let (current, scheduler) = {
+        let mut inner = TASK_MANAGER.exclusive_access();
+        let id = inner.current;
+        inner.tasks[id].task_status = status;
+        (&raw mut inner.tasks[id].task_cx, &raw const inner.scheduler)
+    };
+    // All references/RefMut guards end before switching. Slots are static.
+    unsafe {
+        __switch(current, scheduler);
+    }
+}
 pub fn suspend_current_and_run_next() {
-    {
-        let mut inner = TASK_MANAGER.exclusive_access();
-        let current = inner.current_task;
-        inner.tasks[current].task_status = TaskStatus::Ready;
-    }
-    schedule_next();
+    to_scheduler(TaskStatus::Ready);
 }
-
-/// 结束当前任务，切到下一个。永不返回。
 pub fn exit_current_and_run_next() -> ! {
-    {
-        let mut inner = TASK_MANAGER.exclusive_access();
-        let current = inner.current_task;
-        inner.tasks[current].task_status = TaskStatus::Exited;
-    }
-    schedule_next();
-    // 当前任务已经是 Exited，调度器永远不会再选中它，
-    // 所以 schedule_next 里的 __switch 不会返回到这里。
-    unreachable!("已退出的任务不应该被重新调度")
+    to_scheduler(TaskStatus::Exited);
+    unreachable!("exited task resumed")
 }
-
-/// 运行第一个任务。永不返回。
 pub fn run_first_task() -> ! {
-    let next_cx = {
-        let mut inner = TASK_MANAGER.exclusive_access();
-        assert!(inner.num_app > 0, "没有任何用户程序可以运行");
-        inner.tasks[0].task_status = TaskStatus::Running;
-        inner.current_task = 0;
-        &raw const inner.tasks[0].task_cx
-    };
-
-    // 内核的启动流程本身不是一个"任务"，没有 TaskContext 可存。
-    // 但 __switch 一定会往第一个参数里写东西，所以给它一块废弃的空间。
-    // 这块内容永远不会被读回来 —— 启动流程到此为止，不会再被调度。
-    let mut discarded = TaskContext::zero_init();
-
-    // SAFETY: discarded 在栈上有效；next_cx 指向静态存活的 TaskContext。
-    unsafe {
-        __switch(&raw mut discarded, next_cx);
+    loop {
+        let pair = {
+            let mut inner = TASK_MANAGER.exclusive_access();
+            let count = inner.count;
+            for id in 0..count {
+                if inner.tasks[id].task_status == TaskStatus::Exited {
+                    // We are on the boot stack, not on any task's stack/context.
+                    drop(inner.tasks[id].memory.take());
+                    memory_set::free_kernel_stack(id);
+                    inner.tasks[id].task_status = TaskStatus::UnInit;
+                    info!("REAP task={} on scheduler stack", id);
+                }
+            }
+            let next = (1..=count)
+                .map(|i| (inner.current + i) % count)
+                .find(|&id| inner.tasks[id].task_status == TaskStatus::Ready);
+            next.map(|id| {
+                inner.current = id;
+                inner.tasks[id].task_status = TaskStatus::Running;
+                (&raw mut inner.scheduler, &raw const inner.tasks[id].task_cx)
+            })
+        };
+        let Some((scheduler, next)) = pair else {
+            info!("没有就绪任务了，全部执行完毕，关机");
+            crate::mm::audit();
+            crate::sbi::shutdown(false);
+        };
+        unsafe {
+            __switch(scheduler, next);
+        }
     }
-    unreachable!("__switch 到第一个任务后不应该返回")
 }

@@ -35,10 +35,7 @@ fn syscall(id: usize, args: [usize; 3]) -> isize {
 
 /// 把缓冲区写到文件描述符 `fd`。返回写出的字节数，失败返回负数。
 pub fn sys_write(fd: usize, buffer: &[u8]) -> isize {
-    syscall(
-        SYSCALL_WRITE,
-        [fd, buffer.as_ptr() as usize, buffer.len()],
-    )
+    syscall(SYSCALL_WRITE, [fd, buffer.as_ptr() as usize, buffer.len()])
 }
 
 /// 裸的 write，可以传任意地址 —— 专门用来测试内核的参数校验。

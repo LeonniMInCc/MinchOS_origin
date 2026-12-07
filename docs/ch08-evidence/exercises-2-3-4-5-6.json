@@ -1,0 +1,75 @@
+{
+  "ex2": {
+    "scratch": "/home/dynamit/.hermes/cache/scratch/ch08-ex2-0rkst3_9"
+  },
+  "ex3": {
+    "scratch": "/home/dynamit/.hermes/cache/scratch/ch08-ex3-6nq2r4_r",
+    "observation": "Initial S restore load faults with SUM=0 before user SPP payload runs."
+  },
+  "ex4": {
+    "scratch": "/home/dynamit/.hermes/cache/scratch/ch08-ex4-rkmb9r90"
+  },
+  "ex5": {
+    "scratch": "/home/dynamit/.hermes/cache/scratch/ch08-ex5-5c1iqn7g"
+  },
+  "ex6": {
+    "tasks": [
+      [
+        "0",
+        "0x80000000000805d4",
+        "5"
+      ],
+      [
+        "1",
+        "0x80000000000805e1",
+        "5"
+      ],
+      [
+        "2",
+        "0x80000000000805ef",
+        "5"
+      ],
+      [
+        "3",
+        "0x80000000000805fd",
+        "5"
+      ],
+      [
+        "4",
+        "0x800000000008060b",
+        "5"
+      ],
+      [
+        "5",
+        "0x8000000000080618",
+        "5"
+      ],
+      [
+        "6",
+        "0x8000000000080625",
+        "5"
+      ],
+      [
+        "7",
+        "0x8000000000080632",
+        "5"
+      ],
+      [
+        "8",
+        "0x8000000000080642",
+        "5"
+      ],
+      [
+        "9",
+        "0x800000000008064f",
+        "5"
+      ],
+      [
+        "10",
+        "0x800000000008065c",
+        "5"
+      ]
+    ],
+    "total_user_page_table_frames": 55
+  }
+}

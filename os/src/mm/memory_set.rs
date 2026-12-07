@@ -1,510 +1,539 @@
-//! 地址空间。
-//!
-//! 前六章里，"地址"只有一种含义：物理地址。从这一章起，内核和用户程序
-//! 看到的地址都要经过页表翻译 —— 同一个虚拟地址在不同的地址空间里
-//! 可以指向完全不同的物理内存。
-//!
-//! # 本章的策略：先让语义完全不变
-//!
-//! 开启分页是个一步到位就很容易翻车的改动。所以这一章刻意保守：
-//! **建立一个把所有物理内存恒等映射（虚拟地址 = 物理地址）的内核地址空间**，
-//! 然后打开分页。系统的行为应该和第 6 章一模一样 —— 只是所有访存
-//! 都多走了一趟 MMU。
-//!
-//! 这样做有两个好处：
-//!
-//! 1. 出了问题，一定是在"开启分页"这件事本身上，而不是混在别的改动里
-//! 2. 即便如此，我们**已经拿到了真正的硬件保护**：内核的页不带 `U` 位，
-//!    用户程序碰它会被 MMU 挡下来。第 6 章之前这是做不到的
-//!
-//! 第 8 章才会给每个进程建独立的地址空间，那时才需要跳板页。
-//!
-//! # 本章之后的物理内存布局
-//!
-//! ```text
-//!   0x80200000  内核镜像 (.text/.rodata/.data/.bss，含内核堆与内核栈)
-//!   0x80800000  用户程序槽位  16 × 128 KiB          ← 带 U 位
-//!   0x80a00000  用户栈        16 × 8 KiB            ← 带 U 位
-//!   0x80a20000  空闲物理页帧
-//!   0x88000000  内存终点
-//! ```
-
+//! Independent owned address spaces, supervisor physical aliases, SUM always off.
 use super::address::{PhysPageNum, VirtAddr, VirtPageNum};
-use super::frame_allocator::{frame_alloc, FrameTracker};
-use super::page_table::{PTEFlags, PageTable, PageTableEntry};
-use crate::config::{
-    app_region_end, user_stack_region_end, APP_BASE_ADDRESS, MEMORY_END, PAGE_SIZE,
-    USER_STACK_BASE,
-};
+use super::elf::{ElfFile, PF_R, PF_W, PF_X, PT_LOAD};
+use super::frame_allocator::{available, frame_alloc, FrameTracker};
+use super::page_table::{MapError, PageTable, PteFlags};
+use crate::config::*;
 use crate::csr::{satp, sstatus, sstatus_bits};
 use crate::sync::UPSafeCell;
-use alloc::collections::BTreeMap;
 use alloc::vec::Vec;
-use core::arch::asm;
 
-// ---------------------------------------------------------------------------
-// 虚拟页号区间
-// ---------------------------------------------------------------------------
-
-/// 左闭右开的虚拟页号区间 `[start, end)`。
-#[derive(Copy, Clone, Debug)]
+#[derive(Clone, Copy)]
 pub struct VPNRange {
-    pub start: VirtPageNum,
-    pub end: VirtPageNum,
+    start: usize,
+    end: usize,
 }
-
 impl VPNRange {
-    pub fn new(start: VirtPageNum, end: VirtPageNum) -> Self {
-        assert!(start <= end, "非法的页号区间 {:?}..{:?}", start, end);
-        Self { start, end }
+    pub fn new(start: usize, end: usize) -> Result<Self, MapError> {
+        if start >= end || VirtAddr::new(start).is_err() || VirtAddr::new(end).is_err() {
+            return Err(MapError::InvalidRange);
+        }
+        Ok(Self {
+            start: VirtAddr::new(start).unwrap().floor().value(),
+            end: VirtAddr::new(end)
+                .unwrap()
+                .ceil()
+                .map_err(|_| MapError::InvalidRange)?
+                .value(),
+        })
     }
-
-    pub fn iter(&self) -> impl Iterator<Item = VirtPageNum> {
-        (self.start.0..self.end.0).map(VirtPageNum)
-    }
-
-    pub fn len(&self) -> usize {
-        self.end.0 - self.start.0
-    }
-
-    pub fn is_empty(&self) -> bool {
-        self.len() == 0
-    }
-}
-
-// ---------------------------------------------------------------------------
-// 映射权限
-// ---------------------------------------------------------------------------
-
-/// 一段内存的访问权限。
-///
-/// 这是 [`PTEFlags`] 的一个子集 —— 只保留调用方该关心的四位，
-/// 把 `V`（有效位，由 `map` 自动加上）和 `A`/`D`（硬件自己维护）藏起来。
-/// **位的编号和 `PTEFlags` 一致**，所以转换就是原样拿走。
-#[derive(Copy, Clone, PartialEq, Eq, Debug)]
-pub struct MapPermission(u8);
-
-impl MapPermission {
-    pub const R: Self = Self(1 << 1);
-    pub const W: Self = Self(1 << 2);
-    pub const X: Self = Self(1 << 3);
-    /// 用户态可访问。**这一位就是内存隔离的硬件开关。**
-    pub const U: Self = Self(1 << 4);
-
-    pub const fn contains(self, other: Self) -> bool {
-        self.0 & other.0 == other.0
+    pub fn iter(self) -> impl Iterator<Item = VirtPageNum> {
+        (self.start..self.end).map(|v| VirtPageNum::new(v).unwrap())
     }
 }
-
-impl core::ops::BitOr for MapPermission {
-    type Output = Self;
-    fn bitor(self, rhs: Self) -> Self {
-        Self(self.0 | rhs.0)
-    }
-}
-
-impl From<MapPermission> for PTEFlags {
-    fn from(p: MapPermission) -> Self {
-        PTEFlags::from_bits(p.0)
-    }
-}
-
-/// 一段内存怎么落到物理页上。
-#[derive(Copy, Clone, PartialEq, Eq, Debug)]
+#[derive(Clone, Copy, PartialEq)]
 pub enum MapType {
-    /// 恒等映射：虚拟页号 = 物理页号。
-    ///
-    /// 内核用这种方式映射自己和整个物理内存 —— 这样内核代码里
-    /// 拿到一个物理地址就能直接解引用，不必先翻译。
     Identical,
-    /// 每一页单独从页帧分配器要一张物理页。
-    ///
-    /// 用户进程的内存用这种方式。第 8 章会大量用到。
     Framed,
 }
-
-// ---------------------------------------------------------------------------
-// 逻辑段
-// ---------------------------------------------------------------------------
-
-/// 一段连续的、权限相同的虚拟内存。
-///
-/// 地址空间就是若干个这样的段拼起来的。把"段"作为一级抽象，
-/// 好处是回收时只要丢掉整个段，它占用的物理页帧就跟着 `FrameTracker`
-/// 一起归还了。
 pub struct MapArea {
-    vpn_range: VPNRange,
-    /// `Framed` 模式下每个虚拟页对应的物理页帧凭证。
-    /// `Identical` 模式下为空 —— 恒等映射不占用任何新的物理页。
-    data_frames: BTreeMap<VirtPageNum, FrameTracker>,
-    map_type: MapType,
-    map_perm: MapPermission,
+    range: VPNRange,
+    start: usize,
+    end: usize,
+    kind: MapType,
+    flags: PteFlags,
+    frames: Vec<FrameTracker>,
+    owner: Option<usize>,
 }
-
 impl MapArea {
     pub fn new(
-        start_va: VirtAddr,
-        end_va: VirtAddr,
-        map_type: MapType,
-        map_perm: MapPermission,
-    ) -> Self {
-        Self {
-            // 起点向下取整、终点向上取整：页是最小粒度，
-            // 宁可多映射一点也不能少映射
-            vpn_range: VPNRange::new(start_va.floor(), end_va.ceil()),
-            data_frames: BTreeMap::new(),
-            map_type,
-            map_perm,
+        start: usize,
+        end: usize,
+        kind: MapType,
+        flags: PteFlags,
+        owner: Option<usize>,
+    ) -> Result<Self, MapError> {
+        Ok(Self {
+            range: VPNRange::new(start, end)?,
+            start,
+            end,
+            kind,
+            flags,
+            frames: Vec::new(),
+            owner,
+        })
+    }
+    fn copy_data(&mut self, data: &[u8]) -> Result<(), MapError> {
+        if self.kind != MapType::Framed || data.len() > self.end - self.start {
+            return Err(MapError::InvalidRange);
         }
-    }
-
-    fn map_one(&mut self, page_table: &mut PageTable, vpn: VirtPageNum) {
-        let ppn = match self.map_type {
-            MapType::Identical => PhysPageNum(vpn.0),
-            MapType::Framed => {
-                let frame = frame_alloc().expect("物理内存耗尽，无法建立映射");
-                let ppn = frame.ppn;
-                self.data_frames.insert(vpn, frame);
-                ppn
-            }
-        };
-        page_table.map(vpn, ppn, self.map_perm.into());
-    }
-
-    pub fn map(&mut self, page_table: &mut PageTable) {
-        // 先把区间拷出来：否则 for 循环借着 self，而 map_one 要 &mut self
-        let range = self.vpn_range;
-        for vpn in range.iter() {
-            self.map_one(page_table, vpn);
+        let mut offset = self.start % PAGE_SIZE;
+        let mut copied = 0;
+        for frame in &mut self.frames {
+            let n = (PAGE_SIZE - offset).min(data.len() - copied);
+            frame.bytes_mut()[offset..offset + n].copy_from_slice(&data[copied..copied + n]);
+            copied += n;
+            offset = 0;
         }
-    }
-
-    /// 把 `data` 按页拷进这个段。只对 [`MapType::Framed`] 有意义。
-    ///
-    /// `data` 可以比整个段短 —— 多出来的部分保持为 0，那正是 `.bss`。
-    pub fn copy_data(&mut self, data: &[u8]) {
-        assert_eq!(
-            self.map_type,
-            MapType::Framed,
-            "恒等映射的段不需要拷贝数据，直接写目标地址即可"
-        );
-        assert!(
-            data.len() <= self.vpn_range.len() * PAGE_SIZE,
-            "数据 {} 字节，装不进 {} 页",
-            data.len(),
-            self.vpn_range.len()
-        );
-
-        for (i, vpn) in self.vpn_range.iter().enumerate() {
-            let start = i * PAGE_SIZE;
-            if start >= data.len() {
-                break; // 剩下的页保持全 0
-            }
-            let end = (start + PAGE_SIZE).min(data.len());
-            let src = &data[start..end];
-            let ppn = self.data_frames[&vpn].ppn;
-            ppn.get_bytes_array()[..src.len()].copy_from_slice(src);
-        }
-    }
-
-    pub fn range(&self) -> VPNRange {
-        self.vpn_range
-    }
-
-    pub fn permission(&self) -> MapPermission {
-        self.map_perm
+        Ok(())
     }
 }
-
-// ---------------------------------------------------------------------------
-// 地址空间
-// ---------------------------------------------------------------------------
-
-/// 一个地址空间：一棵页表，加上它所包含的若干逻辑段。
 pub struct MemorySet {
-    page_table: PageTable,
+    table: PageTable,
     areas: Vec<MapArea>,
 }
-
 impl MemorySet {
-    pub fn new_bare() -> Self {
-        Self {
-            page_table: PageTable::new(),
-            areas: Vec::new(),
+    pub fn token(&self) -> usize {
+        self.table.token()
+    }
+    pub fn page_table_frames(&self) -> usize {
+        self.table.table_pages()
+    }
+    pub fn physical(&self, address: usize) -> Option<usize> {
+        self.table
+            .translate_va(VirtAddr::new(address).ok()?)
+            .map(|p| p.value())
+    }
+    fn map_trampoline(&mut self) {
+        extern "C" {
+            static strampoline: u8;
         }
+        let pa = &raw const strampoline as usize;
+        assert_eq!(pa % PAGE_SIZE, 0);
+        self.table
+            .map(
+                VirtAddr::new(TRAMPOLINE).unwrap().floor(),
+                PhysPageNum::new(pa / PAGE_SIZE).unwrap(),
+                PteFlags::R | PteFlags::X,
+            )
+            .unwrap();
+    }
+    /// The callback cannot return a borrowed context. Its unique frame owner
+    /// remains borrowed throughout, and no reference crosses a task switch.
+    pub fn with_trap<R>(&mut self, f: impl FnOnce(&mut crate::trap::TrapContext) -> R) -> R {
+        let area = self
+            .areas
+            .iter_mut()
+            .find(|a| a.start == TRAP_CONTEXT)
+            .unwrap();
+        let bytes = area.frames[0].bytes_mut();
+        // Frame starts are page-aligned; repr(C) layout fits one page.
+        f(unsafe { &mut *(bytes.as_mut_ptr() as *mut crate::trap::TrapContext) })
+    }
+    pub fn protection_test(&self, id: usize) {
+        let (bottom, _) = user_stack_range(id);
+        assert!(self.physical(bottom - PAGE_SIZE).is_none());
+        assert!(self.physical(0x80200000).is_none());
+        let trampoline = self
+            .table
+            .translate(VirtAddr::new(TRAMPOLINE).unwrap().floor())
+            .unwrap();
+        let context = self
+            .table
+            .translate(VirtAddr::new(TRAP_CONTEXT).unwrap().floor())
+            .unwrap();
+        assert_eq!(trampoline.flags(), PteFlags::V | PteFlags::R | PteFlags::X);
+        assert_eq!(context.flags(), PteFlags::V | PteFlags::R | PteFlags::W);
+        assert_eq!(kernel_physical(TRAMPOLINE), self.physical(TRAMPOLINE));
+        assert!(self.user_bytes(id, TRAP_CONTEXT, 8, PteFlags::R).is_none());
+        assert!(self.user_bytes(id, TRAMPOLINE, 8, PteFlags::R).is_none());
+        assert!(self
+            .user_bytes(id, usize::MAX - 3, 8, PteFlags::R)
+            .is_none());
+        assert!(self
+            .user_bytes(id, APP_BASE_ADDRESS, APP_SIZE_LIMIT + 1, PteFlags::R)
+            .is_none());
+        assert!(self
+            .user_bytes(id, APP_BASE_ADDRESS, 8, PteFlags::W)
+            .is_none());
+        assert!(self.user_bytes(id, bottom - 1, 2, PteFlags::R).is_none());
     }
 
-    /// 加入一个段，并可选地往里拷数据。
-    pub fn push(&mut self, mut area: MapArea, data: Option<&[u8]>) {
-        // 空段（比如内核里没有任何全局变量时的 .data）直接跳过，
-        // 免得在 areas 里留下一堆什么都不映射的条目
-        if area.range().is_empty() {
-            return;
+    pub fn new() -> Result<Self, MapError> {
+        Ok(Self {
+            table: PageTable::new()?,
+            areas: Vec::new(),
+        })
+    }
+    pub fn push(&mut self, mut area: MapArea, data: &[u8]) -> Result<(), MapError> {
+        if area.range.iter().any(|v| self.table.translate(v).is_some()) {
+            return Err(MapError::AlreadyMapped);
         }
-        area.map(&mut self.page_table);
-        if let Some(data) = data {
-            area.copy_data(data);
+        if area.kind == MapType::Framed {
+            for _ in area.range.iter() {
+                area.frames
+                    .push(frame_alloc().ok_or(MapError::OutOfMemory)?);
+            }
+            area.copy_data(data)?;
+        } else if !data.is_empty() {
+            return Err(MapError::InvalidRange);
+        }
+        for (i, vpn) in area.range.iter().enumerate() {
+            let ppn = if area.kind == MapType::Identical {
+                PhysPageNum::new(vpn.value()).unwrap()
+            } else {
+                area.frames[i].ppn()
+            };
+            if let Err(e) = self.table.map(vpn, ppn, area.flags) {
+                for previous in area.range.iter().take(i) {
+                    self.table.unmap(previous).unwrap();
+                }
+                self.table.reclaim_empty();
+                return Err(e);
+            }
         }
         self.areas.push(area);
+        Ok(())
     }
-
-    /// 加入一个按页分配的段。第 8 章建用户地址空间时的主力。
     pub fn insert_framed_area(
         &mut self,
-        start_va: VirtAddr,
-        end_va: VirtAddr,
-        perm: MapPermission,
-    ) {
+        start: usize,
+        end: usize,
+        flags: PteFlags,
+        owner: usize,
+    ) -> Result<(), MapError> {
         self.push(
-            MapArea::new(start_va, end_va, MapType::Framed, perm),
-            None,
-        );
+            MapArea::new(start, end, MapType::Framed, flags, Some(owner))?,
+            &[],
+        )
     }
-
-    pub fn token(&self) -> usize {
-        self.page_table.token()
-    }
-
-    pub fn translate(&self, vpn: VirtPageNum) -> Option<PageTableEntry> {
-        self.page_table.translate(vpn)
-    }
-
-    /// 这个地址空间的页表本身占了多少物理页。
-    pub fn page_table_frames(&self) -> usize {
-        self.page_table.frame_count()
-    }
-
-    /// 构造内核地址空间：把所有物理内存恒等映射进来。
-    ///
-    /// 每一段的权限都是按它的实际用途给的最小集合：
-    ///
-    /// | 段 | 权限 | 理由 |
-    /// |---|---|---|
-    /// | `.text` | `R X` | 代码要能执行，但**不可写** —— 防止内核代码被改 |
-    /// | `.rodata` | `R` | 只读数据，写它是 bug |
-    /// | `.data` / `.bss` | `R W` | 可读写，但**不可执行** |
-    /// | 用户程序区 | `R W X U` | 用户代码，本章还不区分段 |
-    /// | 用户栈区 | `R W U` | 栈上不该有可执行代码 |
-    /// | 空闲页帧 | `R W` | 内核要能读写它分出去的任何一页 |
-    ///
-    /// 这已经比第 6 章强了：以前整个物理内存对所有人都是 RWX。
-    pub fn new_kernel() -> Self {
-        extern "C" {
-            static stext: u8;
-            static etext: u8;
-            static srodata: u8;
-            static erodata: u8;
-            static sdata: u8;
-            static edata: u8;
-            static sbss_with_stack: u8;
-            static ebss: u8;
-            static ekernel: u8;
+    fn identical(
+        &mut self,
+        name: &str,
+        start: usize,
+        end: usize,
+        flags: PteFlags,
+    ) -> Result<(), MapError> {
+        if start == end {
+            return Ok(());
         }
-        /// 取链接符号的地址。`&raw const` 只取址不解引用，所以不需要 `unsafe`。
-        macro_rules! sym {
-            ($s:ident) => {
-                &raw const $s as usize
-            };
+        assert!(start.is_multiple_of(PAGE_SIZE) && end.is_multiple_of(PAGE_SIZE));
+        self.push(
+            MapArea::new(start, end, MapType::Identical, flags, None)?,
+            &[],
+        )?;
+        for addr in (start..end).step_by(PAGE_SIZE) {
+            let pte = self
+                .table
+                .translate(VirtAddr::new(addr).unwrap().floor())
+                .unwrap();
+            assert_eq!(pte.ppn().addr().value(), addr);
+            assert_eq!(pte.flags(), flags | PteFlags::V);
         }
-
-        let mut set = Self::new_bare();
-        let (r, w, x, u) = (
-            MapPermission::R,
-            MapPermission::W,
-            MapPermission::X,
-            MapPermission::U,
-        );
-
-        let mut add = |name: &str, start: usize, end: usize, perm: MapPermission| {
-            if start >= end {
-                return; // 空段（比如没有任何全局变量时的 .data）
+        info!("内核空间 {} [{:#x}, {:#x}) {:?}", name, start, end, flags);
+        Ok(())
+    }
+    pub fn from_elf(bytes: &[u8], id: usize) -> Result<(Self, usize), &'static str> {
+        let elf = ElfFile::parse(bytes)?;
+        elf.validate_slot(APP_BASE_ADDRESS, APP_SIZE_LIMIT)?;
+        let mut set = Self::new().map_err(|_| "ELF root OOM")?;
+        set.map_trampoline();
+        set.insert_framed_area(TRAP_CONTEXT, TRAMPOLINE, PteFlags::R | PteFlags::W, id)
+            .map_err(|_| "context OOM")?;
+        for ph in elf
+            .program_headers()
+            .filter(|p| p.p_type == PT_LOAD && p.memsz != 0)
+        {
+            if ph.flags & !7 != 0
+                || ph.flags & (PF_W | PF_X) == (PF_W | PF_X)
+                || ph.flags & PF_R == 0
+            {
+                return Err("unsafe ELF permissions");
             }
+            let [r, w, x] = super::elf::flags_str(ph.flags);
             debug!(
-                "  内核空间 {:<12} [{:#012x}, {:#012x})  {:?}",
-                name, start, end, perm
+                "ELF segment {}{}{} VA={:#x} size={}",
+                r, w, x, ph.vaddr, ph.memsz
             );
-            set.push(
-                MapArea::new(start.into(), end.into(), MapType::Identical, perm),
-                None,
-            );
-        };
-
-        add(".text", sym!(stext), sym!(etext), r | x);
-        add(".rodata", sym!(srodata), sym!(erodata), r);
-        add(".data", sym!(sdata), sym!(edata), r | w);
-        // 注意用 sbss_with_stack 而不是 sbss：启动栈也在 .bss 里，
-        // 不映射它的话，开启分页后第一次压栈就会缺页
-        add(".bss+stack", sym!(sbss_with_stack), sym!(ebss), r | w);
-        add("空洞", sym!(ekernel), APP_BASE_ADDRESS, r | w);
-        add("用户程序区", APP_BASE_ADDRESS, app_region_end(), r | w | x | u);
-        add("用户栈区", USER_STACK_BASE, user_stack_region_end(), r | w | u);
-        add("空闲页帧", user_stack_region_end(), MEMORY_END, r | w);
-
-        set
+            let mut flags = PteFlags::U | PteFlags::R;
+            if ph.flags & PF_W != 0 {
+                flags = flags | PteFlags::W;
+            }
+            if ph.flags & PF_X != 0 {
+                flags = flags | PteFlags::X;
+            }
+            let area = MapArea::new(
+                ph.vaddr,
+                ph.vaddr + ph.memsz,
+                MapType::Framed,
+                flags,
+                Some(id),
+            )
+            .map_err(|_| "ELF range")?;
+            set.push(area, elf.segment_data(&ph).unwrap())
+                .map_err(|_| "ELF map overlap/OOM")?;
+            for offset in 0..ph.memsz {
+                let va = VirtAddr::new(ph.vaddr + offset).unwrap();
+                let pte = set.table.translate(va.floor()).unwrap();
+                assert_eq!(pte.flags(), flags | PteFlags::V);
+                let pa = set.table.translate_va(va).unwrap().value();
+                assert_eq!(
+                    unsafe { *(pa as *const u8) },
+                    elf.segment_data(&ph)
+                        .unwrap()
+                        .get(offset)
+                        .copied()
+                        .unwrap_or(0)
+                );
+            }
+        }
+        let (bottom, top) = user_stack_range(id);
+        set.insert_framed_area(bottom, top, PteFlags::R | PteFlags::W | PteFlags::U, id)
+            .map_err(|_| "stack OOM")?;
+        info!(
+            "ELF USER permissions and zero BSS verified: app {} entry={:#x}",
+            id,
+            elf.entry()
+        );
+        Ok((set, elf.entry()))
     }
-
-    /// 让这个地址空间生效。
-    ///
-    /// # Safety
-    ///
-    /// **这是整个内核里最危险的一个函数。**
-    ///
-    /// `csrw satp` 执行完之后，取下一条指令就要走新页表了。如果新页表里
-    /// 没有"当前正在执行的这段代码"，CPU 会立刻取指失败 —— 而且此时
-    /// 连 trap 处理程序都可能取不到，直接原地打转。
-    ///
-    /// 调用方必须保证：当前的 `pc`、`sp`、以及接下来要访问的一切，
-    /// 在新地址空间里都有正确的映射。对内核地址空间来说，这由
-    /// [`MemorySet::new_kernel`] 的恒等映射保证。
-    pub unsafe fn activate(&self) {
-        let token = self.token();
-        satp::write(token);
-        // 换页表之后必须刷 TLB。TLB 里缓存着旧页表的翻译结果，
-        // 不刷的话 CPU 可能继续用旧映射，行为完全不可预测。
-        asm!("sfence.vma", options(nostack));
+    fn append(&mut self, mut other: Self) -> Result<(), MapError> {
+        let base = self.areas.len();
+        // Frames are transferred only after every leaf succeeds. Roll back all leaves on error.
+        let mut mapped = Vec::new();
+        for area in &other.areas {
+            for (i, vpn) in area.range.iter().enumerate() {
+                if let Err(e) = self.table.map(vpn, area.frames[i].ppn(), area.flags) {
+                    for v in mapped {
+                        self.table.unmap(v).unwrap();
+                    }
+                    self.table.reclaim_empty();
+                    assert_eq!(base, self.areas.len());
+                    return Err(e);
+                }
+                mapped.push(vpn);
+            }
+        }
+        self.areas.append(&mut other.areas);
+        unsafe {
+            core::arch::asm!("sfence.vma", "fence.i", options(nostack));
+        }
+        Ok(())
+    }
+    fn remove_user(&mut self, id: usize) {
+        for area in self.areas.iter().filter(|a| a.owner == Some(id)) {
+            for vpn in area.range.iter() {
+                self.table.unmap(vpn).unwrap();
+            }
+        }
+        unsafe {
+            core::arch::asm!("sfence.vma", options(nostack));
+        }
+        self.areas.retain(|a| a.owner != Some(id));
+        self.table.reclaim_empty();
+        unsafe {
+            core::arch::asm!("sfence.vma", options(nostack));
+        }
+    }
+    pub fn user_bytes(
+        &self,
+        id: usize,
+        start: usize,
+        len: usize,
+        flags: PteFlags,
+    ) -> Option<Vec<u8>> {
+        assert_sum_off();
+        let end = start.checked_add(len)?;
+        if id >= MAX_APP_NUM || len > APP_SIZE_LIMIT {
+            return None;
+        }
+        let mut result = Vec::new();
+        let mut pos = start;
+        while pos < end {
+            let va = VirtAddr::new(pos).ok()?;
+            let vpn = va.floor();
+            let area = self.areas.iter().find(|a| {
+                a.owner == Some(id) && a.range.start <= vpn.value() && vpn.value() < a.range.end
+            })?;
+            let pte = self.table.translate(vpn)?;
+            if !pte.flags().contains(flags | PteFlags::U) {
+                return None;
+            }
+            let frame = &area.frames[vpn.value() - area.range.start];
+            assert_eq!(pte.ppn(), frame.ppn());
+            let offset = pos % PAGE_SIZE;
+            let n = (end - pos).min(PAGE_SIZE - offset);
+            result.extend_from_slice(&frame.bytes()[offset..offset + n]);
+            pos += n;
+        }
+        Some(result)
     }
 }
-
-// ---------------------------------------------------------------------------
-// 全局的内核地址空间
-// ---------------------------------------------------------------------------
-
-static KERNEL_SPACE: UPSafeCell<Option<MemorySet>> =
-    // SAFETY: 单核，且所有访问都限制在 exclusive_access 的短作用域内。
-    unsafe { UPSafeCell::new(None) };
-
-/// 建立并激活内核地址空间。**此后所有访存都要经过 MMU。**
-pub fn init_kernel_space() {
-    info!("建立内核地址空间（全部恒等映射）：");
-    let space = MemorySet::new_kernel();
-
-    let token = space.token();
-    let frames = space.page_table_frames();
-    let areas = space.areas.len();
-
-    // 先存起来再激活：MemorySet 一旦被丢弃，它的 FrameTracker 就会
-    // 归还页表占用的物理页 —— 而 satp 还指着那些页。
-    *KERNEL_SPACE.exclusive_access() = Some(space);
-
-    // SAFETY: new_kernel 恒等映射了内核的 .text（可执行）和 .bss（含启动栈），
-    // 所以切换后的 pc 和 sp 都仍然有效。
-    unsafe {
-        KERNEL_SPACE.exclusive_access().as_ref().unwrap().activate();
-    }
-
-    // 允许 S 态访问带 U 位的页。
-    //
-    // 本章内核和用户**共用一个地址空间**，用户程序区和用户栈区都带 U 位，
-    // 而内核要往里装载程序、要读用户传来的系统调用缓冲区 —— 不开 SUM
-    // 的话，第一次装载就会 StorePageFault。
-    //
-    // 代价是失去了一层保护：内核不小心解引用用户指针不再会被硬件拦下。
-    // 第 8 章给每个进程建独立地址空间后，内核改用手动查页表访问用户内存，
-    // 这一位就能关掉。
-    //
-    // SAFETY: 只置位 SUM，不改动 sstatus 的其他位。
-    unsafe {
-        sstatus::write(sstatus::read() | sstatus_bits::SUM);
-    }
-
-    // 能打印出这一行，就说明分页已经开启且内核活着 —— 本章的验收标准。
-    info!(
-        "分页已开启：satp = {:#x}，{} 个逻辑段，页表自身占 {} 页（已开 SUM）",
-        token, areas, frames
-    );
+static KERNEL_SPACE: UPSafeCell<Option<MemorySet>> = unsafe { UPSafeCell::new(None) };
+pub fn assert_sum_off() {
+    assert_eq!(sstatus::read() & (sstatus_bits::SUM | sstatus_bits::SIE), 0);
 }
-
-/// 内核地址空间的 satp 值。第 8 章从用户态陷入内核时要用它切回来。
-#[allow(dead_code)]
-pub fn kernel_token() -> usize {
+pub fn compact_metadata() {
+    let mut space = KERNEL_SPACE.exclusive_access();
+    let set = space.as_mut().unwrap();
+    set.areas.shrink_to_fit();
+    set.table.compact_metadata();
+}
+pub fn live_table_pages() -> usize {
     KERNEL_SPACE
         .exclusive_access()
         .as_ref()
-        .expect("内核地址空间还没建立")
-        .token()
+        .unwrap()
+        .table
+        .table_pages()
 }
-
-// ---------------------------------------------------------------------------
-// 自检
-// ---------------------------------------------------------------------------
-
-/// 地址空间自检。
-///
-/// 重点验证 [`MapType::Framed`] 这条路径 —— 内核自己全用恒等映射，
-/// 而第 8 章的用户地址空间全靠 Framed。趁现在把它压一遍，
-/// 免得下一章同时调试两件新东西。
-pub fn memory_set_test() {
-    use super::frame_allocator::stats;
-
-    let (baseline, _) = stats();
-
-    let mut set = MemorySet::new_bare();
-
-    // 挑一个和内核完全无关的虚拟地址区间 —— 正好说明"虚拟地址可以
-    // 和物理地址毫无关系"，这是恒等映射看不出来的
-    let start = VirtAddr::from(0x1_0000_0000usize);
-    let end = VirtAddr::from(0x1_0000_0000usize + 3 * PAGE_SIZE);
-    let perm = MapPermission::R | MapPermission::W | MapPermission::U;
-
-    // 往里写一段横跨两页的数据。走正式接口 push(area, Some(data))，
-    // 它会先建立映射再拷数据 —— 顺序不能反，没映射就没有物理页可写。
-    let mut data = Vec::new();
-    for i in 0..(PAGE_SIZE + 100) {
-        data.push((i % 251) as u8);
+pub fn kernel_token() -> usize {
+    KERNEL_SPACE.exclusive_access().as_ref().unwrap().token()
+}
+pub fn kernel_physical(address: usize) -> Option<usize> {
+    KERNEL_SPACE
+        .exclusive_access()
+        .as_ref()
+        .unwrap()
+        .physical(address)
+}
+pub fn alloc_kernel_stack(id: usize) -> usize {
+    let (bottom, top) = kernel_stack_position(id);
+    let mut space = KERNEL_SPACE.exclusive_access();
+    let set = space.as_mut().unwrap();
+    set.insert_framed_area(bottom, top, PteFlags::R | PteFlags::W, id)
+        .unwrap();
+    assert!(set.physical(bottom - PAGE_SIZE).is_none());
+    unsafe {
+        core::arch::asm!("sfence.vma", options(nostack));
     }
-    set.push(
-        MapArea::new(start, end, MapType::Framed, perm),
-        Some(&data),
+    top
+}
+/// Only the scheduler running on the boot stack may call this.
+pub fn free_kernel_stack(id: usize) {
+    KERNEL_SPACE
+        .exclusive_access()
+        .as_mut()
+        .unwrap()
+        .remove_user(id);
+}
+pub fn enable_paging() {
+    let space = KERNEL_SPACE.exclusive_access();
+    let set = space.as_ref().unwrap();
+    let token = set.table.token();
+    unsafe {
+        sstatus::write(sstatus::read() & !(sstatus_bits::SUM | sstatus_bits::SIE));
+        satp::write(token);
+        core::arch::asm!("sfence.vma", options(nostack));
+    }
+    assert_eq!(satp::read(), token);
+    assert_sum_off();
+    info!(
+        "分页已开启：satp = {:#x}，{} 个逻辑段，SUM 保持关闭",
+        token,
+        set.areas.len()
     );
+}
+pub fn init_kernel_space() {
+    extern "C" {
+        static stext: u8;
+        static etext: u8;
+        static srodata: u8;
+        static erodata: u8;
+        static sdata: u8;
+        static edata: u8;
+        static sbss_with_stack: u8;
+        static ebss: u8;
+        static ekernel: u8;
+    }
+    macro_rules! sym {
+        ($s:ident) => {
+            &raw const $s as usize
+        };
+    }
 
-    // 再插一段不带数据的，顺便验证 insert_framed_area 这条路
-    let stack_lo = VirtAddr::from(0x2_0000_0000usize);
-    let stack_hi = VirtAddr::from(0x2_0000_0000usize + 2 * PAGE_SIZE);
-    set.insert_framed_area(stack_lo, stack_hi, perm);
-
-    // 段的自述必须和我们要求的一致
-    let last = set.areas.last().unwrap();
-    assert_eq!(last.range().len(), 2, "第二个段应该正好 2 页");
-    assert!(last.permission().contains(MapPermission::U), "第二个段应带 U 位");
-    assert!(
-        set.translate(stack_lo.floor()).is_some(),
-        "insert_framed_area 没有真正建立映射"
-    );
-
-    // --- 逐页翻译，并通过物理地址读回内容 ---
-    for (i, vpn) in VPNRange::new(start.floor(), end.ceil()).iter().enumerate() {
-        let pte = set
-            .translate(vpn)
-            .unwrap_or_else(|| panic!("第 {} 页翻译失败", i));
-        assert!(
-            pte.flags().contains(PTEFlags::U | PTEFlags::R | PTEFlags::W),
-            "第 {} 页权限不对",
-            i
-        );
-
-        let bytes = pte.ppn().get_bytes_array();
-        let offset = i * PAGE_SIZE;
-        for (j, &b) in bytes.iter().enumerate() {
-            let expected = data.get(offset + j).copied().unwrap_or(0);
-            assert_eq!(b, expected, "第 {} 页第 {} 字节内容不对", i, j);
+    info!("建立内核地址空间：内核权限按链接段，用户页使用独立物理帧");
+    let mut set = MemorySet::new().unwrap();
+    let (r, w, x) = (PteFlags::R, PteFlags::W, PteFlags::X);
+    set.identical(".text", sym!(stext), sym!(etext), r | x)
+        .unwrap();
+    set.identical(".rodata", sym!(srodata), sym!(erodata), r)
+        .unwrap();
+    set.identical(".data", sym!(sdata), sym!(edata), r | w)
+        .unwrap();
+    set.identical(".bss+stack", sym!(sbss_with_stack), sym!(ebss), r | w)
+        .unwrap();
+    set.identical("frames", sym!(ekernel), MEMORY_END, r | w)
+        .unwrap();
+    set.map_trampoline();
+    assert!(set.areas.iter().all(|a| !a.flags.contains(PteFlags::U)));
+    *KERNEL_SPACE.exclusive_access() = Some(set);
+    enable_paging();
+}
+pub fn selftest() {
+    let baseline = available();
+    {
+        let mut set = MemorySet::new().unwrap();
+        let data: Vec<u8> = (0..PAGE_SIZE + 100).map(|i| (i % 251) as u8).collect();
+        let start = 0x1_0000_0000 + PAGE_SIZE - 7;
+        set.push(
+            MapArea::new(
+                start,
+                start + PAGE_SIZE * 2,
+                MapType::Framed,
+                PteFlags::R | PteFlags::W | PteFlags::U,
+                Some(0),
+            )
+            .unwrap(),
+            &data,
+        )
+        .unwrap();
+        for off in 0..PAGE_SIZE * 2 {
+            let pa = set
+                .table
+                .translate_va(VirtAddr::new(start + off).unwrap())
+                .unwrap()
+                .value();
+            assert_eq!(
+                unsafe { *(pa as *const u8) },
+                data.get(off).copied().unwrap_or(0)
+            );
         }
+        let before = available();
+        assert_eq!(
+            set.insert_framed_area(start, start + 42, PteFlags::R, 0),
+            Err(MapError::AlreadyMapped)
+        );
+        assert_eq!(available(), before);
+        assert_eq!(
+            set.user_bytes(0, start, data.len(), PteFlags::R).unwrap(),
+            data
+        );
+        assert!(set.user_bytes(1, start, 1, PteFlags::R).is_none());
+        assert!(set.user_bytes(0, usize::MAX, 2, PteFlags::R).is_none());
+        assert!(set.user_bytes(0, start, 1, PteFlags::X).is_none());
+        let before = available();
+        assert_eq!(
+            set.insert_framed_area(0x2_0000_0000, 0x2_0000_2000, PteFlags::W, 0),
+            Err(MapError::InvalidFlags)
+        );
+        assert_eq!(available(), before);
+        // Force failure AFTER one successful mapping; existing area must survive.
+        let before = available();
+        let mut incoming = MemorySet::new().unwrap();
+        incoming
+            .insert_framed_area(0x2_0000_0000, 0x2_0000_1000, PteFlags::R, 1)
+            .unwrap();
+        incoming
+            .insert_framed_area(start, start + 1, PteFlags::R, 1)
+            .unwrap();
+        assert_eq!(set.append(incoming), Err(MapError::AlreadyMapped));
+        assert_eq!(available(), before);
+        assert!(set
+            .table
+            .translate(VirtAddr::new(0x2_0000_0000).unwrap().floor())
+            .is_none());
+        assert_eq!(
+            set.user_bytes(0, start, data.len(), PteFlags::R).unwrap(),
+            data
+        );
+        set.remove_user(0);
+        assert!(set
+            .table
+            .translate(VirtAddr::new(start).unwrap().floor())
+            .is_none());
     }
-    debug!("Framed 映射：3 页翻译正确，跨页数据完整，尾部自动补零");
-
-    // 3 页数据 + 2 页栈 + 页表自身
-    let used = stats().0 - baseline;
-    debug!(
-        "这个地址空间共占 {} 页（5 页数据 + {} 页页表）",
-        used,
-        used - 5
-    );
-
-    drop(set);
-    assert_eq!(
-        stats().0,
-        baseline,
-        "地址空间销毁后页帧没有全部归还"
-    );
-
+    assert_eq!(available(), baseline);
     info!("地址空间自检通过：Framed 映射、跨页拷贝、RAII 整体回收均正确");
+    info!("MapArea unaligned copy/overlap/rollback/drop PASS");
 }
