@@ -31,6 +31,9 @@ SECTIONS
         . = ALIGN(4K);
         strampoline = .;
         *(.text.trampoline);
+        etrampoline = .;
+        ASSERT(etrampoline - strampoline <= 4096, "trampoline exceeds one page")
+        ASSERT((strampoline & 4095) == 0, "unaligned trampoline")
         . = ALIGN(4K);
 
         *(.text .text.*)

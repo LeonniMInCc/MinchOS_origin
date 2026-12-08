@@ -23,7 +23,10 @@ pub fn main() -> i32 {
     println!("我要试着让内核把它自己的内存打印给我看。");
 
     let ret = sys_write_raw(1, KERNEL_TEXT, 64);
-    println!("sys_write(fd=1, buf={:#x}, len=64) 返回 {}", KERNEL_TEXT, ret);
+    println!(
+        "sys_write(fd=1, buf={:#x}, len=64) 返回 {}",
+        KERNEL_TEXT, ret
+    );
 
     if ret < 0 {
         println!("被内核拒绝了 —— 这是正确的行为。");

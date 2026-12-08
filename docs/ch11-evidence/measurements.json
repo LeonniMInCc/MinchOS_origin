@@ -1,0 +1,18 @@
+{
+  "release": {
+    "bytes": 1048576,
+    "checksum": 133693440,
+    "elapsed_ms": 2610,
+    "ns_per_byte": 2489,
+    "KiB_per_s": 392,
+    "ring32_order": "first child receive before writer completion"
+  },
+  "debug": {
+    "bytes": 1048576,
+    "checksum": 133693440,
+    "elapsed_ms": 15446,
+    "ns_per_byte": 14730,
+    "KiB_per_s": 66,
+    "ring32_order": "first child receive before writer completion"
+  }
+}

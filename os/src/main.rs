@@ -39,6 +39,8 @@ mod fs;
 mod lang_items;
 mod loader;
 mod mm;
+mod pipe;
+mod pipe_ring;
 mod sbi;
 mod sync;
 mod syscall;
@@ -148,24 +150,19 @@ pub fn rust_main() -> ! {
 
     println!("{}", BANNER);
     println!("       CCNUOS v0.10.0 — RISC-V 64 (SV39) 教学操作系统");
-    println!("       第十周：文件描述符 / 标准输入 / Shell\n");
+    println!("       第十周：File / fd table / 用户态 shell\n");
 
     info!("内核已进入 S 态，启动栈可用，.bss 已清零");
     print_memory_layout();
 
-    mm::init();
-    mm::self_test();
-    mm::enable_paging(); // 此后每一次访存都要经过 MMU
-
     trap::init();
+    mm::init();
     trap::enable_timer_interrupt();
     timer::set_next_trigger(); // 上好第一次闹钟，之后由 trap_handler 续期
 
-    // 记下用户态启动前的页帧用量，退出时核对有没有泄漏
-    mm::record_baseline();
-    task::add_initproc();
+    task::init();
 
-    // 一去不回：进入 idle 控制流，不断从就绪队列取进程来跑。
-    // 此后内核只在 trap（系统调用、异常、时钟中断）发生时才获得执行权。
-    task::run_tasks()
+    // 一去不回：__switch 到第一个任务，它会走 __restore 进 U 态。
+    // 此后内核只在 trap（系统调用、异常）发生时才重新获得执行权。
+    task::run_first_task()
 }

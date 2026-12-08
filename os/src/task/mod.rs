@@ -1,209 +1,364 @@
-//! 进程管理与调度。
-//!
-//! 第 9 周把"一张定长任务表"换成了**一棵进程树**：
-//!
-//! ```text
-//!   initproc (pid 0)
-//!     ├── 子进程 A (pid 1)
-//!     ├── 子进程 B (pid 2)
-//!     │     └── 孙进程 (pid 4)
-//!     └── 子进程 C (pid 3)
-//! ```
-//!
-//! 进程通过 `fork` 产生、`exec` 换装、`exit` 变成僵尸、
-//! 被父进程 `waitpid` 回收。
-//!
-//! # 一个进程是怎么消失的
-//!
-//! 这条路径值得看清楚，它是本章最容易出错的地方：
-//!
-//! 1. 进程调 `exit`，状态变成 `Zombie`，退出码存进 PCB
-//! 2. **立刻归还用户内存** —— 死掉的进程没理由继续占着几 MiB 物理内存
-//! 3. 它的子进程（如果有）过继给 `initproc`，否则会变成没人回收的孤儿
-//! 4. PCB 本身还活着，因为父进程的 `children` 里握着一个 `Arc`
-//! 5. 父进程 `waitpid` 把它从 `children` 里移除 → 引用计数归零 →
-//!    `PidHandle` 和 `KernelStack` 的 `Drop` 触发，PID 和内核栈归还
-//!
-//! 第 5 步全靠 RAII 自动完成。手写这段回收逻辑的话，四五条退出路径
-//! 里漏掉任何一条都会造成泄漏。
-
+//! Ready queue and idle control flow on permanent boot stack.
 mod context;
-mod manager;
 mod pid;
-mod processor;
 mod switch;
 mod tcb;
-
-use crate::loader::get_app_data_by_name;
-use crate::sync::UPSafeCell;
-use alloc::sync::Arc;
-use context::TaskContext;
-use manager::add_task;
-use tcb::{TaskControlBlock, TaskStatus};
-
-pub use processor::{
-    current_pid, current_task, current_trap_cx, current_user_token, run_tasks, schedule,
-    take_current_task,
+use crate::{
+    mm::{
+        memory_set::{self},
+        page_table::PteFlags,
+    },
+    sync::UPSafeCell,
+    trap::TrapContext,
 };
-
-/// 所有孤儿进程的收养人。
-///
-/// Unix 里它是 pid 1（`init`）。这里是 pid 0，因为我们的 PID 从 0 开始分配。
-static INITPROC: UPSafeCell<Option<Arc<TaskControlBlock>>> =
-    // SAFETY: 单核，且所有访问都限制在 exclusive_access 的短作用域内。
-    unsafe { UPSafeCell::new(None) };
-
-fn initproc() -> Arc<TaskControlBlock> {
-    INITPROC
+use alloc::{collections::VecDeque, sync::Arc, vec::Vec};
+use context::TaskContext;
+use switch::__switch;
+use tcb::{TaskControlBlock, TaskStatus};
+struct Processor {
+    current: Option<Arc<TaskControlBlock>>,
+    idle: TaskContext,
+}
+static PROCESSOR: UPSafeCell<Processor> = unsafe {
+    UPSafeCell::new(Processor {
+        current: None,
+        idle: TaskContext::zero_init(),
+    })
+};
+static READY: UPSafeCell<VecDeque<Arc<TaskControlBlock>>> =
+    unsafe { UPSafeCell::new(VecDeque::new()) };
+static INITPROC: UPSafeCell<Option<Arc<TaskControlBlock>>> = unsafe { UPSafeCell::new(None) };
+fn current() -> Arc<TaskControlBlock> {
+    Arc::clone(PROCESSOR.exclusive_access().current.as_ref().unwrap())
+}
+pub fn init() {
+    let init =
+        TaskControlBlock::new(crate::loader::get_app_by_name("initproc").expect("initproc ELF"));
+    assert_eq!(init.pid.0, 0);
+    let token = init
+        .inner
         .exclusive_access()
+        .memory
         .as_ref()
-        .expect("initproc 还没创建")
-        .clone()
-}
-
-/// 创建 `initproc` 并放进就绪队列。整个用户态世界的起点。
-pub fn add_initproc() {
-    let data = get_app_data_by_name("initproc").expect("内核镜像里找不到 initproc");
-    let task = Arc::new(TaskControlBlock::new(data));
-    info!("initproc 已创建，pid = {}", task.pid());
-    *INITPROC.exclusive_access() = Some(Arc::clone(&task));
-    add_task(task);
-}
-
-/// 放掉内核对 `initproc` 的最后一个引用。只在关机前调用。
-///
-/// `initproc` 退出后变成僵尸，但它没有父进程，没人会 `waitpid` 它 ——
-/// 引用只剩 [`INITPROC`] 这一个。不放掉的话，它的页表和内核栈会一直占着，
-/// 关机前的页帧核对就会报出一个"假泄漏"。
-///
-/// 放掉之后，整条 RAII 链会走完：`MemorySet` 归还页表页帧、
-/// `KernelStack` 解除内核栈映射、`PidHandle` 归还 PID。
-pub fn release_initproc() {
-    *INITPROC.exclusive_access() = None;
-}
-
-/// 挂起当前进程，切回 idle 控制流。`sys_yield` 和时钟中断的落地点。
-///
-/// 这个函数**会返回** —— 但返回的时机是"当前进程再次被调度上来"。
-pub fn suspend_current_and_run_next() {
-    let task = take_current_task().expect("没有当前进程");
-
-    let task_cx_ptr = {
-        let mut inner = task.inner_exclusive_access();
-        inner.task_status = TaskStatus::Ready;
-        &raw mut inner.task_cx
-    };
-
-    // 放回队尾再切走。顺序不能反：切走之后这段代码就不执行了。
-    add_task(task);
-    schedule(task_cx_ptr);
-}
-
-/// 结束当前进程。永不返回。
-pub fn exit_current_and_run_next(exit_code: i32) -> ! {
-    let task = take_current_task().expect("没有当前进程");
-    let pid = task.pid();
-
-    let is_initproc = Arc::ptr_eq(&task, &initproc());
-    if is_initproc {
-        info!("initproc 退出，退出码 {}", exit_code);
+        .unwrap()
+        .token();
+    for bytes in [
+        &b"bad ELF"[..],
+        &crate::loader::get_app_by_name("initproc").unwrap()[..32],
+    ] {
+        assert!(init.exec(bytes).is_err());
+        assert_eq!(
+            init.inner
+                .exclusive_access()
+                .memory
+                .as_ref()
+                .unwrap()
+                .token(),
+            token
+        );
+        assert_eq!(init.pid.0, 0);
     }
-
-    {
-        let mut inner = task.inner_exclusive_access();
-        inner.task_status = TaskStatus::Zombie;
-        inner.exit_code = exit_code;
-
-        // 把子进程过继给 initproc。
-        //
-        // 不这么做的话，这些子进程退出后就成了没人 wait 的僵尸，
-        // PCB、PID、内核栈全都永远回收不掉。Unix 也是这么处理孤儿的。
-        if !is_initproc && !inner.children.is_empty() {
-            let n = inner.children.len();
-            let foster = initproc();
-            let mut foster_inner = foster.inner_exclusive_access();
-            for child in inner.children.iter() {
-                child.inner_exclusive_access().parent = Some(Arc::downgrade(&foster));
-                foster_inner.children.push(Arc::clone(child));
+    // Reject a later segment after the new root, context and earlier segments exist.
+    let mut corrupt = crate::loader::get_app_by_name("initproc").unwrap().to_vec();
+    let phoff = u64::from_le_bytes(corrupt[32..40].try_into().unwrap()) as usize;
+    let phnum = u16::from_le_bytes(corrupt[56..58].try_into().unwrap()) as usize;
+    let mut loads = 0;
+    for i in 0..phnum {
+        let off = phoff + i * 56;
+        if u32::from_le_bytes(corrupt[off..off + 4].try_into().unwrap()) == 1 {
+            loads += 1;
+            if loads == 2 {
+                corrupt[off + 4..off + 8].copy_from_slice(&7u32.to_le_bytes());
+                break;
             }
-            debug!("进程 {} 的 {} 个子进程过继给 initproc", pid, n);
         }
-        inner.children.clear();
-
-        // 用户内存立刻还回去，只留一个带退出码的空壳等父进程来收。
-        // 页表本身还留着 —— 它很小，而且 TrapContext 页还挂在上面。
-        inner.memory_set.recycle_data_pages();
     }
-
-    // 这里只是放掉"当前进程"这一个引用。父进程的 children 里还握着一份，
-    // 所以 PCB 不会现在就消失 —— 它要等 waitpid。
-    drop(task);
-
-    // 进程已经死了，它的 TaskContext 不需要保存。给 __switch 一个
-    // 丢弃用的目标即可。
-    let mut discarded = TaskContext::zero_init();
-    schedule(&raw mut discarded);
-    unreachable!("僵尸进程不应该被重新调度")
+    assert_eq!(loads, 2);
+    let usage = crate::mm::usage();
+    let top = init.kernel_stack.top;
+    assert!(init.exec(&corrupt).is_err());
+    assert_eq!(crate::mm::usage(), usage);
+    assert_eq!(
+        init.inner
+            .exclusive_access()
+            .memory
+            .as_ref()
+            .unwrap()
+            .token(),
+        token
+    );
+    assert_eq!(init.kernel_stack.top, top);
+    drop(corrupt);
+    info!("exec malformed ELF transaction PASS");
+    info!("initproc 已创建，pid = 0");
+    *INITPROC.exclusive_access() = Some(Arc::clone(&init));
+    READY.exclusive_access().push_back(init);
 }
-
-/// `waitpid` 的内核实现。
-///
-/// - `pid < 0`：等任意一个子进程
-/// - `Ok(Some((pid, exit_code)))`：回收成功
-/// - `Ok(None)`：有这个子进程，但还没退出
-/// - `Err(())`：根本没有这个子进程
-pub fn wait_child(pid: isize) -> Result<Option<(usize, i32)>, ()> {
-    let task = current_task().expect("没有当前进程");
-    let mut inner = task.inner_exclusive_access();
-
-    let matches = |child: &Arc<TaskControlBlock>| pid < 0 || child.pid() == pid as usize;
-
-    if !inner.children.iter().any(matches) {
-        return Err(());
+pub fn current_task_id() -> usize {
+    current().pid.0
+}
+pub fn current_user_token() -> usize {
+    current()
+        .inner
+        .exclusive_access()
+        .memory
+        .as_ref()
+        .unwrap()
+        .token()
+}
+pub fn with_current_trap<R>(f: impl FnOnce(&mut TrapContext) -> R) -> R {
+    current()
+        .inner
+        .exclusive_access()
+        .memory
+        .as_mut()
+        .unwrap()
+        .with_trap(f)
+}
+pub fn read_user(id: usize, start: usize, len: usize) -> Option<Vec<u8>> {
+    let task = current();
+    if id != task.pid.0 {
+        return None;
     }
-
-    let found = inner
+    let result =
+        task.inner
+            .exclusive_access()
+            .memory
+            .as_ref()?
+            .user_bytes(id, start, len, PteFlags::R);
+    result
+}
+pub fn fork_current() -> isize {
+    let Ok(child) = current().fork() else {
+        return -1;
+    };
+    let pid = child.pid.0;
+    READY.exclusive_access().push_back(child);
+    pid as isize
+}
+pub fn exec_current(elf: &[u8]) -> isize {
+    if current().exec(elf).is_ok() {
+        0
+    } else {
+        -1
+    }
+}
+pub fn waitpid(pid: isize, ptr: usize, flags: usize) -> isize {
+    if pid < -1 || flags & !1 != 0 {
+        return -1;
+    }
+    let task = current();
+    let mut inner = task.inner.exclusive_access();
+    let matches = |child: &Arc<TaskControlBlock>| pid == -1 || child.pid.0 == pid as usize;
+    if !inner.children.iter().any(matches) {
+        return -1;
+    }
+    // Validate even when child is alive; null is not a special pointer in this API.
+    if inner
+        .memory
+        .as_ref()
+        .unwrap()
+        .user_bytes(task.pid.0, ptr, 4, PteFlags::W)
+        .is_none()
+    {
+        return -1;
+    }
+    let Some(index) = inner
         .children
         .iter()
-        .position(|child| matches(child) && child.inner_exclusive_access().is_zombie());
-
-    let Some(idx) = found else {
-        return Ok(None); // 子进程还活着，让调用方去等
+        .position(|c| matches(c) && c.inner.exclusive_access().status == TaskStatus::Zombie)
+    else {
+        return if flags == 1 { 0 } else { -2 };
     };
-
-    // 从 children 里移走。这是最后一个强引用 ——
-    // 离开这个作用域时，PidHandle 和 KernelStack 的 Drop 会被触发，
-    // PID 和内核栈自动归还。
-    let child = inner.children.remove(idx);
-    assert_eq!(
-        Arc::strong_count(&child),
-        1,
-        "回收进程 {} 时还有别人持有它的引用",
-        child.pid()
-    );
-
-    let child_pid = child.pid();
-    let exit_code = child.inner_exclusive_access().exit_code;
-    Ok(Some((child_pid, exit_code)))
+    let code = inner.children[index].inner.exclusive_access().exit_code;
+    inner
+        .memory
+        .as_mut()
+        .unwrap()
+        .write_user(task.pid.0, ptr, &code.to_ne_bytes())
+        .unwrap();
+    let child = inner.children.remove(index);
+    assert_eq!(Arc::strong_count(&child), 1, "reaping referenced PCB");
+    child.pid.0 as isize
 }
-
-/// `fork` 当前进程，把子进程放进就绪队列，返回子进程 PID。
-pub fn fork_current() -> usize {
-    let parent = current_task().expect("没有当前进程");
-    let child = parent.fork();
-    let child_pid = child.pid();
-
-    // 子进程从 fork 返回时拿到 0 —— 这就是 fork "一次调用、两次返回"
-    // 里那个能让两边区分彼此的唯一线索。
-    child.inner_exclusive_access().trap_cx().x[10] = 0;
-
-    add_task(child);
-    child_pid
+fn to_idle(status: TaskStatus, code: i32) {
+    memory_set::assert_sum_off();
+    let (context, idle) = {
+        let processor = PROCESSOR.exclusive_access();
+        let task = processor.current.as_ref().unwrap();
+        let mut inner = task.inner.exclusive_access();
+        inner.status = status;
+        inner.exit_code = code;
+        (&raw mut inner.context, &raw const processor.idle)
+    };
+    // No Arc or RefMut lives on a suspended/abandoned task stack.
+    unsafe {
+        __switch(context, idle);
+    }
 }
-
-/// 用 `elf_data` 替换当前进程的地址空间。
-pub fn exec_current(elf_data: &[u8]) {
-    current_task()
-        .expect("没有当前进程")
-        .exec(elf_data);
+pub fn suspend_current_and_run_next() {
+    to_idle(TaskStatus::Ready, 0);
+}
+pub fn exit_current_and_run_next(code: i32) -> ! {
+    to_idle(TaskStatus::Zombie, code);
+    unreachable!("zombie resumed")
+}
+pub fn run_first_task() -> ! {
+    loop {
+        let task = READY.exclusive_access().pop_front();
+        let Some(task) = task else {
+            info!("就绪队列已空，全部进程执行完毕");
+            drop(INITPROC.exclusive_access().take());
+            *READY.exclusive_access() = VecDeque::new();
+            pid::audit();
+            crate::mm::audit();
+            crate::sbi::shutdown(false);
+        };
+        let next = {
+            let mut inner = task.inner.exclusive_access();
+            inner.status = TaskStatus::Running;
+            &raw const inner.context
+        };
+        let idle = {
+            let mut p = PROCESSOR.exclusive_access();
+            p.current = Some(task);
+            &raw mut p.idle
+        };
+        unsafe {
+            __switch(idle, next);
+        }
+        let task = PROCESSOR.exclusive_access().current.take().unwrap();
+        let mut inner = task.inner.exclusive_access();
+        if inner.status == TaskStatus::Ready {
+            drop(inner);
+            READY.exclusive_access().push_back(task);
+        } else {
+            assert_eq!(inner.status, TaskStatus::Zombie);
+            // Back on boot stack under kernel satp: release entire user page table now.
+            drop(core::mem::take(&mut inner.fd_table));
+            drop(inner.memory.take());
+            if task.pid.0 != 0 && !inner.children.is_empty() {
+                let foster = INITPROC.exclusive_access().as_ref().unwrap().clone();
+                let mut foster_inner = foster.inner.exclusive_access();
+                for child in core::mem::take(&mut inner.children) {
+                    child.inner.exclusive_access().parent = Some(Arc::downgrade(&foster));
+                    foster_inner.children.push(child);
+                }
+            }
+            info!(
+                "EXIT pid={} code={} user frames released on idle",
+                task.pid.0, inner.exit_code
+            );
+        }
+    }
+}
+/// Clone the Arc, then RELEASE RefMut before a file may yield.
+pub fn fd_to_file(fd: usize) -> Option<Arc<dyn crate::fs::File>> {
+    let task = current();
+    let inner = task.inner.exclusive_access();
+    inner.fd_table.get(fd)?.clone()
+}
+pub fn validate_buffer(address: usize, len: usize, flags: PteFlags) -> Option<Vec<u8>> {
+    let task = current();
+    let inner = task.inner.exclusive_access();
+    inner
+        .memory
+        .as_ref()?
+        .user_bytes(task.pid.0, address, len, flags)
+}
+pub fn write_buffer(address: usize, bytes: &[u8]) -> Option<()> {
+    let task = current();
+    let mut inner = task.inner.exclusive_access();
+    inner
+        .memory
+        .as_mut()?
+        .write_user(task.pid.0, address, bytes)
+}
+pub fn dup(fd: usize) -> isize {
+    let task = current();
+    let mut inner = task.inner.exclusive_access();
+    let Some(file) = inner.fd_table.get(fd).and_then(|f| f.clone()) else {
+        return -1;
+    };
+    if let Some(index) = inner.fd_table.iter().position(Option::is_none) {
+        inner.fd_table[index] = Some(file);
+        index as isize
+    } else if inner.fd_table.len() < 64 {
+        inner.fd_table.push(Some(file));
+        (inner.fd_table.len() - 1) as isize
+    } else {
+        -1
+    }
+}
+/// dup2 validates old first, including old == new; replacement drops the old end.
+pub fn dup2(old: usize, new: usize) -> isize {
+    if new >= 64 {
+        return -1;
+    }
+    let task = current();
+    let mut inner = task.inner.exclusive_access();
+    let Some(file) = inner.fd_table.get(old).and_then(Clone::clone) else {
+        return -1;
+    };
+    if inner.fd_table.len() <= new {
+        inner.fd_table.resize_with(new + 1, || None);
+    }
+    inner.fd_table[new] = Some(file);
+    new as isize
+}
+/// Validate all eight output bytes first. Allocate on a candidate table and publish
+/// only after both slots and the user write succeed: errors change neither table
+/// length nor any descriptor and never expose half a pipe.
+pub fn pipe(address: usize) -> isize {
+    let task = current();
+    let mut inner = task.inner.exclusive_access();
+    if inner
+        .memory
+        .as_ref()
+        .unwrap()
+        .user_bytes(task.pid.0, address, 8, PteFlags::W)
+        .is_none()
+    {
+        return -1;
+    }
+    let mut table = inner.fd_table.clone();
+    let mut fds = [0i32; 2];
+    let (reader, writer) = crate::pipe::make_pipe();
+    for (i, file) in [reader, writer].into_iter().enumerate() {
+        let fd = if let Some(fd) = table.iter().position(Option::is_none) {
+            fd
+        } else if table.len() < 64 {
+            table.push(None);
+            table.len() - 1
+        } else {
+            return -1;
+        };
+        table[fd] = Some(file);
+        fds[i] = fd as i32;
+    }
+    let mut output = [0u8; 8];
+    output[..4].copy_from_slice(&fds[0].to_ne_bytes());
+    output[4..].copy_from_slice(&fds[1].to_ne_bytes());
+    if inner
+        .memory
+        .as_mut()
+        .unwrap()
+        .write_user(task.pid.0, address, &output)
+        .is_none()
+    {
+        return -1;
+    }
+    inner.fd_table = table;
+    0
+}
+pub fn close(fd: usize) -> isize {
+    let task = current();
+    let mut inner = task.inner.exclusive_access();
+    match inner.fd_table.get_mut(fd) {
+        Some(slot) if slot.is_some() => {
+            *slot = None;
+            0
+        }
+        _ => -1,
+    }
 }

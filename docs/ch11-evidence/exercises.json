@@ -1,0 +1,22 @@
+{
+  "parent-omit": {
+    "observed": "timeout 4s, no prompt after pipeline",
+    "scratch": "/home/dynamit/.hermes/cache/scratch/ch11-parent-omit-ynlk60ft"
+  },
+  "child-omit": {
+    "observed": "timeout 4s, no prompt after pipeline",
+    "scratch": "/home/dynamit/.hermes/cache/scratch/ch11-child-omit-hp_wjeqr"
+  },
+  "ring4096": {
+    "observed": "writer completed before first child receive",
+    "scratch": "/home/dynamit/.hermes/cache/scratch/ch11-ring4096-h_tittx4"
+  },
+  "fork-fail": {
+    "observed": "failure recovered, hello runs, frame/heap/PID audit passed",
+    "scratch": "/home/dynamit/.hermes/cache/scratch/ch11-fork-fail-oepqw3vl"
+  },
+  "pipe-fail": {
+    "observed": "failure recovered, hello runs, frame/heap/PID audit passed",
+    "scratch": "/home/dynamit/.hermes/cache/scratch/ch11-pipe-fail-jyaadjkc"
+  }
+}

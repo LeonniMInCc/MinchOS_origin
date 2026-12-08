@@ -1,0 +1,324 @@
+
+OpenSBI v1.8.1
+   ____                    _____ ____ _____
+  / __ \                  / ____|  _ \_   _|
+ | |  | |_ __   ___ _ __ | (___ | |_) || |
+ | |  | | '_ \ / _ \ '_ \ \___ \|  _ < | |
+ | |__| | |_) |  __/ | | |____) | |_) || |_
+  \____/| .__/ \___|_| |_|_____/|____/_____|
+        | |
+        |_|
+
+Platform Name               : riscv-virtio,qemu
+Platform Features           : medeleg
+Platform HART Count         : 1
+Platform HART Protection    : pmp
+Platform IPI Device         : aclint-mswi
+Platform Timer Device       : aclint-mtimer @ 10000000Hz
+Platform Console Device     : uart8250
+Platform HSM Device         : ---
+Platform PMU Device         : ---
+Platform Reboot Device      : syscon-reboot
+Platform Shutdown Device    : syscon-poweroff
+Platform Suspend Device     : ---
+Platform CPPC Device        : ---
+Firmware Base               : 0x80000000
+Firmware Size               : 321 KB
+Firmware RW Offset          : 0x40000
+Firmware RW Size            : 65 KB
+Firmware Heap Offset        : 0x47000
+Firmware Heap Size          : 37 KB (total), 0 KB (reserved), 12 KB (used), 23 KB (free)
+Firmware Scratch Size       : 4096 B (total), 1464 B (used), 2632 B (free)
+Runtime SBI Version         : 3.0
+Standard SBI Extensions     : time,rfnc,ipi,base,hsm,srst,pmu,dbcn,fwft,legacy,dbtr,sse
+Experimental SBI Extensions : none
+
+Domain0 Name                : root
+Domain0 Boot HART           : 0
+Domain0 HARTs               : 0*
+Domain0 Region00            : 0x0000000080040000-0x000000008005ffff M: (F,R,W) S/U: ()
+Domain0 Region01            : 0x0000000080000000-0x000000008003ffff M: (F,R,X) S/U: ()
+Domain0 Region02            : 0x0000000000100000-0x0000000000100fff M: (I,R,W) S/U: (R,W)
+Domain0 Region03            : 0x0000000010000000-0x0000000010000fff M: (I,R,W) S/U: (R,W)
+Domain0 Region04            : 0x0000000002000000-0x000000000200ffff M: (I,R,W) S/U: ()
+Domain0 Region05            : 0x000000000c400000-0x000000000c5fffff M: (I,R,W) S/U: (R,W)
+Domain0 Region06            : 0x000000000c000000-0x000000000c3fffff M: (I,R,W) S/U: (R,W)
+Domain0 Region07            : 0x0000000000000000-0xffffffffffffffff M: () S/U: (R,W,X)
+Domain0 Next Address        : 0x0000000080200000
+Domain0 Next Arg1           : 0x0000000087e00000
+Domain0 Next Mode           : S-mode
+Domain0 SysReset            : yes
+Domain0 SysSuspend          : yes
+
+Boot HART ID                : 0
+Boot HART Domain            : root
+Boot HART Priv Version      : v1.12
+Boot HART Base ISA          : rv64imafdch
+Boot HART ISA Extensions    : sstc,zicntr,zihpm,zicboz,zicbom,sdtrig,svadu
+Boot HART PMP Count         : 16
+Boot HART PMP Granularity   : 2 bits
+Boot HART PMP Address Bits  : 54
+Boot HART MHPM Info         : 16 (0x0007fff8)
+Boot HART Debug Triggers    : 2 triggers
+Boot HART MIDELEG           : 0x0000000000001666
+Boot HART MEDELEG           : 0x0000000000f4b509
+
+   ____   ____  _   _  _   _   ___   ____
+  / ___| / ___|| \ | || | | | / _ \ / ___|
+ | |    | |    |  \| || | | || | | |\___ \
+ | |___ | |___ | |\  || |_| || |_| | ___) |
+  \____| \____||_| \_| \___/  \___/ |____/
+
+       CCNUOS v0.10.0 — RISC-V 64 (SV39) 教学操作系统
+       第十周：File / fd table / 用户态 shell
+
+[34m[INFO ] 内核已进入 S 态，启动栈可用，.bss 已清零[0m
+[34m[INFO ] 内核内存布局：[0m
+[34m[INFO ]   .text            [0x0080200000, 0x0080227000)   159744 B  ( 156 KiB)[0m
+[34m[INFO ]   .rodata          [0x0080227000, 0x0080232000)    45056 B  (  44 KiB)[0m
+[34m[INFO ]   .data            [0x0080232000, 0x00803db000)  1740800 B  (1700 KiB)[0m
+[34m[INFO ]   .bss             [0x00803eb000, 0x00806ec000)  3149824 B  (3076 KiB)[0m
+[34m[INFO ]   boot_stack       [0x00803db000, 0x00803eb000)    65536 B  (  64 KiB)[0m
+[34m[INFO ]   kernel total     [0x0080200000, 0x00806ec000)  共 5040 KiB[0m
+[34m[INFO ] trap 入口已设置：内核态 0x80211698，用户态 0xfffffffffffff000（跳板页）[0m
+[34m[INFO ] 内核堆就绪：[0x00803eb090, 0x00806eb090)  3072 KiB[0m
+[34m[INFO ] 堆自检通过：容量 3072 KiB，峰值占用 6680 B，释放后回落至 0 B[0m
+[34m[INFO ] 物理页帧分配器就绪：[0x806ec000, 0x88000000) 30996 pages[0m
+[34m[INFO ] 地址自检通过：对齐/宽度/SV39 canonical/高地址往返[0m
+[34m[INFO ] 页帧自检通过：分配/复用/清零/回收均正确[0m
+[34m[INFO ] table ownership: VPN=0x10000 pages=3[0m
+[34m[INFO ] table ownership: VPN=0x10001 pages=3[0m
+[34m[INFO ] table ownership: VPN=0x10200 pages=4[0m
+[34m[INFO ] table ownership: VPN=0x50000 pages=6[0m
+[34m[INFO ] dump L2 index=0 VA=0x0 PPN=0x806ee flags=0x01 directory[0m
+[34m[INFO ] dump L1 index=128 VA=0x10000000 PPN=0x806ef flags=0x01 directory[0m
+[34m[INFO ] dump L0 index=0 VA=0x10000000 PPN=0x806ec flags=0xd7 leaf[0m
+[34m[INFO ] dump L0 index=1 VA=0x10001000 PPN=0x806ec flags=0xd7 leaf[0m
+[34m[INFO ] dump L1 index=129 VA=0x10200000 PPN=0x806f0 flags=0x01 directory[0m
+[34m[INFO ] dump L0 index=0 VA=0x10200000 PPN=0x806ec flags=0xd7 leaf[0m
+[34m[INFO ] dump L2 index=1 VA=0x40000000 PPN=0x806f1 flags=0x01 directory[0m
+[34m[INFO ] dump L1 index=128 VA=0x50000000 PPN=0x806f2 flags=0x01 directory[0m
+[34m[INFO ] dump L0 index=0 VA=0x50000000 PPN=0x806ec flags=0xd7 leaf[0m
+[34m[INFO ] dump L2 index=256 VA=0xffffffc000000000 PPN=0x806f3 flags=0x01 directory[0m
+[34m[INFO ] dump L1 index=0 VA=0xffffffc000000000 PPN=0x806f4 flags=0x01 directory[0m
+[34m[INFO ] dump L0 index=1 VA=0xffffffc000001000 PPN=0x806ec flags=0x29 leaf[0m
+[34m[INFO ] 页表 token=0x80000000000806ed (not installed)[0m
+[34m[INFO ] 页表自检通过：SV39 三级映射、权限位、解除映射、RAII 回收均正确[0m
+[34m[INFO ] 页帧核对：before=30996 after=30996 完全一致，无泄漏[0m
+[34m[INFO ] satp hardware=0x0[0m
+[34m[INFO ] 地址空间自检通过：Framed 映射、跨页拷贝、RAII 整体回收均正确[0m
+[34m[INFO ] MapArea unaligned copy/overlap/rollback/drop PASS[0m
+[34m[INFO ] 建立内核地址空间：内核权限按链接段，用户页使用独立物理帧[0m
+[34m[INFO ] 内核空间 .text [0x80200000, 0x80227000) PteFlags(10)[0m
+[34m[INFO ] 内核空间 .rodata [0x80227000, 0x80232000) PteFlags(2)[0m
+[34m[INFO ] 内核空间 .data [0x80232000, 0x803db000) PteFlags(6)[0m
+[34m[INFO ] 内核空间 .bss+stack [0x803db000, 0x806ec000) PteFlags(6)[0m
+[34m[INFO ] 内核空间 frames [0x806ec000, 0x88000000) PteFlags(6)[0m
+[34m[INFO ] 分页已开启：satp = 0x80000000000806ec，5 个逻辑段，SUM 保持关闭[0m
+[34m[INFO ] permanent kernel heap baseline=263680 after=263680 无泄漏[0m
+[34m[INFO ] 时钟中断已开启：时间片 10 ms（内核自身不可抢占）[0m
+[34m[INFO ] ELF USER permissions and zero BSS verified: app 0 entry=0x10000[0m
+[34m[INFO ] exec malformed ELF transaction PASS[0m
+[34m[INFO ] initproc 已创建，pid = 0[0m
+[34m[INFO ] ELF USER permissions and zero BSS verified: app 1 entry=0x10000[0m
+CCNUOS shell —— help 查看程序，exit 退出
+ccnuos> pipecheck
+[34m[INFO ] ELF USER permissions and zero BSS verified: app 2 entry=0x10000[0m
+[93m[WARN ] 任务 3 退出，退出码 141[0m
+[34m[INFO ] EXIT pid=3 code=141 user frames released on idle[0m
+[34m[INFO ] 任务 3 正常退出，退出码 0[0m
+[34m[INFO ] EXIT pid=3 code=0 user frames released on idle[0m
+PIPE broken-reader partial=32
+PIPE CHECK PASS: pointers rollback dup2 EOF binary broken reader cooperative exit
+[34m[INFO ] 任务 2 正常退出，退出码 0[0m
+[34m[INFO ] EXIT pid=2 code=0 user frames released on idle[0m
+[2] 退出码 0
+ccnuos> 15pipetest
+[34m[INFO ] ELF USER permissions and zero BSS verified: app 2 entry=0x10000[0m
+  [管道] 建好了：读端 fd=3，写端 fd=4
+  [管道·父] 写入 52 字节（管道缓冲区只有 32 字节）
+  [管道·子] 收到 16 字节：abcdefghijklmnop
+  [管道·子] 收到 16 字节：qrstuvwxyz012345
+  [管道·父] 写完了，返回 52
+  [管道·子] 收到 16 字节：6789ABCDEFGHIJKL
+  [管道·子] 收到 4 字节：MNOP
+  [管道·子] 读到 EOF，共 52 字节
+[34m[INFO ] 任务 3 正常退出，退出码 0[0m
+[34m[INFO ] EXIT pid=3 code=0 user frames released on idle[0m
+  [管道·父] 回收了子进程 3，退出码 0
+  [管道] 测试通过：跨进程传输 52 字节，跨越了缓冲区容量
+[34m[INFO ] 任务 2 正常退出，退出码 0[0m
+[34m[INFO ] EXIT pid=2 code=0 user frames released on idle[0m
+[2] 退出码 0
+ccnuos> 12words | 13upper | 14wc
+[34m[INFO ] ELF USER permissions and zero BSS verified: app 2 entry=0x10000[0m
+[34m[INFO ] ELF USER permissions and zero BSS verified: app 3 entry=0x10000[0m
+[34m[INFO ] ELF USER permissions and zero BSS verified: app 4 entry=0x10000[0m
+[34m[INFO ] 任务 2 正常退出，退出码 0[0m
+[34m[INFO ] EXIT pid=2 code=0 user frames released on idle[0m
+[34m[INFO ] 任务 3 正常退出，退出码 0[0m
+[34m[INFO ] EXIT pid=3 code=0 user frames released on idle[0m
+3 行，63 字节
+[34m[INFO ] 任务 4 正常退出，退出码 0[0m
+[34m[INFO ] EXIT pid=4 code=0 user frames released on idle[0m
+[2] 退出码 0
+[3] 退出码 0
+[4] 退出码 0
+ccnuos> 12words | 13upper
+[34m[INFO ] ELF USER permissions and zero BSS verified: app 4 entry=0x10000[0m
+[34m[INFO ] ELF USER permissions and zero BSS verified: app 3 entry=0x10000[0m
+HELLO FROM CCNUOS
+PIPES CONNECT [34m[INFO ] 任务 4 正常退出，退出码 0[0m
+[34m[INFO ] EXIT pid=4 code=0 user frames released on idle[0m
+PROCESSES
+EVERYTHING IS A FILE
+[34m[INFO ] 任务 3 正常退出，退出码 0[0m
+[34m[INFO ] EXIT pid=3 code=0 user frames released on idle[0m
+[4] 退出码 0
+[3] 退出码 0
+ccnuos> nosuchprogram | 14wc
+[34m[INFO ] ELF USER permissions and zero BSS verified: app 4 entry=0x10000[0m
+ccnuos: pipeline exec failed
+[93m[WARN ] 任务 3 退出，退出码 127[0m
+[34m[INFO ] EXIT pid=3 code=127 user frames released on idle[0m
+0 行，0 字节
+[34m[INFO ] 任务 4 正常退出，退出码 0[0m
+[34m[INFO ] EXIT pid=4 code=0 user frames released on idle[0m
+[3] 退出码 127
+[4] 退出码 0
+ccnuos> 00hello_world
+[34m[INFO ] ELF USER permissions and zero BSS verified: app 4 entry=0x10000[0m
+你好，我是跑在 U 态的第一个用户程序。
+我刚才那句话，是通过 ecall 请内核帮我打印的。
+不换行的输出也能用，拼接正常。
+现在我要 exit(0) 了。
+[34m[INFO ] 任务 4 正常退出，退出码 0[0m
+[34m[INFO ] EXIT pid=4 code=0 user frames released on idle[0m
+[4] 退出码 0
+ccnuos> 12words | nosuchprogram
+[34m[INFO ] ELF USER permissions and zero BSS verified: app 4 entry=0x10000[0m
+ccnuos: pipeline exec failed
+[93m[WARN ] 任务 3 退出，退出码 127[0m
+[34m[INFO ] EXIT pid=3 code=127 user frames released on idle[0m
+[34m[INFO ] 任务 4 正常退出，退出码 0[0m
+[34m[INFO ] EXIT pid=4 code=0 user frames released on idle[0m
+[4] 退出码 0
+[3] 退出码 127
+ccnuos> 00hello_world
+[34m[INFO ] ELF USER permissions and zero BSS verified: app 3 entry=0x10000[0m
+你好，我是跑在 U 态的第一个用户程序。
+我刚才那句话，是通过 ecall 请内核帮我打印的。
+不换行的输出也能用，拼接正常。
+现在我要 exit(0) 了。
+[34m[INFO ] 任务 3 正常退出，退出码 0[0m
+[34m[INFO ] EXIT pid=3 code=0 user frames released on idle[0m
+[3] 退出码 0
+ccnuos> 12words | nosuchprogram | 14wc
+[34m[INFO ] ELF USER permissions and zero BSS verified: app 3 entry=0x10000[0m
+ccnuos: pipeline exec failed
+[93m[WARN ] 任务 4 退出，退出码 127[0m
+[34m[INFO ] EXIT pid=4 code=127 user frames released on idle[0m
+[34m[INFO ] ELF USER permissions and zero BSS verified: app 2 entry=0x10000[0m
+[34m[INFO ] 任务 3 正常退出，退出码 0[0m
+[34m[INFO ] EXIT pid=3 code=0 user frames released on idle[0m
+0 行，0 字节
+[34m[INFO ] 任务 2 正常退出，退出码 0[0m
+[34m[INFO ] EXIT pid=2 code=0 user frames released on idle[0m
+[3] 退出码 0
+[4] 退出码 127
+[2] 退出码 0
+ccnuos> 00hello_world
+[34m[INFO ] ELF USER permissions and zero BSS verified: app 2 entry=0x10000[0m
+你好，我是跑在 U 态的第一个用户程序。
+我刚才那句话，是通过 ecall 请内核帮我打印的。
+不换行的输出也能用，拼接正常。
+现在我要 exit(0) 了。
+[34m[INFO ] 任务 2 正常退出，退出码 0[0m
+[34m[INFO ] EXIT pid=2 code=0 user frames released on idle[0m
+[2] 退出码 0
+ccnuos> 12words || 14wc
+ccnuos: invalid pipeline (1..8 nonempty stages; no filesystem)
+ccnuos> |14wc
+ccnuos: invalid pipeline (1..8 nonempty stages; no filesystem)
+ccnuos> 08bad_instruction
+[34m[INFO ] ELF USER permissions and zero BSS verified: app 2 entry=0x10000[0m
+我要执行一条 S 态特权指令 sret，试图提权。
+system_opcode_insn: Invalid opcode for CSR read/write instruction[31m[ERROR] 用户程序执行了非法指令，指令编码 0x10200073，位于 0x1004e —— 杀掉，换下一个[0m
+[34m[INFO ] EXIT pid=2 code=-1 user frames released on idle[0m
+[2] 退出码 -1
+ccnuos> 12words | 13upper | 14wc
+[34m[INFO ] ELF USER permissions and zero BSS verified: app 2 entry=0x10000[0m
+[34m[INFO ] ELF USER permissions and zero BSS verified: app 4 entry=0x10000[0m
+[34m[INFO ] ELF USER permissions and zero BSS verified: app 3 entry=0x10000[0m
+[34m[INFO ] 任务 2 正常退出，退出码 0[0m
+[34m[INFO ] EXIT pid=2 code=0 user frames released on idle[0m
+[34m[INFO ] 任务 4 正常退出，退出码 0[0m
+[34m[INFO ] EXIT pid=4 code=0 user frames released on idle[0m
+3 行，63 字节
+[34m[INFO ] 任务 3 正常退出，退出码 0[0m
+[34m[INFO ] EXIT pid=3 code=0 user frames released on idle[0m
+[2] 退出码 0
+[4] 退出码 0
+[3] 退出码 0
+ccnuos> 09bad_address
+[34m[INFO ] ELF USER permissions and zero BSS verified: app 3 entry=0x10000[0m
+我要往地址 0x0 写一个字节。
+[31m[ERROR] 用户程序访存出错：StorePageFault，地址 0x0，指令位于 0x10044 —— 杀掉，换下一个[0m
+[34m[INFO ] EXIT pid=3 code=-1 user frames released on idle[0m
+[3] 退出码 -1
+ccnuos> 12words | 13upper | 14wc
+[34m[INFO ] ELF USER permissions and zero BSS verified: app 3 entry=0x10000[0m
+[34m[INFO ] ELF USER permissions and zero BSS verified: app 4 entry=0x10000[0m
+[34m[INFO ] ELF USER permissions and zero BSS verified: app 2 entry=0x10000[0m
+[34m[INFO ] 任务 3 正常退出，退出码 0[0m
+[34m[INFO ] EXIT pid=3 code=0 user frames released on idle[0m
+[34m[INFO ] 任务 4 正常退出，退出码 0[0m
+[34m[INFO ] EXIT pid=4 code=0 user frames released on idle[0m
+3 行，63 字节
+[34m[INFO ] 任务 2 正常退出，退出码 0[0m
+[34m[INFO ] EXIT pid=2 code=0 user frames released on idle[0m
+[3] 退出码 0
+[4] 退出码 0
+[2] 退出码 0
+ccnuos> 10bad_kernel_write
+[34m[INFO ] ELF USER permissions and zero BSS verified: app 2 entry=0x10000[0m
+  [越权] 我要直接往内核代码段 0x80200000 写一个字节。
+  [越权] 第 6 周之前这会成功，而且内核不会察觉。
+[31m[ERROR] 用户程序访存出错：StorePageFault，地址 0x80200000，指令位于 0x1010a —— 杀掉，换下一个[0m
+[34m[INFO ] EXIT pid=2 code=-1 user frames released on idle[0m
+[2] 退出码 -1
+ccnuos> 12words | 13upper | 14wc
+[34m[INFO ] ELF USER permissions and zero BSS verified: app 2 entry=0x10000[0m
+[34m[INFO ] ELF USER permissions and zero BSS verified: app 4 entry=0x10000[0m
+[34m[INFO ] ELF USER permissions and zero BSS verified: app 3 entry=0x10000[0m
+[34m[INFO ] 任务 2 正常退出，退出码 0[0m
+[34m[INFO ] EXIT pid=2 code=0 user frames released on idle[0m
+[34m[INFO ] 任务 4 正常退出，退出码 0[0m
+[34m[INFO ] EXIT pid=4 code=0 user frames released on idle[0m
+3 行，63 字节
+[34m[INFO ] 任务 3 正常退出，退出码 0[0m
+[34m[INFO ] EXIT pid=3 code=0 user frames released on idle[0m
+[2] 退出码 0
+[4] 退出码 0
+[3] 退出码 0
+ccnuos> pipebench
+[34m[INFO ] ELF USER permissions and zero BSS verified: app 3 entry=0x10000[0m
+PIPE BENCH reader bytes=1048576 checksum=133693440
+[34m[INFO ] 任务 4 正常退出，退出码 0[0m
+[34m[INFO ] EXIT pid=4 code=0 user frames released on idle[0m
+PIPE BENCH PASS bytes=1048576 checksum=133693440 elapsed_ms=15904 ns_per_byte=15167 KiB_per_s=64
+[34m[INFO ] 任务 3 正常退出，退出码 0[0m
+[34m[INFO ] EXIT pid=3 code=0 user frames released on idle[0m
+[3] 退出码 0
+ccnuos> exit
+再见。
+[34m[INFO ] 任务 1 正常退出，退出码 0[0m
+[34m[INFO ] EXIT pid=1 code=0 user frames released on idle[0m
+[initproc] 回收子进程 1，退出码 0
+[34m[INFO ] 任务 0 正常退出，退出码 0[0m
+[34m[INFO ] EXIT pid=0 code=0 user frames released on idle[0m
+[34m[INFO ] 就绪队列已空，全部进程执行完毕[0m
+[34m[INFO ] PID audit: live=0[0m
+[34m[INFO ] process frame audit: before=30929 after=30929[0m
+[34m[INFO ] shutdown 页帧核对：total=30996 available=30929 live_kernel_tables=67 完全一致，无泄漏[0m
+[34m[INFO ] shutdown 页帧核对：堆元数据也与启动基线完全一致，无泄漏[0m

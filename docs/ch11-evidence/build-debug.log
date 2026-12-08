@@ -1,0 +1,25 @@
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.03s
+[0] 00hello_world base=0x10000 entry=0x10000 size=11110
+[1] 01yield_a base=0x10000 entry=0x10000 size=12296
+[2] 02yield_b base=0x10000 entry=0x10000 size=12296
+[3] 03yield_c base=0x10000 entry=0x10000 size=12296
+[4] 04spin_x base=0x10000 entry=0x10000 size=11228
+[5] 05spin_y base=0x10000 entry=0x10000 size=11220
+[6] 06timer base=0x10000 entry=0x10000 size=11332
+[7] 07bad_syscall_arg base=0x10000 entry=0x10000 size=11266
+[8] 08bad_instruction base=0x10000 entry=0x10000 size=11062
+[9] 09bad_address base=0x10000 entry=0x10000 size=11038
+[10] 10bad_kernel_write base=0x10000 entry=0x10000 size=11442
+[11] 11forktest base=0x10000 entry=0x10000 size=24584
+[12] 12words base=0x10000 entry=0x10000 size=11734
+[13] 13upper base=0x10000 entry=0x10000 size=10958
+[14] 14wc base=0x10000 entry=0x10000 size=16422
+[15] 15pipetest base=0x10000 entry=0x10000 size=20467
+[16] fdcheck base=0x10000 entry=0x10000 size=21099
+[17] initproc base=0x10000 entry=0x10000 size=15070
+[18] pipebench base=0x10000 entry=0x10000 size=16251
+[19] pipecheck base=0x10000 entry=0x10000 size=30891
+[20] user_shell base=0x10000 entry=0x10000 size=51347
+   Compiling os v0.8.0 (/home/dynamit/项目/MinchOS1/ccnuos-campus/os)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.17s
+内核镜像: os/target/riscv64gc-unknown-none-elf/debug/os.bin  (1942528 字节)

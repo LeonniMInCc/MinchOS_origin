@@ -1,0 +1,31 @@
+{
+  "total": 25,
+  "earned": 25,
+  "failed_checks": 0,
+  "pass": true,
+  "chapters": [
+    {
+      "chapter": 11,
+      "name": "管道",
+      "tag": "v0.11",
+      "points": 25,
+      "earned": 25,
+      "checks": [
+        {
+          "name": "单条管道：写端关闭后读端读到 EOF",
+          "type": "run",
+          "points": 10,
+          "earned": 10,
+          "fails": []
+        },
+        {
+          "name": "三级流水线",
+          "type": "run",
+          "points": 15,
+          "earned": 15,
+          "fails": []
+        }
+      ]
+    }
+  ]
+}
