@@ -1,0 +1,16 @@
+0x0000000000001000 in ?? ()
+Hardware assisted breakpoint 1 at 0x8020a22c: file src/trap/mod.rs, line 133.
+Warning: the current language does not match this frame.
+ENTRY pid=0 sp=0xffffffffffffe000 sepc=0x100f2 scause=0x8
+ENTRY pid=0 sp=0xffffffffffffe000 sepc=0x101d8 scause=0x8
+ENTRY pid=0 sp=0xffffffffffffe000 sepc=0x101f4 scause=0x8
+ENTRY pid=0 sp=0xffffffffffffe000 sepc=0x10208 scause=0x8
+ENTRY pid=1 sp=0xffffffffffffb000 sepc=0x10324 scause=0x8
+ENTRY pid=1 sp=0xffffffffffffb000 sepc=0x10000 scause=0x8000000000000005
+ENTRY pid=0 sp=0xffffffffffffe000 sepc=0x10216 scause=0x8
+ENTRY pid=0 sp=0xffffffffffffe000 sepc=0x10208 scause=0x8
+ENTRY pid=1 sp=0xffffffffffffb000 sepc=0x10166 scause=0x8
+ENTRY pid=1 sp=0xffffffffffffb000 sepc=0x10166 scause=0x8
+ENTRY pid=1 sp=0xffffffffffffb000 sepc=0x10166 scause=0x8
+ENTRY pid=1 sp=0xffffffffffffb000 sepc=0x10166 scause=0x8
+[Inferior 1 (process 1) detached]

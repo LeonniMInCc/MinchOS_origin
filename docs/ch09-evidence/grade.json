@@ -1,0 +1,38 @@
+{
+  "total": 30,
+  "earned": 30,
+  "failed_checks": 0,
+  "pass": true,
+  "chapters": [
+    {
+      "chapter": 9,
+      "name": "进程管理",
+      "tag": "v0.9",
+      "points": 30,
+      "earned": 30,
+      "checks": [
+        {
+          "name": "initproc 是用户态唯一的起点",
+          "type": "selfcheck",
+          "points": 5,
+          "earned": 5,
+          "fails": []
+        },
+        {
+          "name": "fork 出的父子各持一份数据，退出码正确回收",
+          "type": "run",
+          "points": 15,
+          "earned": 15,
+          "fails": []
+        },
+        {
+          "name": "全部进程退出后页帧数与用户态启动前完全一致",
+          "type": "run",
+          "points": 10,
+          "earned": 10,
+          "fails": []
+        }
+      ]
+    }
+  ]
+}

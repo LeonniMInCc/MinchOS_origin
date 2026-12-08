@@ -13,7 +13,7 @@ pub fn sys_exit(exit_code: i32) -> ! {
     } else {
         warn!("任务 {} 退出，退出码 {}", current_task_id(), exit_code);
     }
-    exit_current_and_run_next()
+    exit_current_and_run_next(exit_code)
 }
 
 /// `yield()` —— 主动让出 CPU。
@@ -42,4 +42,20 @@ pub fn sys_yield() -> isize {
 /// 差额就是被别的任务占走的时间。
 pub fn sys_get_time() -> isize {
     get_time_ms() as isize
+}
+/// exec(name_ptr, byte_length, reserved=0): bounded UTF-8 name, no argv yet.
+pub fn sys_exec(ptr: usize, len: usize, reserved: usize) -> isize {
+    if len == 0 || len > 64 || reserved != 0 {
+        return -1;
+    }
+    let Some(bytes) = crate::task::read_user(current_task_id(), ptr, len) else {
+        return -1;
+    };
+    let Ok(name) = core::str::from_utf8(&bytes) else {
+        return -1;
+    };
+    let Some(elf) = crate::loader::get_app_by_name(name) else {
+        return -1;
+    };
+    crate::task::exec_current(elf)
 }

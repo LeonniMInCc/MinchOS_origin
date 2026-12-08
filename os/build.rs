@@ -8,12 +8,18 @@
 //! 第 13 周做完文件系统后，用户程序才能改从磁盘加载。
 
 use std::fs::{read_dir, File};
+use std::hash::{DefaultHasher, Hash, Hasher};
 use std::io::{Result, Write};
 
 /// 用户程序源码目录
 const USER_BIN_SRC: &str = "../user/src/bin";
 /// 用户程序编译产物目录
-const USER_TARGET: &str = "../user/target/riscv64gc-unknown-none-elf/release";
+fn user_target() -> String {
+    format!(
+        "../user/target/riscv64gc-unknown-none-elf/{}",
+        std::env::var("PROFILE").unwrap()
+    )
+}
 
 fn main() {
     println!("cargo:rerun-if-env-changed=LOG");
@@ -21,9 +27,32 @@ fn main() {
     println!("cargo:rerun-if-changed=src/entry.asm");
     println!("cargo:rerun-if-changed=src/trap/trap.S");
     println!("cargo:rerun-if-changed={USER_BIN_SRC}");
-    println!("cargo:rerun-if-changed={USER_TARGET}");
+    println!("cargo:rerun-if-changed={}", user_target());
+    println!("cargo:rerun-if-changed=src/task/switch.S");
 
+    verify_inputs();
     generate_link_app().expect("生成 link_app.S 失败");
+}
+
+fn verify_inputs() {
+    let manifest = format!("{}/verified-inputs.txt", user_target());
+    println!("cargo:rerun-if-changed={manifest}");
+    println!("cargo:rerun-if-changed=../user/src");
+    let text = std::fs::read_to_string(&manifest).expect("stale user ELF: run make build first");
+    for line in text.lines() {
+        let (expected, relative) = line.split_once(' ').expect("invalid input manifest");
+        let path = format!("../{relative}");
+        println!("cargo:rerun-if-changed={path}");
+        let mut hash = 0xcbf29ce484222325u64;
+        for byte in std::fs::read(&path).expect("missing user input") {
+            hash = (hash ^ byte as u64).wrapping_mul(0x100000001b3);
+        }
+        assert_eq!(
+            format!("{hash:016x}"),
+            expected,
+            "stale user ELF: {relative}; run make build"
+        );
+    }
 }
 
 /// 收集用户程序名，按文件名排序 —— 这也决定了它们的执行顺序，
@@ -48,6 +77,11 @@ fn app_names() -> Vec<String> {
 
 fn generate_link_app() -> Result<()> {
     let apps = app_names();
+    std::fs::write(
+        format!("{}/app_names.rs", std::env::var("OUT_DIR").unwrap()),
+        format!("pub static APP_NAMES: &[&str] = &{:?};", apps),
+    )?;
+    let user_target = user_target();
     let mut f = File::create("src/link_app.S")?;
 
     writeln!(
@@ -72,6 +106,13 @@ fn generate_link_app() -> Result<()> {
     }
 
     for (i, app) in apps.iter().enumerate() {
+        // LLVM .incbin 的内容不在 Rust 增量编译依赖图中；路径不变时可能
+        // 复用旧汇编对象。把内容指纹写进 global_asm! 输入，强制更新对象。
+        let binary = format!("{user_target}/{app}");
+        println!("cargo:rerun-if-changed={binary}");
+        let mut hash = DefaultHasher::new();
+        std::fs::read(&binary)?.hash(&mut hash);
+        writeln!(f, "    .equ app_{i}_fingerprint, {:#x}", hash.finish())?;
         writeln!(f, "\n    # {app}")?;
         writeln!(f, "    .section .data")?;
         writeln!(f, "    .global app_{i}_start")?;
@@ -79,7 +120,7 @@ fn generate_link_app() -> Result<()> {
         writeln!(f, "    .align 3")?;
         writeln!(f, "app_{i}_start:")?;
         // .incbin 把一个文件的原始字节嵌入当前位置
-        writeln!(f, "    .incbin \"{USER_TARGET}/{app}.elf\"")?;
+        writeln!(f, "    .incbin \"{user_target}/{app}\"")?;
         writeln!(f, "app_{i}_end:")?;
     }
 

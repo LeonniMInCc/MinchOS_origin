@@ -31,10 +31,14 @@ const SYSCALL_GET_TIME: usize = 169;
 /// 分派一次系统调用。由 [`crate::trap::trap_handler`] 调用。
 pub fn syscall(id: usize, args: [usize; 3]) -> isize {
     match id {
-        SYSCALL_WRITE => sys_write(args[0], args[1], args[2]),
+        SYSCALL_WRITE => sys_write(args[0], args[1] as *const u8, args[2]),
         SYSCALL_EXIT => sys_exit(args[0] as i32),
         SYSCALL_YIELD => sys_yield(),
         SYSCALL_GET_TIME => sys_get_time(),
+        172 => crate::task::current_task_id() as isize,
+        220 => crate::task::fork_current(),
+        221 => process::sys_exec(args[0], args[1], args[2]),
+        260 => crate::task::waitpid(args[0] as isize, args[1], args[2]),
         _ => {
             // 用户程序请求了一个不存在的服务。
             // 这不该让内核崩溃 —— 返回错误码，让用户程序自己处理。

@@ -73,6 +73,14 @@ pub struct TrapContext {
     pub trap_handler: usize,
 }
 
+const _: () = {
+    assert!(core::mem::offset_of!(TrapContext, sstatus) == 32 * 8);
+    assert!(core::mem::offset_of!(TrapContext, sepc) == 33 * 8);
+    assert!(core::mem::offset_of!(TrapContext, kernel_satp) == 34 * 8);
+    assert!(core::mem::offset_of!(TrapContext, kernel_sp) == 35 * 8);
+    assert!(core::mem::offset_of!(TrapContext, trap_handler) == 36 * 8);
+    assert!(core::mem::size_of::<TrapContext>() == 37 * 8);
+};
 impl TrapContext {
     /// 设置栈指针（`x2` 就是 `sp`）。
     pub fn set_sp(&mut self, sp: usize) {
@@ -97,7 +105,7 @@ impl TrapContext {
         sstatus &= !sstatus_bits::SPP;
         // 用户态不需要 SPIE：CPU 在 U 态执行时，S 态中断本来就是开着的
         // （见第 5 章）。这里清掉只是让状态更干净。
-        sstatus &= !sstatus_bits::SPIE;
+        sstatus &= !(sstatus_bits::SPIE | sstatus_bits::SIE | sstatus_bits::SUM);
 
         let mut cx = Self {
             x: [0; 32],

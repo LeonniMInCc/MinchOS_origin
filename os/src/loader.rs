@@ -49,3 +49,7 @@ pub fn get_app_data(app_id: usize) -> &'static [u8] {
         core::slice::from_raw_parts(start as *const u8, end - start)
     }
 }
+include!(concat!(env!("OUT_DIR"), "/app_names.rs"));
+pub fn get_app_by_name(name: &str) -> Option<&'static [u8]> {
+    APP_NAMES.iter().position(|n| *n == name).map(get_app_data)
+}

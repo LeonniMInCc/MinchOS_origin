@@ -35,10 +35,7 @@ fn syscall(id: usize, args: [usize; 3]) -> isize {
 
 /// 把缓冲区写到文件描述符 `fd`。返回写出的字节数，失败返回负数。
 pub fn sys_write(fd: usize, buffer: &[u8]) -> isize {
-    syscall(
-        SYSCALL_WRITE,
-        [fd, buffer.as_ptr() as usize, buffer.len()],
-    )
+    syscall(SYSCALL_WRITE, [fd, buffer.as_ptr() as usize, buffer.len()])
 }
 
 /// 裸的 write，可以传任意地址 —— 专门用来测试内核的参数校验。
@@ -67,4 +64,16 @@ pub fn sys_get_time() -> isize {
 pub fn sys_exit(exit_code: i32) -> ! {
     syscall(SYSCALL_EXIT, [exit_code as usize, 0, 0]);
     unreachable!("sys_exit 之后不该还在运行")
+}
+pub fn sys_getpid() -> isize {
+    syscall(172, [0; 3])
+}
+pub fn sys_fork() -> isize {
+    syscall(220, [0; 3])
+}
+pub fn sys_exec_raw(ptr: usize, len: usize, reserved: usize) -> isize {
+    syscall(221, [ptr, len, reserved])
+}
+pub fn sys_waitpid(pid: isize, ptr: usize, flags: usize) -> isize {
+    syscall(260, [pid as usize, ptr, flags])
 }

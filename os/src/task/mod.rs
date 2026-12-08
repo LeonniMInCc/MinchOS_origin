@@ -1,173 +1,253 @@
-//! 任务管理与调度。
-//!
-//! 第 5 周起是**抢占式调度**。任务让出 CPU 有三条路径：
-//!
-//! 1. 主动调 `sys_yield`（协作，第 4 周就有了）
-//! 2. 调 `sys_exit` 退出
-//! 3. **时间片用完，被时钟中断强行切走**（第 5 周新增）
-//!
-//! 第 3 条是关键：调度不再需要任务配合。一个 `loop {}` 的任务
-//! 再也卡不死系统了。
-//!
-//! # 调度算法
-//!
-//! 最朴素的轮转（Round Robin）：从当前任务的下一个开始，
-//! 环形扫描找第一个 `Ready` 的任务。
-//!
-//! 注意这三条路径最终都汇到同一个 [`schedule_next`]。
-//! 无论是"我主动让"还是"被硬件夺走"，切换动作本身完全一样 ——
-//! 差别只在于是谁触发的。
-
+//! Ready queue and idle control flow on permanent boot stack.
 mod context;
+mod pid;
 mod switch;
 mod tcb;
-
-use crate::config::MAX_APP_NUM;
-use crate::loader::{get_app_data, num_app};
-use crate::sbi::shutdown;
-use crate::sync::UPSafeCell;
-use crate::trap::TrapContext;
-use alloc::vec::Vec;
+use crate::{
+    mm::{
+        memory_set::{self},
+        page_table::PteFlags,
+    },
+    sync::UPSafeCell,
+    trap::TrapContext,
+};
+use alloc::{collections::VecDeque, sync::Arc, vec::Vec};
 use context::TaskContext;
 use switch::__switch;
 use tcb::{TaskControlBlock, TaskStatus};
-
-struct TaskManagerInner {
-    /// 第 8 周起 `TaskControlBlock` 不再是 `Copy`（它拥有一整个地址空间），
-    /// 所以定长数组换成了 `Vec`。
-    tasks: Vec<TaskControlBlock>,
-    current_task: usize,
+struct Processor {
+    current: Option<Arc<TaskControlBlock>>,
+    idle: TaskContext,
 }
-
-impl TaskManagerInner {
-    const fn empty() -> Self {
-        Self {
-            tasks: Vec::new(),
-            current_task: 0,
+static PROCESSOR: UPSafeCell<Processor> = unsafe {
+    UPSafeCell::new(Processor {
+        current: None,
+        idle: TaskContext::zero_init(),
+    })
+};
+static READY: UPSafeCell<VecDeque<Arc<TaskControlBlock>>> =
+    unsafe { UPSafeCell::new(VecDeque::new()) };
+static INITPROC: UPSafeCell<Option<Arc<TaskControlBlock>>> = unsafe { UPSafeCell::new(None) };
+fn current() -> Arc<TaskControlBlock> {
+    Arc::clone(PROCESSOR.exclusive_access().current.as_ref().unwrap())
+}
+pub fn init() {
+    let init =
+        TaskControlBlock::new(crate::loader::get_app_by_name("initproc").expect("initproc ELF"));
+    assert_eq!(init.pid.0, 0);
+    let token = init
+        .inner
+        .exclusive_access()
+        .memory
+        .as_ref()
+        .unwrap()
+        .token();
+    for bytes in [
+        &b"bad ELF"[..],
+        &crate::loader::get_app_by_name("initproc").unwrap()[..32],
+    ] {
+        assert!(init.exec(bytes).is_err());
+        assert_eq!(
+            init.inner
+                .exclusive_access()
+                .memory
+                .as_ref()
+                .unwrap()
+                .token(),
+            token
+        );
+        assert_eq!(init.pid.0, 0);
+    }
+    // Reject a later segment after the new root, context and earlier segments exist.
+    let mut corrupt = crate::loader::get_app_by_name("initproc").unwrap().to_vec();
+    let phoff = u64::from_le_bytes(corrupt[32..40].try_into().unwrap()) as usize;
+    let phnum = u16::from_le_bytes(corrupt[56..58].try_into().unwrap()) as usize;
+    let mut loads = 0;
+    for i in 0..phnum {
+        let off = phoff + i * 56;
+        if u32::from_le_bytes(corrupt[off..off + 4].try_into().unwrap()) == 1 {
+            loads += 1;
+            if loads == 2 {
+                corrupt[off + 4..off + 8].copy_from_slice(&7u32.to_le_bytes());
+                break;
+            }
         }
     }
+    assert_eq!(loads, 2);
+    let usage = crate::mm::usage();
+    let top = init.kernel_stack.top;
+    assert!(init.exec(&corrupt).is_err());
+    assert_eq!(crate::mm::usage(), usage);
+    assert_eq!(
+        init.inner
+            .exclusive_access()
+            .memory
+            .as_ref()
+            .unwrap()
+            .token(),
+        token
+    );
+    assert_eq!(init.kernel_stack.top, top);
+    drop(corrupt);
+    info!("exec malformed ELF transaction PASS");
+    info!("initproc 已创建，pid = 0");
+    *INITPROC.exclusive_access() = Some(Arc::clone(&init));
+    READY.exclusive_access().push_back(init);
 }
-
-static TASK_MANAGER: UPSafeCell<TaskManagerInner> =
-    // SAFETY: 单核，且所有访问都限制在 exclusive_access 的短作用域内。
-    unsafe { UPSafeCell::new(TaskManagerInner::empty()) };
-
-/// 初始化任务管理器：为每个程序建立地址空间和内核栈。
-pub fn init() {
-    let n = num_app();
-    // 内核栈从跳板页往下依次排布，每个占 KERNEL_STACK_SIZE + 一页 guard page。
-    // 任务太多会一路排到用户地址空间里去 —— 在这里拦住。
-    assert!(n <= MAX_APP_NUM, "用户程序数量 {n} 超过上限 {MAX_APP_NUM}");
-    let mut inner = TASK_MANAGER.exclusive_access();
-    for app_id in 0..n {
-        inner.tasks.push(TaskControlBlock::new(get_app_data(app_id), app_id));
-    }
-    info!("任务管理器就绪：{} 个任务，各自拥有独立地址空间", n);
-}
-
-/// 当前任务地址空间的 `satp`。`trap_return` 用它切回用户页表。
-pub fn current_user_token() -> usize {
-    let inner = TASK_MANAGER.exclusive_access();
-    inner.tasks[inner.current_task].user_token()
-}
-
-/// 当前任务的 [`TrapContext`]。
-///
-/// 它住在用户地址空间里，内核通过物理页号 + 恒等映射访问它。
-pub fn current_trap_cx() -> &'static mut TrapContext {
-    let inner = TASK_MANAGER.exclusive_access();
-    inner.tasks[inner.current_task].trap_cx()
-}
-
-/// 当前正在运行的任务编号。系统调用里用它做权限检查。
 pub fn current_task_id() -> usize {
-    TASK_MANAGER.exclusive_access().current_task
+    current().pid.0
 }
-
-/// 从当前任务的下一个开始环形扫描，找第一个就绪的任务。
-fn find_next_ready(inner: &TaskManagerInner) -> Option<usize> {
-    let n = inner.tasks.len();
-    let current = inner.current_task;
-    (current + 1..current + 1 + n)
-        .map(|id| id % n)
-        .find(|&id| inner.tasks[id].task_status == TaskStatus::Ready)
+pub fn current_user_token() -> usize {
+    current()
+        .inner
+        .exclusive_access()
+        .memory
+        .as_ref()
+        .unwrap()
+        .token()
 }
-
-/// 切到下一个就绪任务。没有就绪任务时关机。
-///
-/// 注意这个函数**会返回** —— 但返回的时机是"当前任务将来再次被调度时"。
-/// 中间可能已经跑过了别的任务。
-fn schedule_next() {
-    let (current_cx, next_cx) = {
-        let mut inner = TASK_MANAGER.exclusive_access();
-
-        let Some(next) = find_next_ready(&inner) else {
-            info!("没有就绪任务了，全部执行完毕，关机");
-            drop(inner); // shutdown 不返回，必须手动释放借用
-            shutdown(false);
-        };
-
-        let current = inner.current_task;
-        inner.tasks[next].task_status = TaskStatus::Running;
-        inner.current_task = next;
-
-        // 用 &raw 而不是 &mut / &：同时借用 tasks 的两个元素会过不了借用检查，
-        // 而裸指针的创建不会产生持续的借用。
-        let current_cx = &raw mut inner.tasks[current].task_cx;
-        let next_cx = &raw const inner.tasks[next].task_cx;
-        (current_cx, next_cx)
-        // inner 在这里析构 —— 必须的。__switch 之后我们就不在这个
-        // 执行流里了，Drop 不会在"离开"的那一刻运行。
-    };
-
-    // SAFETY: 两个指针都指向 TASK_MANAGER 里静态存活的 TaskContext。
-    unsafe {
-        __switch(current_cx, next_cx);
+pub fn with_current_trap<R>(f: impl FnOnce(&mut TrapContext) -> R) -> R {
+    current()
+        .inner
+        .exclusive_access()
+        .memory
+        .as_mut()
+        .unwrap()
+        .with_trap(f)
+}
+pub fn read_user(id: usize, start: usize, len: usize) -> Option<Vec<u8>> {
+    let task = current();
+    if id != task.pid.0 {
+        return None;
     }
-    // 能走到这里，说明当前任务又被调度回来了。
+    let result =
+        task.inner
+            .exclusive_access()
+            .memory
+            .as_ref()?
+            .user_bytes(id, start, len, PteFlags::R);
+    result
 }
-
-/// 挂起当前任务，切到下一个。`sys_yield` 的落地点。
+pub fn fork_current() -> isize {
+    let Ok(child) = current().fork() else {
+        return -1;
+    };
+    let pid = child.pid.0;
+    READY.exclusive_access().push_back(child);
+    pid as isize
+}
+pub fn exec_current(elf: &[u8]) -> isize {
+    if current().exec(elf).is_ok() {
+        0
+    } else {
+        -1
+    }
+}
+pub fn waitpid(pid: isize, ptr: usize, flags: usize) -> isize {
+    if pid < -1 || flags & !1 != 0 {
+        return -1;
+    }
+    let task = current();
+    let mut inner = task.inner.exclusive_access();
+    let matches = |child: &Arc<TaskControlBlock>| pid == -1 || child.pid.0 == pid as usize;
+    if !inner.children.iter().any(matches) {
+        return -1;
+    }
+    // Validate even when child is alive; null is not a special pointer in this API.
+    if inner
+        .memory
+        .as_ref()
+        .unwrap()
+        .user_bytes(task.pid.0, ptr, 4, PteFlags::W)
+        .is_none()
+    {
+        return -1;
+    }
+    let Some(index) = inner
+        .children
+        .iter()
+        .position(|c| matches(c) && c.inner.exclusive_access().status == TaskStatus::Zombie)
+    else {
+        return if flags == 1 { 0 } else { -2 };
+    };
+    let code = inner.children[index].inner.exclusive_access().exit_code;
+    inner
+        .memory
+        .as_mut()
+        .unwrap()
+        .write_user(task.pid.0, ptr, &code.to_ne_bytes())
+        .unwrap();
+    let child = inner.children.remove(index);
+    assert_eq!(Arc::strong_count(&child), 1, "reaping referenced PCB");
+    child.pid.0 as isize
+}
+fn to_idle(status: TaskStatus, code: i32) {
+    memory_set::assert_sum_off();
+    let (context, idle) = {
+        let processor = PROCESSOR.exclusive_access();
+        let task = processor.current.as_ref().unwrap();
+        let mut inner = task.inner.exclusive_access();
+        inner.status = status;
+        inner.exit_code = code;
+        (&raw mut inner.context, &raw const processor.idle)
+    };
+    // No Arc or RefMut lives on a suspended/abandoned task stack.
+    unsafe {
+        __switch(context, idle);
+    }
+}
 pub fn suspend_current_and_run_next() {
-    {
-        let mut inner = TASK_MANAGER.exclusive_access();
-        let current = inner.current_task;
-        inner.tasks[current].task_status = TaskStatus::Ready;
-    }
-    schedule_next();
+    to_idle(TaskStatus::Ready, 0);
 }
-
-/// 结束当前任务，切到下一个。永不返回。
-pub fn exit_current_and_run_next() -> ! {
-    {
-        let mut inner = TASK_MANAGER.exclusive_access();
-        let current = inner.current_task;
-        inner.tasks[current].task_status = TaskStatus::Exited;
-    }
-    schedule_next();
-    // 当前任务已经是 Exited，调度器永远不会再选中它，
-    // 所以 schedule_next 里的 __switch 不会返回到这里。
-    unreachable!("已退出的任务不应该被重新调度")
+pub fn exit_current_and_run_next(code: i32) -> ! {
+    to_idle(TaskStatus::Zombie, code);
+    unreachable!("zombie resumed")
 }
-
-/// 运行第一个任务。永不返回。
 pub fn run_first_task() -> ! {
-    let next_cx = {
-        let mut inner = TASK_MANAGER.exclusive_access();
-        assert!(!inner.tasks.is_empty(), "没有任何用户程序可以运行");
-        inner.tasks[0].task_status = TaskStatus::Running;
-        inner.current_task = 0;
-        &raw const inner.tasks[0].task_cx
-    };
-
-    // 内核的启动流程本身不是一个"任务"，没有 TaskContext 可存。
-    // 但 __switch 一定会往第一个参数里写东西，所以给它一块废弃的空间。
-    // 这块内容永远不会被读回来 —— 启动流程到此为止，不会再被调度。
-    let mut discarded = TaskContext::zero_init();
-
-    // SAFETY: discarded 在栈上有效；next_cx 指向静态存活的 TaskContext。
-    unsafe {
-        __switch(&raw mut discarded, next_cx);
+    loop {
+        let task = READY.exclusive_access().pop_front();
+        let Some(task) = task else {
+            info!("就绪队列已空，全部进程执行完毕");
+            drop(INITPROC.exclusive_access().take());
+            *READY.exclusive_access() = VecDeque::new();
+            pid::audit();
+            crate::mm::audit();
+            crate::sbi::shutdown(false);
+        };
+        let next = {
+            let mut inner = task.inner.exclusive_access();
+            inner.status = TaskStatus::Running;
+            &raw const inner.context
+        };
+        let idle = {
+            let mut p = PROCESSOR.exclusive_access();
+            p.current = Some(task);
+            &raw mut p.idle
+        };
+        unsafe {
+            __switch(idle, next);
+        }
+        let task = PROCESSOR.exclusive_access().current.take().unwrap();
+        let mut inner = task.inner.exclusive_access();
+        if inner.status == TaskStatus::Ready {
+            drop(inner);
+            READY.exclusive_access().push_back(task);
+        } else {
+            assert_eq!(inner.status, TaskStatus::Zombie);
+            // Back on boot stack under kernel satp: release entire user page table now.
+            drop(inner.memory.take());
+            if task.pid.0 != 0 && !inner.children.is_empty() {
+                let foster = INITPROC.exclusive_access().as_ref().unwrap().clone();
+                let mut foster_inner = foster.inner.exclusive_access();
+                for child in core::mem::take(&mut inner.children) {
+                    child.inner.exclusive_access().parent = Some(Arc::downgrade(&foster));
+                    foster_inner.children.push(child);
+                }
+            }
+            info!(
+                "EXIT pid={} code={} user frames released on idle",
+                task.pid.0, inner.exit_code
+            );
+        }
     }
-    unreachable!("__switch 到第一个任务后不应该返回")
 }

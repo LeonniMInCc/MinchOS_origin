@@ -1,0 +1,142 @@
+{
+  "release": {
+    "kernel_sha256": "eff3d7f89487d457906d5395b18df7fce51cea799e6cb50ab98bdec6e8dfab1f",
+    "apps": [
+      {
+        "app": "00hello_world",
+        "sha256": "c1fb9a10940cf79e915c0e2e4e6dec38acd8074b207c0e35c21e629925569036",
+        "embedded": true
+      },
+      {
+        "app": "01yield_a",
+        "sha256": "f81b2d5530e057f1db8d7fcd09e9831ce83b6b29a6ea107ad040dbce9cc0d9a3",
+        "embedded": true
+      },
+      {
+        "app": "02yield_b",
+        "sha256": "2cb0c7070ce5db4d9b2a649f8524b5eafda01b7089603cc4fef913e31c2baa8e",
+        "embedded": true
+      },
+      {
+        "app": "03yield_c",
+        "sha256": "4b4b0c4afb9c98970ce2f6b895f79c02270774fefc3dc2d136d0904c58990a04",
+        "embedded": true
+      },
+      {
+        "app": "04spin_x",
+        "sha256": "5bb6fd6cfffbec4ba871e9e850343d899e8e4060ab3c8666e57c6efb5e8cd29e",
+        "embedded": true
+      },
+      {
+        "app": "05spin_y",
+        "sha256": "a2a1a2f9a508679a0f70a29a42cf9ae3651a6b5bc750d86b34c66c3d12796d9f",
+        "embedded": true
+      },
+      {
+        "app": "06timer",
+        "sha256": "3f1388d49626d3cb2dcce9c2a51a3167c5c49daf29c4133ad67064c795aecc23",
+        "embedded": true
+      },
+      {
+        "app": "07bad_syscall_arg",
+        "sha256": "5d9a237103efc20b08221a700f3a584e486606d7c129197742a75c864ad7c178",
+        "embedded": true
+      },
+      {
+        "app": "08bad_instruction",
+        "sha256": "c1091a9be8e691b3302fce747f6d478a416ba2b6a7ea40e3ba89620711b37cd4",
+        "embedded": true
+      },
+      {
+        "app": "09bad_address",
+        "sha256": "ebda0b19f22926e8bd76a1a753514cc8cdd8687776d5c42cb8a4626027e3fac8",
+        "embedded": true
+      },
+      {
+        "app": "10bad_kernel_write",
+        "sha256": "74fabc0e432219f7a035905c4302ca3a4f69b1dee33613875dc1a7fe1b72debe",
+        "embedded": true
+      },
+      {
+        "app": "11forktest",
+        "sha256": "d09115b41070a9ff461fddde4154a8188d14672489fbb513977b8d475b79c757",
+        "embedded": true
+      },
+      {
+        "app": "initproc",
+        "sha256": "ca950ea42535c26314257dce41bfeae5b246927dcef881ae40706a3a38160635",
+        "embedded": true
+      }
+    ]
+  },
+  "debug": {
+    "kernel_sha256": "488840c9e9082c420174d110df94ba271f1016bf739ec4559bc454578667596e",
+    "apps": [
+      {
+        "app": "00hello_world",
+        "sha256": "bb11c2da25bd68d8ea9ebfd3c528697e18f5c6feedf562c894277a64bf48539e",
+        "embedded": true
+      },
+      {
+        "app": "01yield_a",
+        "sha256": "374d081e4facf52537be8b565c5067b893a4ca63116fee7755e83a552c467109",
+        "embedded": true
+      },
+      {
+        "app": "02yield_b",
+        "sha256": "d6d970ac7b347171da827120442a5dba5476981c42f91625413aa6bf3f2b2351",
+        "embedded": true
+      },
+      {
+        "app": "03yield_c",
+        "sha256": "49748e725fba1c84df15a52b3136967a1c148d6c29ad338ed1b9eb140186799c",
+        "embedded": true
+      },
+      {
+        "app": "04spin_x",
+        "sha256": "abb965659eee23b9796aa81d75b191ada3dbf378a0dda227a9d5eeec7299b5f5",
+        "embedded": true
+      },
+      {
+        "app": "05spin_y",
+        "sha256": "817e851fc28f1beb63585f02a31e42fffef0adf9f96fafeaa3d0a59a0c44d20f",
+        "embedded": true
+      },
+      {
+        "app": "06timer",
+        "sha256": "d0ae5f128236f1cf2e69a954abc3c682acef5d0a59557b9caf08282ddcabdb00",
+        "embedded": true
+      },
+      {
+        "app": "07bad_syscall_arg",
+        "sha256": "106eff90ca562d70ed1509991570045520e06a27d5ead475833f61a29a705783",
+        "embedded": true
+      },
+      {
+        "app": "08bad_instruction",
+        "sha256": "3a135146d915589506ff2f95d49d8f821c4e976738b3b2f5093ee07ee12d399b",
+        "embedded": true
+      },
+      {
+        "app": "09bad_address",
+        "sha256": "13d7d0303aa8973629dc4a0d270ffc2839c9b378c71f929325c908a5239f7d9f",
+        "embedded": true
+      },
+      {
+        "app": "10bad_kernel_write",
+        "sha256": "c40005a4c62155105521e2670e55842823ff24d186bef6d55578b74b4a591e5e",
+        "embedded": true
+      },
+      {
+        "app": "11forktest",
+        "sha256": "17b3627ecbd619c031d30e88c93fa17370aaeea53fa08ba0ad9e527bf7a25ad5",
+        "embedded": true
+      },
+      {
+        "app": "initproc",
+        "sha256": "da94063d7a74cf556d16c4e669c6deacb182a7348477b9ebe92a8f3f06be030f",
+        "embedded": true
+      }
+    ]
+  }
+}

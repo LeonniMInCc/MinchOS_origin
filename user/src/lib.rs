@@ -80,3 +80,16 @@ fn clear_bss() {
         (addr as *mut u8).write_volatile(0);
     });
 }
+pub use syscall::{sys_fork as fork, sys_getpid as getpid};
+pub fn exec(name: &str) -> isize {
+    syscall::sys_exec_raw(name.as_ptr() as usize, name.len(), 0)
+}
+pub fn waitpid(pid: isize, code: &mut i32) -> isize {
+    loop {
+        let n = syscall::sys_waitpid(pid, code as *mut i32 as usize, 0);
+        if n != -2 {
+            return n;
+        }
+        yield_now();
+    }
+}
