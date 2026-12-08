@@ -89,3 +89,8 @@ pub fn shutdown(failure: bool) -> ! {
 
     unreachable!("SBI shutdown 失败：固件既不支持 SRST 也不支持 legacy shutdown");
 }
+/// Legacy getchar returns -1 for no input; NUL (0) is a real byte.
+pub fn console_getchar() -> Option<u8> {
+    let (value, _) = sbi_call(2, 0, 0, 0, 0);
+    (value != usize::MAX).then_some(value as u8)
+}

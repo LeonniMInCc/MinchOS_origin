@@ -65,7 +65,8 @@ __alltraps:
     sd x1, 1*8(sp)
     # x2 是 sp，原值在 sscratch 里，稍后处理
     sd x3, 3*8(sp)
-    # x4 是 tp，用户程序不用它，跳过
+    sd x4, 4*8(sp)
+    sd x0, 0*8(sp)
     .set n, 5
     .rept 27
         SAVE_GP %n
@@ -85,13 +86,14 @@ __alltraps:
     # 它们由 trap_return 在返回用户态之前预先填好
     ld t0, 34*8(sp)     # kernel_satp
     ld t1, 36*8(sp)     # trap_handler 的地址
-    ld sp, 35*8(sp)     # kernel_sp（内核栈顶，在内核地址空间里）
+    ld t2, 35*8(sp)     # defer sp until the kernel table is active
 
     # --- 换到内核地址空间 ---
     # 这两条指令之后，取指就走内核页表了。它们本身位于跳板页上，
     # 而跳板页在两个地址空间里都映射到同一个虚拟地址 —— 所以没事。
     csrw satp, t0
     sfence.vma
+    mv sp, t2
 
     # 跳进内核的 trap 处理。用 jr 而不是 call：我们不打算回来，
     # 返回用户态走的是 trap_return → __restore 这条路。
@@ -128,6 +130,7 @@ __restore:
     # 注意这会覆盖 a0/a1（x10/x11），所以上面用到它们的地方都在前面
     ld x1, 1*8(sp)
     ld x3, 3*8(sp)
+    ld x4, 4*8(sp)
     .set n, 5
     .rept 27
         LOAD_GP %n

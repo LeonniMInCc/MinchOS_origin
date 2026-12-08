@@ -85,6 +85,13 @@ impl<'a> ElfFile<'a> {
         if data[5] != 1 {
             return Err("不是小端序");
         }
+        if data[6] != 1
+            || read_u32(data, 20) != 1
+            || read_u16(data, 16) != 2
+            || read_u16(data, 52) != 64
+        {
+            return Err("invalid ELF version/type/header size");
+        }
         // e_machine @ 18，RISC-V 是 0xF3
         if read_u16(data, 18) != 0xF3 {
             return Err("不是 RISC-V 目标");
@@ -100,18 +107,51 @@ impl<'a> ElfFile<'a> {
         }
         // 防止后面读越界：程序头表必须完整地落在文件内
         let table_end = phoff
-            .checked_add(phnum * PHENT_SIZE)
+            .checked_add(phnum.checked_mul(PHENT_SIZE).ok_or("table size overflow")?)
             .ok_or("程序头表偏移溢出")?;
         if table_end > data.len() {
             return Err("程序头表超出文件范围");
         }
 
-        Ok(Self {
+        let elf = Self {
             data,
             phoff,
             phnum,
             entry,
-        })
+        };
+        let mut executable_entry = false;
+        for ph in elf.program_headers().filter(|p| p.p_type == PT_LOAD) {
+            if ph.filesz > ph.memsz {
+                return Err("filesz exceeds memsz");
+            }
+            let end = ph
+                .vaddr
+                .checked_add(ph.memsz)
+                .ok_or("segment address overflow")?;
+            elf.segment_data(&ph).ok_or("segment outside file")?;
+            if ph.flags & PF_X != 0 && entry >= ph.vaddr && entry < end {
+                executable_entry = true;
+            }
+        }
+        if !executable_entry || entry & 1 != 0 {
+            return Err("entry not in executable segment");
+        }
+        Ok(elf)
+    }
+
+    /// Validate EVERY load segment before the loader clears or copies any bytes.
+    pub fn validate_slot(&self, base: usize, size: usize) -> Result<(), &'static str> {
+        let limit = base.checked_add(size).ok_or("slot overflow")?;
+        if self.entry < base || self.entry >= limit {
+            return Err("entry outside slot");
+        }
+        for ph in self.program_headers().filter(|p| p.p_type == PT_LOAD) {
+            let end = ph.vaddr.checked_add(ph.memsz).ok_or("segment overflow")?;
+            if ph.vaddr < base || end > limit {
+                return Err("segment outside slot");
+            }
+        }
+        Ok(())
     }
 
     /// 程序入口地址。

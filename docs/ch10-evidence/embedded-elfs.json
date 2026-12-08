@@ -1,0 +1,212 @@
+[
+  {
+    "mode": "release",
+    "app": "00hello_world",
+    "bytes": 35120,
+    "offset": 110880,
+    "sha256": "5e7863a4a1a617d275bc06acffa113a1710229462ffcac9b89da4bf16dbd0179"
+  },
+  {
+    "mode": "release",
+    "app": "01yield_a",
+    "bytes": 42024,
+    "offset": 146000,
+    "sha256": "2d613e3b977a2c8f6d9ae30e31936178aed5d98239cd3633d5ec62c91d3f923e"
+  },
+  {
+    "mode": "release",
+    "app": "02yield_b",
+    "bytes": 42024,
+    "offset": 188024,
+    "sha256": "afcca76494bbd99249abc3c185024e32fa97d6b7c5a080bb5654b3e62ce786e0"
+  },
+  {
+    "mode": "release",
+    "app": "03yield_c",
+    "bytes": 42024,
+    "offset": 230048,
+    "sha256": "2242f94fc35352a78027373074c40ee336238ba4f0f50b9e053bd7d54b949b3f"
+  },
+  {
+    "mode": "release",
+    "app": "04spin_x",
+    "bytes": 35000,
+    "offset": 272072,
+    "sha256": "39e0f0f44fe14997130e34643d6b8ae015ff6988897a04e701aa2bd1b3b25470"
+  },
+  {
+    "mode": "release",
+    "app": "05spin_y",
+    "bytes": 34992,
+    "offset": 307072,
+    "sha256": "36c045529d4392a22c56226adbb42da3f73d290a7627c17f040513d0b6ceafb3"
+  },
+  {
+    "mode": "release",
+    "app": "06timer",
+    "bytes": 35088,
+    "offset": 342064,
+    "sha256": "ed8cfc16660d5426f0ead54c04649e0dca2d86328e1636f7d5185b7e2ddaec75"
+  },
+  {
+    "mode": "release",
+    "app": "07bad_syscall_arg",
+    "bytes": 37360,
+    "offset": 377152,
+    "sha256": "7bca9cca45eb07b82c6cbdc9d2b3b62b45fb0d8dcee0122ae1e4806806abc3f1"
+  },
+  {
+    "mode": "release",
+    "app": "08bad_instruction",
+    "bytes": 34680,
+    "offset": 414512,
+    "sha256": "fccd7feb95048f57638169969322ca63bac2babc183159eac52638af3430c8b7"
+  },
+  {
+    "mode": "release",
+    "app": "09bad_address",
+    "bytes": 34656,
+    "offset": 449192,
+    "sha256": "1c1c65a4d9e655deaff98ce870b10a3983f43b1317df9c3b2ca1bd26ccefdeb3"
+  },
+  {
+    "mode": "release",
+    "app": "10bad_kernel_write",
+    "bytes": 35728,
+    "offset": 483848,
+    "sha256": "0a06c576e1636e55c9635c8abaddc1fcba6fe24475696628b0603c590bd6744c"
+  },
+  {
+    "mode": "release",
+    "app": "11forktest",
+    "bytes": 57160,
+    "offset": 519576,
+    "sha256": "f746dd3815136699ba94dbf1c2a51d9d0866874708dd4d37b15a74faf22148fc"
+  },
+  {
+    "mode": "release",
+    "app": "fdcheck",
+    "bytes": 56672,
+    "offset": 576736,
+    "sha256": "431ae410a504a38503015c5bb429ce368ee819cccbd35c90c8a985a4d57df9ae"
+  },
+  {
+    "mode": "release",
+    "app": "initproc",
+    "bytes": 36440,
+    "offset": 633408,
+    "sha256": "ce31df0853fefcc84867b199cd904d90ff79ee830c23122c975772dbe9fd4af3"
+  },
+  {
+    "mode": "release",
+    "app": "user_shell",
+    "bytes": 62112,
+    "offset": 669848,
+    "sha256": "dda2a327b521a4fac726e02f2e7a18dc330ddeba392d72f432e06e9efaaffc8b"
+  },
+  {
+    "mode": "debug",
+    "app": "00hello_world",
+    "bytes": 59176,
+    "offset": 192848,
+    "sha256": "1655bf8ea6d0f65843d68982a8ff512c3ac5d6bdd827a500bcd9db1ffa3f572d"
+  },
+  {
+    "mode": "debug",
+    "app": "01yield_a",
+    "bytes": 67808,
+    "offset": 252024,
+    "sha256": "341f941df8aad62d5afca7be3a4a88bf5c9bb5156ced6996cac0ea1f0f7b7c58"
+  },
+  {
+    "mode": "debug",
+    "app": "02yield_b",
+    "bytes": 67808,
+    "offset": 319832,
+    "sha256": "8b3f81f223aea901b6cefedbbfbf633a888b3bc3a33a2390c7bd9794d62dd31f"
+  },
+  {
+    "mode": "debug",
+    "app": "03yield_c",
+    "bytes": 67808,
+    "offset": 387640,
+    "sha256": "c3561c6512b87cc11b0355faf2b2c994864a84cc4401ecd4ee91091b5dc8d5e5"
+  },
+  {
+    "mode": "debug",
+    "app": "04spin_x",
+    "bytes": 63224,
+    "offset": 455448,
+    "sha256": "01801db0d7236349daba1032255a05fc814477ec2e3762282bbcf954a6230998"
+  },
+  {
+    "mode": "debug",
+    "app": "05spin_y",
+    "bytes": 63216,
+    "offset": 518672,
+    "sha256": "fea2178586f0153edadc1cd38284db3aa527f0f91cbe3c2ac2ce773c95ccee41"
+  },
+  {
+    "mode": "debug",
+    "app": "06timer",
+    "bytes": 64832,
+    "offset": 581888,
+    "sha256": "51a712fa1884b8e8f964618265c2f882422b0dfb05c45caaf46c76911490951a"
+  },
+  {
+    "mode": "debug",
+    "app": "07bad_syscall_arg",
+    "bytes": 63304,
+    "offset": 646720,
+    "sha256": "86534ecfbc5e17cd910a1993acfac7131f19fce86d84509f4020fb4fcaf14634"
+  },
+  {
+    "mode": "debug",
+    "app": "08bad_instruction",
+    "bytes": 58752,
+    "offset": 710024,
+    "sha256": "954c1e8124bdea28792486f502274b1fb6ce586f4190af06310abaa1983489ec"
+  },
+  {
+    "mode": "debug",
+    "app": "09bad_address",
+    "bytes": 58720,
+    "offset": 768776,
+    "sha256": "4756f30f7e6e056d89252e9e0e4565965a78a95d2b1b50da4d905712058faa98"
+  },
+  {
+    "mode": "debug",
+    "app": "10bad_kernel_write",
+    "bytes": 61648,
+    "offset": 827496,
+    "sha256": "6c1a51ac24aade7fec08550ab84c0d41c42b52de545ddcf6b88b49bf9d05ef73"
+  },
+  {
+    "mode": "debug",
+    "app": "11forktest",
+    "bytes": 111784,
+    "offset": 889144,
+    "sha256": "5fba15163b320517b2668f2661a9064bcdbd3cc083a6dfe2cdf741aeb49b7661"
+  },
+  {
+    "mode": "debug",
+    "app": "fdcheck",
+    "bytes": 101072,
+    "offset": 1000928,
+    "sha256": "f8f7039a217101697d1c0f53194be3d8829a5d46ae5d172554518e029220c969"
+  },
+  {
+    "mode": "debug",
+    "app": "initproc",
+    "bytes": 67824,
+    "offset": 1102000,
+    "sha256": "98c9621ba4a91570367d1407224bc3f72cb164b85af92d8e915a7b6ed45cbc07"
+  },
+  {
+    "mode": "debug",
+    "app": "user_shell",
+    "bytes": 176800,
+    "offset": 1169824,
+    "sha256": "c6be982167d408a3159353e0f19f93b0289a5c4e384ab6e0d5b4d3bad058524b"
+  }
+]

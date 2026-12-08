@@ -1,0 +1,19 @@
+    Finished `release` profile [optimized + debuginfo] target(s) in 0.04s
+[0] 00hello_world base=0x10000 entry=0x10000 size=9192
+[1] 01yield_a base=0x10000 entry=0x10000 size=12296
+[2] 02yield_b base=0x10000 entry=0x10000 size=12296
+[3] 03yield_c base=0x10000 entry=0x10000 size=12296
+[4] 04spin_x base=0x10000 entry=0x10000 size=9152
+[5] 05spin_y base=0x10000 entry=0x10000 size=9144
+[6] 06timer base=0x10000 entry=0x10000 size=9232
+[7] 07bad_syscall_arg base=0x10000 entry=0x10000 size=9346
+[8] 08bad_instruction base=0x10000 entry=0x10000 size=9136
+[9] 09bad_address base=0x10000 entry=0x10000 size=9120
+[10] 10bad_kernel_write base=0x10000 entry=0x10000 size=9258
+[11] 11forktest base=0x10000 entry=0x10000 size=12296
+[12] fdcheck base=0x10000 entry=0x10000 size=10139
+[13] initproc base=0x10000 entry=0x10000 size=9056
+[14] user_shell base=0x10000 entry=0x10000 size=14563
+   Compiling os v0.8.0 (/home/dynamit/项目/MinchOS1/ccnuos-campus/os)
+    Finished `release` profile [optimized + debuginfo] target(s) in 0.63s
+内核镜像: os/target/riscv64gc-unknown-none-elf/release/os.bin  (732008 字节)

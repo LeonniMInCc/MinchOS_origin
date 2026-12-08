@@ -1,0 +1,52 @@
+{
+  "borrow": {
+    "observed": "RefCell already borrowed panic on empty stdin",
+    "scratch": "/home/dynamit/.hermes/cache/scratch/ch10-borrow-l3oiwfqs"
+  },
+  "single": {
+    "scratch": "/home/dynamit/.hermes/cache/scratch/ch10-single-s6yvzjbd",
+    "trials": [
+      {
+        "sent": 200,
+        "received": 200,
+        "lost": 0,
+        "read_calls": 201
+      },
+      {
+        "sent": 200,
+        "received": 200,
+        "lost": 0,
+        "read_calls": 201
+      },
+      {
+        "sent": 200,
+        "received": 200,
+        "lost": 0,
+        "read_calls": 201
+      }
+    ]
+  },
+  "multi": {
+    "scratch": "/home/dynamit/.hermes/cache/scratch/ch10-multi-9p1ia3a0",
+    "trials": [
+      {
+        "sent": 200,
+        "received": 200,
+        "lost": 0,
+        "read_calls": 5
+      },
+      {
+        "sent": 200,
+        "received": 200,
+        "lost": 0,
+        "read_calls": 5
+      },
+      {
+        "sent": 200,
+        "received": 200,
+        "lost": 0,
+        "read_calls": 5
+      }
+    ]
+  }
+}

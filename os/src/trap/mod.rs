@@ -35,7 +35,7 @@ use crate::csr::{
 };
 use crate::syscall::syscall;
 use crate::task::{
-    current_trap_cx, current_user_token, exit_current_and_run_next, suspend_current_and_run_next,
+    current_user_token, exit_current_and_run_next, suspend_current_and_run_next, with_current_trap,
 };
 use crate::timer::set_next_trigger;
 use core::arch::{asm, global_asm};
@@ -77,8 +77,7 @@ pub fn init() {
     set_kernel_trap_entry();
     info!(
         "trap 入口已设置：内核态 {:#x}，用户态 {:#x}（跳板页）",
-        __kernel_trap as *const () as usize,
-        TRAMPOLINE
+        __kernel_trap as *const () as usize, TRAMPOLINE
     );
 }
 
@@ -137,17 +136,19 @@ pub fn trap_handler() -> ! {
     // 再折腾一遍（那样只会得到一个假现场）。
     set_kernel_trap_entry();
 
+    crate::mm::memory_set::assert_sum_off();
     let scause = scause::read();
     let stval = stval::read();
 
     match decode_scause(scause) {
         // --- 系统调用 ---
         Trap::Exception(Exception::UserEnvCall) => {
-            let cx = current_trap_cx();
-            // sepc 指向的是 `ecall` 这条指令本身。如果直接返回，
-            // 会再执行一次 ecall，陷入死循环。RISC-V 的 ecall 固定 4 字节。
-            cx.sepc += 4;
-            let (id, args) = (cx.x[17], [cx.x[10], cx.x[11], cx.x[12]]);
+            let (id, args) = with_current_trap(|cx| {
+                // sepc 指向的是 `ecall` 这条指令本身。如果直接返回，
+                // 会再执行一次 ecall，陷入死循环。RISC-V 的 ecall 固定 4 字节。
+                cx.sepc += 4;
+                (cx.x[17], [cx.x[10], cx.x[11], cx.x[12]])
+            });
 
             let result = syscall(id, args);
 
@@ -155,7 +156,7 @@ pub fn trap_handler() -> ! {
             // 或者被抢占），中间隔了很久 —— 虽然回来之后还是同一个任务、
             // 同一份上下文，但不重新取的话，上面那个引用就横跨了一次
             // 可能的地址空间切换，读起来很容易让人误判。
-            current_trap_cx().x[10] = result as usize;
+            with_current_trap(|cx| cx.x[10] = result as usize);
         }
 
         // --- 时钟中断：时间片用完了，换人 ---
@@ -164,6 +165,7 @@ pub fn trap_handler() -> ! {
             // 而 suspend_current_and_run_next 会把执行流切走 ——
             // 忘了重设，抢占就只会发生一次。
             set_next_trigger();
+            debug!("PREEMPT task={}", crate::task::current_task_id());
 
             // 注意这里**不动 sepc**。中断和 `ecall` 不同：被打断的那条
             // 指令还没执行完，任务恢复时要重新执行它。
@@ -185,7 +187,7 @@ pub fn trap_handler() -> ! {
                 "用户程序访存出错：{:?}，地址 {:#x}，指令位于 {:#x} —— 杀掉，换下一个",
                 e,
                 stval,
-                current_trap_cx().sepc
+                with_current_trap(|cx| cx.sepc)
             );
             exit_current_and_run_next(-1);
         }
@@ -195,7 +197,7 @@ pub fn trap_handler() -> ! {
             error!(
                 "用户程序执行了非法指令，指令编码 {:#x}，位于 {:#x} —— 杀掉，换下一个",
                 stval,
-                current_trap_cx().sepc
+                with_current_trap(|cx| cx.sepc)
             );
             exit_current_and_run_next(-1);
         }
@@ -226,6 +228,13 @@ pub fn trap_handler() -> ! {
 /// 3. **用 `jr` 跳过去，参数放 `a0`/`a1`** —— 这是和汇编约定的接口
 #[no_mangle]
 pub fn trap_return() -> ! {
+    crate::mm::memory_set::assert_sum_off();
+    with_current_trap(|cx| {
+        cx.sstatus &= !(crate::csr::sstatus_bits::SPP
+            | crate::csr::sstatus_bits::SUM
+            | crate::csr::sstatus_bits::SIE
+            | crate::csr::sstatus_bits::SPIE)
+    });
     set_user_trap_entry();
 
     let trap_cx_va = TRAP_CONTEXT;

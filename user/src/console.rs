@@ -10,19 +10,37 @@ use core::fmt::{self, Write};
 
 const STDOUT: usize = 1;
 
-struct Stdout;
-
+struct Stdout {
+    bytes: [u8; 512],
+    used: usize,
+}
+impl Stdout {
+    fn flush(&mut self) {
+        if self.used != 0 {
+            sys_write(STDOUT, &self.bytes[..self.used]);
+            self.used = 0;
+        }
+    }
+}
 impl Write for Stdout {
     fn write_str(&mut self, s: &str) -> fmt::Result {
-        // 一次系统调用写完整个字符串，而不是逐字节调用 ——
-        // 每次 ecall 都要陷入内核再返回，代价远高于一次函数调用。
-        sys_write(STDOUT, s.as_bytes());
+        for &byte in s.as_bytes() {
+            if self.used == self.bytes.len() {
+                self.flush();
+            }
+            self.bytes[self.used] = byte;
+            self.used += 1;
+        }
         Ok(())
     }
 }
-
 pub fn print(args: fmt::Arguments) {
-    Stdout.write_fmt(args).unwrap();
+    let mut output = Stdout {
+        bytes: [0; 512],
+        used: 0,
+    };
+    output.write_fmt(args).unwrap();
+    output.flush();
 }
 
 #[macro_export]

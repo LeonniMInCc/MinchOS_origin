@@ -11,10 +11,6 @@ const SYSCALL_WRITE: usize = 64;
 const SYSCALL_EXIT: usize = 93;
 const SYSCALL_YIELD: usize = 124;
 const SYSCALL_GET_TIME: usize = 169;
-const SYSCALL_GETPID: usize = 172;
-const SYSCALL_FORK: usize = 220;
-const SYSCALL_EXEC: usize = 221;
-const SYSCALL_WAITPID: usize = 260;
 
 /// 执行一次系统调用。
 ///
@@ -39,10 +35,7 @@ fn syscall(id: usize, args: [usize; 3]) -> isize {
 
 /// 把缓冲区写到文件描述符 `fd`。返回写出的字节数，失败返回负数。
 pub fn sys_write(fd: usize, buffer: &[u8]) -> isize {
-    syscall(
-        SYSCALL_WRITE,
-        [fd, buffer.as_ptr() as usize, buffer.len()],
-    )
+    syscall(SYSCALL_WRITE, [fd, buffer.as_ptr() as usize, buffer.len()])
 }
 
 /// 裸的 write，可以传任意地址 —— 专门用来测试内核的参数校验。
@@ -67,32 +60,32 @@ pub fn sys_get_time() -> isize {
     syscall(SYSCALL_GET_TIME, [0, 0, 0])
 }
 
-/// 当前进程的 PID。
-pub fn sys_getpid() -> isize {
-    syscall(SYSCALL_GETPID, [0, 0, 0])
-}
-
-/// 复制出一个子进程。父进程拿到子进程 PID，子进程拿到 0。
-pub fn sys_fork() -> isize {
-    syscall(SYSCALL_FORK, [0, 0, 0])
-}
-
-/// 用另一个程序替换当前进程。成功则不返回。
-pub fn sys_exec(path: &str) -> isize {
-    // 内核按 \0 找字符串结尾，所以传进去的必须是 C 风格字符串。
-    // 调用方要保证 path 以 \0 结尾 —— 见 user_lib::exec。
-    syscall(SYSCALL_EXEC, [path.as_ptr() as usize, 0, 0])
-}
-
-/// 回收一个已退出的子进程。
-///
-/// 返回 -1 表示没有这个子进程，-2 表示它还没退出。
-pub fn sys_waitpid(pid: isize, exit_code: *mut i32) -> isize {
-    syscall(SYSCALL_WAITPID, [pid as usize, exit_code as usize, 0])
-}
-
 /// 退出当前程序。永不返回。
 pub fn sys_exit(exit_code: i32) -> ! {
     syscall(SYSCALL_EXIT, [exit_code as usize, 0, 0]);
     unreachable!("sys_exit 之后不该还在运行")
+}
+pub fn sys_getpid() -> isize {
+    syscall(172, [0; 3])
+}
+pub fn sys_fork() -> isize {
+    syscall(220, [0; 3])
+}
+pub fn sys_exec_raw(ptr: usize, len: usize, reserved: usize) -> isize {
+    syscall(221, [ptr, len, reserved])
+}
+pub fn sys_waitpid(pid: isize, ptr: usize, flags: usize) -> isize {
+    syscall(260, [pid as usize, ptr, flags])
+}
+pub fn sys_read_raw(fd: usize, ptr: usize, len: usize) -> isize {
+    syscall(63, [fd, ptr, len])
+}
+pub fn sys_read(fd: usize, bytes: &mut [u8]) -> isize {
+    sys_read_raw(fd, bytes.as_mut_ptr() as usize, bytes.len())
+}
+pub fn sys_dup(fd: usize) -> isize {
+    syscall(23, [fd, 0, 0])
+}
+pub fn sys_close(fd: usize) -> isize {
+    syscall(57, [fd, 0, 0])
 }
