@@ -43,10 +43,7 @@ fn syscall(id: usize, args: [usize; 3]) -> isize {
 
 /// 把缓冲区写到文件描述符 `fd`。返回写出的字节数，失败返回负数。
 pub fn sys_write(fd: usize, buffer: &[u8]) -> isize {
-    syscall(
-        SYSCALL_WRITE,
-        [fd, buffer.as_ptr() as usize, buffer.len()],
-    )
+    syscall(SYSCALL_WRITE, [fd, buffer.as_ptr() as usize, buffer.len()])
 }
 
 /// 从文件描述符读数据。返回读到的字节数。
@@ -54,7 +51,10 @@ pub fn sys_write(fd: usize, buffer: &[u8]) -> isize {
 /// 从标准输入读时会阻塞到有输入为止，而且一次只返回一个字符 ——
 /// 串口是裸设备，没有行缓冲。
 pub fn sys_read(fd: usize, buffer: &mut [u8]) -> isize {
-    syscall(SYSCALL_READ, [fd, buffer.as_mut_ptr() as usize, buffer.len()])
+    syscall(
+        SYSCALL_READ,
+        [fd, buffer.as_mut_ptr() as usize, buffer.len()],
+    )
 }
 
 /// 造一个管道。`fds[0]` 是读端，`fds[1]` 是写端。

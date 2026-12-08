@@ -1,0 +1,6 @@
+[package]
+name = "easy-fs-fuse"
+version = "0.12.0"
+edition = "2021"
+[dependencies]
+easy-fs = { path = "../easy-fs" }

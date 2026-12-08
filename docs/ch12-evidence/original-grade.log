@@ -1,0 +1,3 @@
+formatted and mounted: SuperBlock { magic: 1128484437, total_blocks: 4096, inode_bitmap_blocks: 1, inode_area_blocks: 32, data_bitmap_blocks: 1, data_area_blocks: 4061 }; data start=35
+成绩单已写入 /home/dynamit/项目/MinchOS1/ccnuos-campus/docs/ch12-evidence/grade.json：25/25，通过
+ 

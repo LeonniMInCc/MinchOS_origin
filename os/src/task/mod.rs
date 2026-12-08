@@ -203,7 +203,5 @@ pub fn fork_current() -> usize {
 
 /// 用 `elf_data` 替换当前进程的地址空间。
 pub fn exec_current(elf_data: &[u8]) {
-    current_task()
-        .expect("没有当前进程")
-        .exec(elf_data);
+    current_task().expect("没有当前进程").exec(elf_data);
 }

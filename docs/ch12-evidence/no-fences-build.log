@@ -1,0 +1,16 @@
+用户程序: 00hello_world 01yield_a 02yield_b 03yield_c 04spin_x 05spin_y 06timer 07bad_syscall_arg 08bad_instruction 09bad_address 10bad_kernel_write 11forktest 12words 13upper 14wc 15pipetest initproc user_shell（入口均为 0x0000000000010000）
+内核镜像: os/target/riscv64gc-unknown-none-elf/release/os.bin  (355920 字节)
+   Compiling user_lib v0.1.0 (/home/dynamit/.hermes/cache/scratch/ch12-exercises-btm9axyj/no-fences/user)
+    Finished `release` profile [optimized + debuginfo] target(s) in 0.29s
+   Compiling os v0.12.0 (/home/dynamit/.hermes/cache/scratch/ch12-exercises-btm9axyj/no-fences/os)
+   Compiling easy-fs v0.12.0 (/home/dynamit/.hermes/cache/scratch/ch12-exercises-btm9axyj/no-fences/easy-fs)
+warning: function `dma_fence` is never used
+  --> src/block.rs:12:4
+   |
+12 | fn dma_fence() {
+   |    ^^^^^^^^^
+   |
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `os` (bin "os") generated 1 warning
+    Finished `release` profile [optimized + debuginfo] target(s) in 0.80s

@@ -109,7 +109,10 @@ fn split_pipeline<'a>(cmd: &'a str, out: &mut [&'a str; MAX_STAGES]) -> Option<u
 fn run_command(cmd: &str) {
     let mut stages = [""; MAX_STAGES];
     let Some(n) = split_pipeline(cmd, &mut stages) else {
-        println!("ccnuos: 管道语法错误（最多 {} 级，且每段不能为空）", MAX_STAGES);
+        println!(
+            "ccnuos: 管道语法错误（最多 {} 级，且每段不能为空）",
+            MAX_STAGES
+        );
         return;
     };
 
@@ -215,11 +218,9 @@ pub fn main() -> i32 {
             }
 
             // 可打印字符
-            0x20..=0x7e => {
-                if line.push(ch) {
-                    // 回显。串口默认不回显，不打出来的话敲什么都看不见。
-                    print!("{}", ch as char);
-                }
+            0x20..=0x7e if line.push(ch) => {
+                // 回显。串口默认不回显，不打出来的话敲什么都看不见。
+                print!("{}", ch as char);
             }
 
             // 其余（方向键之类的转义序列）一律忽略

@@ -284,10 +284,7 @@ impl MemorySet {
         end_va: VirtAddr,
         perm: MapPermission,
     ) {
-        self.push(
-            MapArea::new(start_va, end_va, MapType::Framed, perm),
-            None,
-        );
+        self.push(MapArea::new(start_va, end_va, MapType::Framed, perm), None);
     }
 
     pub fn token(&self) -> usize {
@@ -355,6 +352,7 @@ impl MemorySet {
         };
 
         add(".text", sym!(stext), sym!(etext), r | x);
+        add("virtio MMIO", 0x10001000, 0x10009000, r | w);
         add(".rodata", sym!(srodata), sym!(erodata), r);
         add(".data", sym!(sdata), sym!(edata), r | w);
         // 注意用 sbss_with_stack 而不是 sbss：启动栈也在 .bss 里，
@@ -367,6 +365,12 @@ impl MemorySet {
         // 跳板页。内核地址空间也要映射它：trap_return 里那条
         // `jr restore_va` 是在内核地址空间里执行的。
         set.map_trampoline();
+        for address in (0x10001000usize..0x10009000).step_by(PAGE_SIZE) {
+            let pte = set.translate(VirtAddr::from(address).floor()).unwrap();
+            let flags = pte.flags();
+            assert!(flags.contains(PTEFlags::R | PTEFlags::W));
+            assert!(!flags.contains(PTEFlags::X) && !flags.contains(PTEFlags::U));
+        }
 
         set
     }
@@ -658,10 +662,7 @@ pub fn memory_set_test() {
     for i in 0..(PAGE_SIZE + 100) {
         data.push((i % 251) as u8);
     }
-    set.push(
-        MapArea::new(start, end, MapType::Framed, perm),
-        Some(&data),
-    );
+    set.push(MapArea::new(start, end, MapType::Framed, perm), Some(&data));
 
     // 再插一段不带数据的，顺便验证 insert_framed_area 这条路
     let stack_lo = VirtAddr::from(0x2_0000_0000usize);
@@ -671,7 +672,10 @@ pub fn memory_set_test() {
     // 段的自述必须和我们要求的一致
     let last = set.areas.last().unwrap();
     assert_eq!(last.range().len(), 2, "第二个段应该正好 2 页");
-    assert!(last.permission().contains(MapPermission::U), "第二个段应带 U 位");
+    assert!(
+        last.permission().contains(MapPermission::U),
+        "第二个段应带 U 位"
+    );
     assert!(
         set.translate(stack_lo.floor()).is_some(),
         "insert_framed_area 没有真正建立映射"
@@ -683,7 +687,8 @@ pub fn memory_set_test() {
             .translate(vpn)
             .unwrap_or_else(|| panic!("第 {} 页翻译失败", i));
         assert!(
-            pte.flags().contains(PTEFlags::U | PTEFlags::R | PTEFlags::W),
+            pte.flags()
+                .contains(PTEFlags::U | PTEFlags::R | PTEFlags::W),
             "第 {} 页权限不对",
             i
         );
@@ -706,11 +711,7 @@ pub fn memory_set_test() {
     );
 
     drop(set);
-    assert_eq!(
-        stats().0,
-        baseline,
-        "地址空间销毁后页帧没有全部归还"
-    );
+    assert_eq!(stats().0, baseline, "地址空间销毁后页帧没有全部归还");
 
     info!("地址空间自检通过：Framed 映射、跨页拷贝、RAII 整体回收均正确");
 }

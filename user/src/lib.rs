@@ -28,8 +28,8 @@ mod lang_items;
 pub mod syscall;
 
 pub use syscall::{
-    sys_close, sys_dup, sys_exec, sys_exit, sys_fork, sys_get_time, sys_getpid, sys_pipe,
-    sys_read, sys_waitpid, sys_write, sys_write_raw, sys_yield,
+    sys_close, sys_dup, sys_exec, sys_exit, sys_fork, sys_get_time, sys_getpid, sys_pipe, sys_read,
+    sys_waitpid, sys_write, sys_write_raw, sys_yield,
 };
 
 /// 标准输入的文件描述符。

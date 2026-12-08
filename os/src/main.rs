@@ -33,6 +33,7 @@ use core::arch::global_asm;
 mod console;
 #[macro_use]
 mod logging;
+mod block;
 mod config;
 mod csr;
 mod fs;
@@ -147,8 +148,8 @@ pub fn rust_main() -> ! {
     clear_bss();
 
     println!("{}", BANNER);
-    println!("       CCNUOS v0.11.0 — RISC-V 64 (SV39) 教学操作系统");
-    println!("       第十一周：管道 / shell 的 | 支持\n");
+    println!("       CCNUOS v0.12.0 — RISC-V 64 (SV39) 教学操作系统");
+    println!("       第十二周：块设备 / 写回块缓存\n");
 
     info!("内核已进入 S 态，启动栈可用，.bss 已清零");
     print_memory_layout();
@@ -156,6 +157,7 @@ pub fn rust_main() -> ! {
     mm::init();
     mm::self_test();
     mm::enable_paging(); // 此后每一次访存都要经过 MMU
+    block::init();
 
     trap::init();
     trap::enable_timer_interrupt();

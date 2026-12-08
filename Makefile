@@ -17,7 +17,7 @@ KERNEL_BIN      := $(KERNEL_ELF).bin
 # 用户程序是一个独立的 crate。编译产物（stripped ELF）被 os/build.rs
 # 用 .incbin 嵌进内核镜像，所以必须先于内核构建。
 USER_DIR        := user
-USER_OUT        := $(USER_DIR)/target/$(TARGET)/release
+USER_OUT        := $(USER_DIR)/target/$(TARGET)/$(MODE)
 USER_NAMES      := $(basename $(notdir $(wildcard $(USER_DIR)/src/bin/*.rs)))
 # 所有用户程序都链接到这个虚拟地址（见 user/src/linker.ld）。
 # 构建后会核对每个 ELF 的入口是否真是它 —— 详见 user 目标。
@@ -47,6 +47,7 @@ CARGO_FLAGS :=
 endif
 
 QEMU       := qemu-system-riscv64
+FS_IMG     ?= $(if $(TMPDIR),$(TMPDIR),$(HOME)/.cache/ccnuos-ch12)/ccnuos-ch12.img
 # 用 -kernel 而不是 -device loader：QEMU 11 自带的 OpenSBI 是 fw_dynamic 形态，
 # 它要靠 QEMU 填进来的启动信息才知道下一级该跳到哪。用 -device loader 只是把
 # 字节搬进内存，固件的 "Next Address" 会是 0，于是 OpenSBI 打完 banner 就卡死。
@@ -54,7 +55,9 @@ QEMU       := qemu-system-riscv64
 QEMU_ARGS  := -machine virt \
               -nographic \
               -bios default \
-              -kernel $(KERNEL_BIN)
+              -kernel $(KERNEL_BIN) \
+              -drive "file=$(FS_IMG),if=none,format=raw,id=ch12" \
+              -device virtio-blk-device,drive=ch12
 
 DEMO_LOG   := docs/demo.log
 # 喂给 shell 的脚本。第 10 周起 CCNUOS 是交互式的，不给输入就只会停在提示符上。
@@ -62,6 +65,7 @@ DEMO_INPUT := tools/demo-input.txt
 DEMO_HTML  := docs/demo.html
 
 .PHONY: all build run debug gdb clean clean-user fmt clippy asm env check demo user
+.PHONY: image test verify-ch12
 
 all: build
 
@@ -78,7 +82,7 @@ env:
 # objcopy --strip-all 保留 ELF 格式（不加 -O binary），只去掉符号表：
 # 内核需要程序头表才知道每段该映射到哪、该给什么权限。
 user: env
-	@cd $(USER_DIR) && $(CARGO) build --release
+	@cd $(USER_DIR) && $(CARGO) build $(CARGO_FLAGS)
 	@for app in $(USER_NAMES); do \
 		$(OBJCOPY) --strip-all $(USER_OUT)/$$app $(USER_OUT)/$$app.elf; \
 		entry=$$($(OBJDUMP) -f $(USER_OUT)/$$app.elf | awk '/start address/ {print $$3}'); \
@@ -105,20 +109,24 @@ build: env user
 	@$(OBJCOPY) --strip-all $(KERNEL_ELF) -O binary $(KERNEL_BIN)
 	@echo "内核镜像: $(KERNEL_BIN)  ($$(wc -c < $(KERNEL_BIN) | tr -d ' ') 字节)"
 
-run: build
+image:
+	@mkdir -p "$(dir $(FS_IMG))"
+	@if [ ! -e "$(FS_IMG)" ]; then $(CARGO) run --quiet --manifest-path easy-fs-fuse/Cargo.toml -- "$(FS_IMG)"; fi
+
+run: build image
 	@echo "启动 QEMU（Ctrl-A 然后按 X 可强制退出）"
 	@echo "------------------------------------------------------------"
 	@$(QEMU) $(QEMU_ARGS)
 
 # 录一次启动，渲染成可在浏览器里回放的单文件 HTML。
 # 适合放进答辩材料，或者发给没装 QEMU 的人看。
-demo: build
+demo: build image
 	@CCNUOS_INPUT=$(DEMO_INPUT) bash tools/capture.sh $(DEMO_LOG) $(QEMU) $(QEMU_ARGS)
 	@python3 tools/ansi2html.py $(DEMO_LOG) $(DEMO_HTML)
 	@echo "用浏览器打开：$(CURDIR)/$(DEMO_HTML)"
 
 # 挂起在第一条指令，等 GDB 连 localhost:1234
-debug: build
+debug: build image
 	@$(QEMU) $(QEMU_ARGS) -s -S
 
 gdb:
@@ -141,6 +149,12 @@ fmt:
 
 clippy:
 	@cd $(OS_DIR) && $(CARGO) clippy $(CARGO_FLAGS)
+
+test:
+	@$(CARGO) test --manifest-path easy-fs/Cargo.toml
+
+verify-ch12: build test
+	@python3 tools/verify-ch12.py --mode $(MODE)
 
 clean:
 	@cd $(OS_DIR) && $(CARGO) clean
