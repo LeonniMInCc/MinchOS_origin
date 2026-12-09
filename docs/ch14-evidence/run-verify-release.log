@@ -1,0 +1,4 @@
+formatted /home/dynamit/.hermes/cache/scratch/ch14-verify-cjj69y4g/v1.img: 33 real user ELFs, 4096 blocks
+release v1 normal + UART burst + reboot + deadlock PASS
+formatted /home/dynamit/.hermes/cache/scratch/ch14-verify-cjj69y4g/v2.img: 33 real user ELFs, 4096 blocks
+release v2 normal + UART burst + reboot + deadlock PASS

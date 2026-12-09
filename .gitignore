@@ -1,5 +1,4 @@
 target/
-fs.img
 *.bin
 docs/demo.log
 # 由 os/build.rs 生成
@@ -9,3 +8,5 @@ qemu.log
 .DS_Store
 .idea/
 .vscode/
+__pycache__/
+fs.img

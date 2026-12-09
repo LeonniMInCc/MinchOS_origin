@@ -1,7 +1,8 @@
-18ls
-17write
-16cat
+help
+19philosophers
+20semaphore
+21condvar
+rwcheck
+trysem
 12words | 13upper | 14wc
-12words > out.txt
-18ls
 exit

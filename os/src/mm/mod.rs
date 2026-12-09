@@ -21,21 +21,21 @@ pub mod elf;
 mod frame_allocator;
 mod heap_allocator;
 mod memory_set;
-mod page_table;
+pub mod page_table;
 
 #[allow(unused_imports)]
 pub use address::{PhysAddr, PhysPageNum, VirtAddr, VirtPageNum};
 #[allow(unused_imports)]
 pub use frame_allocator::{frame_alloc, record_baseline, report_leak, FrameTracker};
 #[allow(unused_imports)]
-pub use page_table::{
-    translated_byte_buffer, translated_refmut, translated_str, PTEFlags, PageTable,
-    PageTableEntry, UserBuffer,
+pub use memory_set::{
+    kernel_token, map_kernel_stack, unmap_kernel_stack, MapArea, MapPermission, MapType, MemorySet,
+    VPNRange,
 };
 #[allow(unused_imports)]
-pub use memory_set::{
-    kernel_token, map_kernel_stack, unmap_kernel_stack, MapArea, MapPermission, MapType,
-    MemorySet, VPNRange,
+pub use page_table::{
+    translated_byte_buffer, translated_refmut, translated_str, PTEFlags, PageTable, PageTableEntry,
+    UserBuffer,
 };
 
 /// 初始化内存管理子系统。
@@ -62,4 +62,28 @@ pub fn self_test() {
     frame_allocator::frame_test();
     page_table::page_table_test();
     memory_set::memory_set_test();
+}
+static HEAP_BASELINE: core::sync::atomic::AtomicUsize = core::sync::atomic::AtomicUsize::new(0);
+pub fn compact_metadata() {
+    memory_set::compact_metadata();
+    frame_allocator::compact_metadata();
+}
+pub fn record_heap_baseline() {
+    compact_metadata();
+    let n = heap_allocator::stats().0;
+    HEAP_BASELINE.store(n, core::sync::atomic::Ordering::Relaxed);
+    info!("堆基线：{} B（FS 挂载对象常驻，块缓存已清空）", n);
+}
+pub fn allocation_stats() -> (usize, usize) {
+    (frame_allocator::stats().0, heap_allocator::stats().0)
+}
+pub fn report_heap() {
+    let before = HEAP_BASELINE.load(core::sync::atomic::Ordering::Relaxed);
+    let now = heap_allocator::stats().0;
+    info!(
+        "堆核对：基线 {} B，现在 {} B，差值 {} B",
+        before,
+        now,
+        now as isize - before as isize
+    );
 }

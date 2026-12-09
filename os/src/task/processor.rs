@@ -88,16 +88,36 @@ pub fn current_trap_cx() -> &'static mut TrapContext {
 pub fn run_tasks() -> ! {
     loop {
         let Some(task) = fetch_task() else {
-            // 就绪队列空了。本项目还没有阻塞（没有 I/O 等待、没有睡眠），
-            // 所以"队列空"就等于"活干完了"。
-            //
-            // 有了阻塞之后这里不能直接关机 —— 那时要区分"没人可跑"
-            // 和"大家都在等 I/O"，后者应该 wfi 等中断。
+            if crate::uart::io_blocked_count() > 0 {
+                if crate::uart::poll_external() {
+                    continue;
+                }
+                crate::uart::idle_wait();
+                continue;
+            }
+            if super::blocked_count() != 0 {
+                error!(
+                    "死锁：就绪队列已空，但还有 {} 个进程阻塞在等待队列上",
+                    super::blocked_count()
+                );
+                crate::fs::sync();
+                shutdown(true);
+            }
+            // 没有就绪任务或阻塞任务，此时才允许正常关机。
             info!("就绪队列已空，全部进程执行完毕");
             // initproc 没有父进程，没人 waitpid 它 —— 内核这边主动撒手，
             // 让它的页表和内核栈也走完 RAII 回收，核对才有意义。
             super::release_initproc();
+            crate::sync::clear_objects();
+            crate::fs::sync();
+            easy_fs::sync_all_blocks();
+            crate::fs::clear_cache();
             crate::mm::report_leak();
+            super::manager::trim_empty();
+            super::pid::trim_empty();
+            crate::mm::compact_metadata();
+            crate::mm::report_heap();
+            crate::stats::report();
             shutdown(false);
         };
 

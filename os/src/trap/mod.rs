@@ -77,8 +77,7 @@ pub fn init() {
     set_kernel_trap_entry();
     info!(
         "trap 入口已设置：内核态 {:#x}，用户态 {:#x}（跳板页）",
-        __kernel_trap as *const () as usize,
-        TRAMPOLINE
+        __kernel_trap as *const () as usize, TRAMPOLINE
     );
 }
 
@@ -163,11 +162,16 @@ pub fn trap_handler() -> ! {
             // 必须先把下一次闹钟设上。SBI 的定时器是一次性的，
             // 而 suspend_current_and_run_next 会把执行流切走 ——
             // 忘了重设，抢占就只会发生一次。
+            crate::stats::add(1, 1);
             set_next_trigger();
 
             // 注意这里**不动 sepc**。中断和 `ecall` 不同：被打断的那条
             // 指令还没执行完，任务恢复时要重新执行它。
             suspend_current_and_run_next();
+        }
+
+        Trap::Interrupt(Interrupt::SupervisorExternal) => {
+            crate::uart::poll_external();
         }
 
         // --- 访存错误：用户程序碰了不该碰的地址 ---

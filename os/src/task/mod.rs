@@ -39,7 +39,8 @@ use crate::sync::UPSafeCell;
 use alloc::sync::Arc;
 use context::TaskContext;
 use manager::add_task;
-use tcb::{TaskControlBlock, TaskStatus};
+pub use tcb::TaskControlBlock;
+use tcb::TaskStatus;
 
 pub use processor::{
     current_pid, current_task, current_trap_cx, current_user_token, run_tasks, schedule,
@@ -63,7 +64,7 @@ fn initproc() -> Arc<TaskControlBlock> {
 
 /// 创建 `initproc` 并放进就绪队列。整个用户态世界的起点。
 pub fn add_initproc() {
-    let data = read_file("initproc").expect("文件系统里找不到 initproc");
+    let data = read_file("initproc").expect("磁盘找不到 initproc");
     let task = Arc::new(TaskControlBlock::new(&data));
     info!("initproc 已创建，pid = {}", task.pid());
     *INITPROC.exclusive_access() = Some(Arc::clone(&task));
@@ -99,6 +100,39 @@ pub fn suspend_current_and_run_next() {
     schedule(task_cx_ptr);
 }
 
+// SAFETY: 单核内核不可抢占，计数与状态转换位于同一临界区。
+static BLOCKED: UPSafeCell<usize> = unsafe { UPSafeCell::new(0) };
+
+pub fn blocked_count() -> usize {
+    *BLOCKED.exclusive_access()
+}
+
+/// 调用者已把当前进程放入等待队列。所有 RefMut 必须在切换前释放。
+pub fn block_current_and_run_next() {
+    let task = take_current_task().expect("没有当前进程");
+    let task_cx_ptr = {
+        let mut inner = task.inner_exclusive_access();
+        assert_eq!(inner.task_status, TaskStatus::Running);
+        inner.task_status = TaskStatus::Blocked;
+        &raw mut inner.task_cx
+    };
+    *BLOCKED.exclusive_access() += 1;
+    crate::stats::add(2, 1);
+    drop(task);
+    schedule(task_cx_ptr);
+}
+
+pub fn wakeup_task(task: Arc<TaskControlBlock>) {
+    {
+        let mut inner = task.inner_exclusive_access();
+        assert_eq!(inner.task_status, TaskStatus::Blocked, "重复唤醒");
+        inner.task_status = TaskStatus::Ready;
+    }
+    *BLOCKED.exclusive_access() -= 1;
+    crate::stats::add(3, 1);
+    add_task(task);
+}
+
 /// 结束当前进程。永不返回。
 pub fn exit_current_and_run_next(exit_code: i32) -> ! {
     let task = take_current_task().expect("没有当前进程");
@@ -129,10 +163,20 @@ pub fn exit_current_and_run_next(exit_code: i32) -> ! {
             debug!("进程 {} 的 {} 个子进程过继给 initproc", pid, n);
         }
         inner.children.clear();
+        inner.fd_table = alloc::vec::Vec::new();
 
         // 用户内存立刻还回去，只留一个带退出码的空壳等父进程来收。
         // 页表本身还留着 —— 它很小，而且 TrapContext 页还挂在上面。
         inner.memory_set.recycle_data_pages();
+    }
+
+    let parent = task
+        .inner_exclusive_access()
+        .parent
+        .as_ref()
+        .and_then(|p| p.upgrade());
+    if let Some(parent) = parent {
+        parent.child_waiters.notify_all();
     }
 
     // 这里只是放掉"当前进程"这一个引用。父进程的 children 里还握着一份，
@@ -202,8 +246,6 @@ pub fn fork_current() -> usize {
 }
 
 /// 用 `elf_data` 替换当前进程的地址空间。
-pub fn exec_current(elf_data: &[u8]) {
-    current_task()
-        .expect("没有当前进程")
-        .exec(elf_data);
+pub fn exec_current(elf_data: &[u8]) -> bool {
+    current_task().expect("没有当前进程").exec(elf_data)
 }

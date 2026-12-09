@@ -1,0 +1,22 @@
+{
+  "gdb_exit": 0,
+  "qemu_exit": 0,
+  "command": [
+    "qemu-system-riscv64",
+    "-machine",
+    "virt",
+    "-nographic",
+    "-bios",
+    "default",
+    "-kernel",
+    "/home/dynamit/\u9879\u76ee/MinchOS1/ccnuos-campus/os/target/riscv64gc-unknown-none-elf/release/os.bin",
+    "-global",
+    "virtio-mmio.force-legacy=false",
+    "-drive",
+    "file=/home/dynamit/.hermes/cache/scratch/ch14-gdb-yhqhuvup/gdb.img,if=none,format=raw,id=lab",
+    "-device",
+    "virtio-blk-device,drive=lab",
+    "-gdb",
+    "tcp:127.0.0.1:60771"
+  ]
+}

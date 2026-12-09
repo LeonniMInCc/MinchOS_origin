@@ -25,23 +25,13 @@
 #[macro_use]
 pub mod console;
 mod lang_items;
+pub mod sync;
 pub mod syscall;
 
 pub use syscall::{
-    sys_close, sys_dup, sys_exec, sys_exit, sys_fork, sys_get_time, sys_getpid, sys_listdir,
-    sys_open, sys_pipe, sys_read, sys_waitpid, sys_write, sys_write_raw, sys_yield,
+    sys_close, sys_dup, sys_exec, sys_exit, sys_fork, sys_get_time, sys_getpid, sys_pipe, sys_read,
+    sys_waitpid, sys_write, sys_write_raw, sys_yield,
 };
-
-/// `open` 的标志位，取值和 Linux 一致。
-pub mod open_flags {
-    pub const RDONLY: u32 = 0;
-    pub const WRONLY: u32 = 1 << 0;
-    pub const RDWR: u32 = 1 << 1;
-    /// 不存在就创建
-    pub const CREATE: u32 = 1 << 9;
-    /// 打开时清空
-    pub const TRUNC: u32 = 1 << 10;
-}
 
 /// 标准输入的文件描述符。
 pub const STDIN: usize = 0;
@@ -79,23 +69,6 @@ pub fn write(fd: usize, buf: &[u8]) -> isize {
 /// 造一个管道。`fds[0]` 是读端，`fds[1]` 是写端。
 pub fn pipe(fds: &mut [i32; 2]) -> isize {
     sys_pipe(fds)
-}
-
-/// 打开（或创建）一个文件，返回 fd。失败返回负数。
-///
-/// `name` 不需要自带 `\0` —— 这里负责补上，理由同 [`exec`]。
-pub fn open(name: &str, flags: u32) -> isize {
-    let mut buf = [0u8; 128];
-    if name.len() >= buf.len() {
-        return -1;
-    }
-    buf[..name.len()].copy_from_slice(name.as_bytes());
-    sys_open(unsafe { core::str::from_utf8_unchecked(&buf[..=name.len()]) }, flags)
-}
-
-/// 列出根目录下的文件名（换行分隔），返回字节数。
-pub fn listdir(buf: &mut [u8]) -> isize {
-    sys_listdir(buf)
 }
 
 /// 复制一个文件描述符，返回当前**最小的空闲编号**。
@@ -147,16 +120,9 @@ pub fn exec(name: &str) -> isize {
 ///
 /// `pid < 0` 表示"等任意一个"。没有子进程时返回 -1。
 ///
-/// 内核的 `sys_waitpid` 在"子进程还活着"时返回 -2 而不是阻塞 ——
-/// 因为还没有等待队列（那是第 14 章的事）。这里就自己 yield 重试，
-/// 语义一样，只是浪费些 CPU。
+/// 内核在子进程退出前阻塞本任务，一次系统调用完成等待。
 pub fn waitpid(pid: isize, exit_code: &mut i32) -> isize {
-    loop {
-        match sys_waitpid(pid, exit_code as *mut i32) {
-            -2 => yield_now(),
-            n => return n,
-        }
-    }
+    sys_waitpid(pid, exit_code as *mut i32)
 }
 
 /// 等任意一个子进程。
@@ -204,4 +170,31 @@ fn clear_bss() {
     (start..end).for_each(|addr| unsafe {
         (addr as *mut u8).write_volatile(0);
     });
+}
+pub const RDONLY: u32 = 0;
+pub const WRONLY: u32 = 1;
+pub const RDWR: u32 = 2;
+pub const CREATE: u32 = 512;
+pub const TRUNC: u32 = 1024;
+pub fn open(name: &str, flags: u32) -> isize {
+    if name.len() >= 28 {
+        return -1;
+    }
+    let mut b = [0; 28];
+    b[..name.len()].copy_from_slice(name.as_bytes());
+    syscall::sys_open(&b, flags)
+}
+pub fn lseek(fd: usize, offset: isize, whence: usize) -> isize {
+    syscall::sys_lseek(fd, offset, whence)
+}
+pub fn listdir(buf: &mut [u8]) -> isize {
+    syscall::sys_listdir(buf)
+}
+pub fn unlink(name: &str) -> isize {
+    if name.len() >= 28 {
+        return -1;
+    }
+    let mut b = [0; 28];
+    b[..name.len()].copy_from_slice(name.as_bytes());
+    syscall::sys_unlink(&b)
 }

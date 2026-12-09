@@ -19,16 +19,12 @@
 
 mod fs;
 mod process;
+mod sync;
 
-use fs::{sys_close, sys_dup, sys_listdir, sys_open, sys_pipe, sys_read, sys_write};
-use process::{
-    sys_exec, sys_exit, sys_fork, sys_get_time, sys_getpid, sys_waitpid, sys_yield,
-};
+use fs::{sys_close, sys_dup, sys_pipe, sys_read, sys_write};
+use process::{sys_exec, sys_exit, sys_fork, sys_get_time, sys_getpid, sys_waitpid, sys_yield};
 
 const SYSCALL_DUP: usize = 24;
-const SYSCALL_OPEN: usize = 56;
-/// 非 POSIX：真实系统用 getdents。见 `sys_listdir` 的说明。
-const SYSCALL_LISTDIR: usize = 1000;
 const SYSCALL_PIPE: usize = 59;
 const SYSCALL_CLOSE: usize = 57;
 const SYSCALL_READ: usize = 63;
@@ -43,10 +39,38 @@ const SYSCALL_WAITPID: usize = 260;
 
 /// 分派一次系统调用。由 [`crate::trap::trap_handler`] 调用。
 pub fn syscall(id: usize, args: [usize; 3]) -> isize {
+    crate::block::process_context_check();
     match id {
+        1050 => sync::sys_rwlock_create(),
+        1051..=1055 => sync::sys_rwlock(args[0], id),
+        1023 => sync::sys_semaphore_try_down(args[0]),
+        1040 => crate::stats::sys_stats(args[0]),
+        1030 => sync::sys_condvar_create(),
+        1031 => sync::sys_condvar_wait(args[0], args[1]),
+        1032 => sync::sys_condvar_signal(args[0]),
+        1033 => sync::sys_condvar_broadcast(args[0]),
+        1020 => sync::sys_semaphore_create(args[0]),
+        1021 => sync::sys_semaphore_down(args[0]),
+        1022 => sync::sys_semaphore_up(args[0]),
+        1010 => sync::sys_mutex_create(),
+        1011 => sync::sys_mutex_lock(args[0]),
+        1012 => sync::sys_mutex_unlock(args[0]),
+        35 => {
+            let Some(path) =
+                crate::mm::translated_str(crate::task::current_user_token(), args[0], 28)
+            else {
+                return -1;
+            };
+            if crate::fs::unlink(&path) {
+                0
+            } else {
+                -1
+            }
+        }
+        56 => fs::sys_open(args[0], args[1]),
+        62 => fs::sys_lseek(args[0], args[1] as isize, args[2]),
+        1024 => fs::sys_listdir(args[0], args[1]),
         SYSCALL_DUP => sys_dup(args[0]),
-        SYSCALL_OPEN => sys_open(args[0], args[1] as u32),
-        SYSCALL_LISTDIR => sys_listdir(args[0], args[1]),
         SYSCALL_PIPE => sys_pipe(args[0]),
         SYSCALL_CLOSE => sys_close(args[0]),
         SYSCALL_READ => sys_read(args[0], args[1], args[2]),

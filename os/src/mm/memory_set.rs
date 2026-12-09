@@ -284,10 +284,7 @@ impl MemorySet {
         end_va: VirtAddr,
         perm: MapPermission,
     ) {
-        self.push(
-            MapArea::new(start_va, end_va, MapType::Framed, perm),
-            None,
-        );
+        self.push(MapArea::new(start_va, end_va, MapType::Framed, perm), None);
     }
 
     pub fn token(&self) -> usize {
@@ -355,6 +352,10 @@ impl MemorySet {
         };
 
         add(".text", sym!(stext), sym!(etext), r | x);
+        add("UART + virtio MMIO", 0x10000000, 0x10009000, r | w);
+        add("PLIC priority", 0x0c000000, 0x0c001000, r | w);
+        add("PLIC enable", 0x0c002000, 0x0c003000, r | w);
+        add("PLIC S context", 0x0c201000, 0x0c202000, r | w);
         add(".rodata", sym!(srodata), sym!(erodata), r);
         add(".data", sym!(sdata), sym!(edata), r | w);
         // 注意用 sbss_with_stack 而不是 sbss：启动栈也在 .bss 里，
@@ -364,14 +365,15 @@ impl MemorySet {
         // 比如往用户进程的页帧里装载程序、读用户传来的缓冲区。
         add("可用物理内存", sym!(ekernel), MEMORY_END, r | w);
 
-        // 设备寄存器（MMIO）。它不是"内存"，但 CPU 要用普通的 load/store
-        // 去访问，所以同样得在页表里有映射。恒等映射 + R|W，不带 X 也不带 U。
-        let (mmio_start, mmio_end) = crate::drivers::MMIO_REGION;
-        add("MMIO 设备寄存器", mmio_start, mmio_end, r | w);
-
         // 跳板页。内核地址空间也要映射它：trap_return 里那条
         // `jr restore_va` 是在内核地址空间里执行的。
         set.map_trampoline();
+        for address in (0x10001000usize..0x10009000).step_by(PAGE_SIZE) {
+            let pte = set.translate(VirtAddr::from(address).floor()).unwrap();
+            let flags = pte.flags();
+            assert!(flags.contains(PTEFlags::R | PTEFlags::W));
+            assert!(!flags.contains(PTEFlags::X) && !flags.contains(PTEFlags::U));
+        }
 
         set
     }
@@ -415,10 +417,13 @@ impl MemorySet {
     ///   TRAMPOLINE    R-X   ← 没有 U！
     /// ```
     pub fn from_elf(elf_data: &[u8]) -> (Self, usize, usize) {
+        Self::try_from_elf(elf_data).expect("用户程序不是合法的 ELF")
+    }
+    pub fn try_from_elf(elf_data: &[u8]) -> Result<(Self, usize, usize), &'static str> {
+        let elf = ElfFile::parse(elf_data)?;
+        elf.validate_user()?;
         let mut set = Self::new_bare();
         set.map_trampoline();
-
-        let elf = ElfFile::parse(elf_data).expect("用户程序不是合法的 ELF");
         let (r, w, x, u) = (
             MapPermission::R,
             MapPermission::W,
@@ -427,7 +432,10 @@ impl MemorySet {
         );
 
         let mut max_end = VirtAddr::from(0usize);
-        for ph in elf.program_headers().filter(|p| p.p_type == PT_LOAD) {
+        for ph in elf
+            .program_headers()
+            .filter(|p| p.p_type == PT_LOAD && p.memsz != 0)
+        {
             // 段的权限直接来自 ELF —— 这是第 7 章解析程序头的回报：
             // 代码段拿不到写权限，数据段拿不到执行权限。
             let mut perm = u;
@@ -444,7 +452,7 @@ impl MemorySet {
             let start_va = VirtAddr::from(ph.vaddr);
             let end_va = VirtAddr::from(ph.vaddr + ph.memsz);
             let area = MapArea::new(start_va, end_va, MapType::Framed, perm);
-            max_end = VirtAddr::from(area.range().end);
+            max_end = VirtAddr::from(max_end.0.max(VirtAddr::from(area.range().end).0));
 
             let [fr, fw, fx] = flags_str(ph.flags);
             debug!(
@@ -480,7 +488,7 @@ impl MemorySet {
             None,
         );
 
-        (set, stack_top, elf.entry())
+        Ok((set, stack_top, elf.entry()))
     }
 
     /// 深拷贝一个用户地址空间。`fork` 的核心。
@@ -663,10 +671,7 @@ pub fn memory_set_test() {
     for i in 0..(PAGE_SIZE + 100) {
         data.push((i % 251) as u8);
     }
-    set.push(
-        MapArea::new(start, end, MapType::Framed, perm),
-        Some(&data),
-    );
+    set.push(MapArea::new(start, end, MapType::Framed, perm), Some(&data));
 
     // 再插一段不带数据的，顺便验证 insert_framed_area 这条路
     let stack_lo = VirtAddr::from(0x2_0000_0000usize);
@@ -676,7 +681,10 @@ pub fn memory_set_test() {
     // 段的自述必须和我们要求的一致
     let last = set.areas.last().unwrap();
     assert_eq!(last.range().len(), 2, "第二个段应该正好 2 页");
-    assert!(last.permission().contains(MapPermission::U), "第二个段应带 U 位");
+    assert!(
+        last.permission().contains(MapPermission::U),
+        "第二个段应带 U 位"
+    );
     assert!(
         set.translate(stack_lo.floor()).is_some(),
         "insert_framed_area 没有真正建立映射"
@@ -688,7 +696,8 @@ pub fn memory_set_test() {
             .translate(vpn)
             .unwrap_or_else(|| panic!("第 {} 页翻译失败", i));
         assert!(
-            pte.flags().contains(PTEFlags::U | PTEFlags::R | PTEFlags::W),
+            pte.flags()
+                .contains(PTEFlags::U | PTEFlags::R | PTEFlags::W),
             "第 {} 页权限不对",
             i
         );
@@ -711,11 +720,12 @@ pub fn memory_set_test() {
     );
 
     drop(set);
-    assert_eq!(
-        stats().0,
-        baseline,
-        "地址空间销毁后页帧没有全部归还"
-    );
+    assert_eq!(stats().0, baseline, "地址空间销毁后页帧没有全部归还");
 
     info!("地址空间自检通过：Framed 映射、跨页拷贝、RAII 整体回收均正确");
+}
+pub fn compact_metadata() {
+    if let Some(k) = KERNEL_SPACE.exclusive_access().as_mut() {
+        k.areas.shrink_to_fit();
+    }
 }

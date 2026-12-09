@@ -1,0 +1,22 @@
+os::csr::time::read () at src/csr.rs:32
+32	                    core::arch::asm!(
+Warning: the current language does not match this frame.
+IDLE_REGISTERS
+pc             0x8020cb02	0x8020cb02 <os::task::processor::run_tasks+306>
+sstatus        0x8000000200006000	-9223372028264816640
+sie            0x200	512
+sip            0x20	32
+   0x8020cafa <_RNvNtNtCs8QfL6f3m3yJ_2os4task9processor9run_tasks+298>:	sd	a0,40(s7)
+   0x8020cafe <_RNvNtNtCs8QfL6f3m3yJ_2os4task9processor9run_tasks+302>:	wfi
+=> 0x8020cb02 <_RNvNtNtCs8QfL6f3m3yJ_2os4task9processor9run_tasks+306>:	rdtime	a0
+   0x8020cb06 <_RNvNtNtCs8QfL6f3m3yJ_2os4task9processor9run_tasks+310>:	add	a0,a0,s9
+   0x8020cb08 <_RNvNtNtCs8QfL6f3m3yJ_2os4task9processor9run_tasks+312>:	li	a1,0
+Breakpoint 1 at 0x8020f7c0: file src/sbi.rs, line 41.
+GDB_ARMED
+SRST_ECALL_REGISTERS
+pc             0x8020f7c0	0x8020f7c0 <os::sbi::shutdown+24>
+a0             0x0	0
+a1             0x1	1
+a6             0x0	0
+a7             0x53525354	1397904212
+[Inferior 1 (process 1) detached]

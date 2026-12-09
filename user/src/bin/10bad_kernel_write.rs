@@ -26,7 +26,10 @@ const KERNEL_TEXT: usize = 0x8020_0000;
 
 #[no_mangle]
 pub fn main() -> i32 {
-    println!("  [越权] 我要直接往内核代码段 {:#x} 写一个字节。", KERNEL_TEXT);
+    println!(
+        "  [越权] 我要直接往内核代码段 {:#x} 写一个字节。",
+        KERNEL_TEXT
+    );
     println!("  [越权] 第 6 周之前这会成功，而且内核不会察觉。");
 
     unsafe {

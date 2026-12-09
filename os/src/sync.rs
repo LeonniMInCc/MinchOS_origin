@@ -8,6 +8,14 @@
 //! 这个责任显式地交给调用方。这不是在糊弄借用检查器，而是在**记账**：
 //! 每一个 `unsafe` 都对应一条我们必须自己维护的不变量。
 
+mod objects;
+pub use objects::{
+    clear_objects, create_condvar, create_mutex, create_rwlock, create_semaphore, get_condvar,
+    get_mutex, get_rwlock, get_semaphore,
+};
+mod wait;
+pub use wait::WaitQueue;
+
 use core::cell::{RefCell, RefMut};
 
 /// Uni-Processor Safe Cell —— 在"只有一个 hart，且访问期间不会被抢占"
@@ -15,13 +23,10 @@ use core::cell::{RefCell, RefMut};
 ///
 /// # 这个前提什么时候会失效
 ///
-/// - **第 5 周开启时钟中断后**：中断处理程序可能在临界区中间插进来，
-///   如果它也访问同一个 `UPSafeCell`，`borrow_mut` 会 panic。
-///   届时需要升级成"访问期间关中断"。
-/// - **引入多核后**：单核假设直接崩塌，需要换成真正的自旋锁。
-///
-/// 现在先记下这笔账。用 `RefCell` 而不是裸 `UnsafeCell` 正是为了这个：
-/// 违反不变量时会得到一个明确的 panic，而不是一段诡异的内存损坏。
+/// 本项目始终保持 S 态 SIE=0，仅在用户态响应中断；idle 的外中断
+/// 也由同步 poll 显式处理。因此每次访问的短作用域不可抢占。
+/// 引入可抢占内核或多核后必须改用关中断保护/真正的锁。
+/// RefMut 不能跨越 schedule，即使当前内核不可抢占也不例外。
 pub struct UPSafeCell<T> {
     inner: RefCell<T>,
 }

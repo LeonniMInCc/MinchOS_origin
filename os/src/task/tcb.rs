@@ -18,6 +18,8 @@ pub enum TaskStatus {
     Ready,
     /// 正在 CPU 上运行
     Running,
+    /// 已入等待队列；只有显式唤醒后才能重新调度。
+    Blocked,
     /// **僵尸**：已经执行完毕，但父进程还没把它的退出码取走。
     ///
     /// 为什么要有这个状态？因为退出码是给父进程看的。如果进程一 `exit`
@@ -48,6 +50,8 @@ pub struct TaskControlBlock {
     // ---- 创建后不再改变 ----
     pub pid: PidHandle,
     pub kernel_stack: KernelStack,
+    /// 放在 inner 之外：唤醒父进程时不能递归借用 PCB。
+    pub child_waiters: crate::sync::WaitQueue,
 
     // ---- 会变的部分 ----
     inner: UPSafeCell<TaskControlBlockInner>,
@@ -145,6 +149,7 @@ impl TaskControlBlock {
         let tcb = Self {
             pid,
             kernel_stack,
+            child_waiters: crate::sync::WaitQueue::new(),
             // SAFETY: 单核，且所有访问都限制在 inner_exclusive_access 的短作用域内。
             inner: unsafe {
                 UPSafeCell::new(TaskControlBlockInner {
@@ -193,6 +198,7 @@ impl TaskControlBlock {
         let child = Arc::new(Self {
             pid,
             kernel_stack,
+            child_waiters: crate::sync::WaitQueue::new(),
             // SAFETY: 同 new()
             inner: unsafe {
                 UPSafeCell::new(TaskControlBlockInner {
@@ -226,8 +232,15 @@ impl TaskControlBlock {
     ///
     /// 注意 PID、父子关系、内核栈都不变 —— 换的只是"这个进程在执行什么"。
     /// 旧的 `MemorySet` 在赋值时被丢弃，它占的物理页帧全部自动归还。
-    pub fn exec(&self, elf_data: &[u8]) {
-        let (memory_set, user_sp, entry) = MemorySet::from_elf(elf_data);
+    pub fn exec(&self, elf_data: &[u8]) -> bool {
+        let before = crate::mm::allocation_stats();
+        let token = self.inner_exclusive_access().user_token();
+        let Ok((memory_set, user_sp, entry)) = MemorySet::try_from_elf(elf_data) else {
+            assert_eq!(self.inner_exclusive_access().user_token(), token);
+            assert_eq!(crate::mm::allocation_stats(), before);
+            info!("exec rejected ELF: old token, frames and heap unchanged");
+            return false;
+        };
         let trap_cx_ppn = memory_set
             .translate(VirtAddr::from(TRAP_CONTEXT).floor())
             .expect("from_elf 应该已经映射了 TrapContext 页")
@@ -246,6 +259,7 @@ impl TaskControlBlock {
             self.kernel_stack.top(),
             trap_entry(),
         );
+        true
     }
 }
 

@@ -1,9 +1,7 @@
-//! 标准输入与标准输出。都接在 SBI 串口上。
+//! 标准输入走 UART 中断缓冲；输出仍通过 SBI。
 
 use super::File;
 use crate::mm::UserBuffer;
-use crate::sbi::console_getchar;
-use crate::task::suspend_current_and_run_next;
 
 /// 标准输入（fd 0）。
 pub struct Stdin;
@@ -20,48 +18,12 @@ impl File for Stdin {
         false
     }
 
-    /// 读一个字符。**会阻塞到真的有输入为止。**
-    ///
-    /// # "阻塞"是怎么实现的
-    ///
-    /// SBI 的 `console_getchar` 不阻塞：有就给，没有就返回 -1。
-    /// 所以"等"这件事只能自己做 —— 反复问，问不到就 `yield` 让别人先跑：
-    ///
-    /// ```text
-    ///   loop {
-    ///       有字符？ → 返回
-    ///       没有   → suspend_current_and_run_next()
-    ///   }
-    /// ```
-    ///
-    /// 这是**忙等**：没有输入时，这个进程每被调度到一次就白跑一次。
-    /// 真正该做的是把进程挂进一个等待队列，等串口中断来了再唤醒 ——
-    /// 那需要外部中断和等待队列，是第 14 章的事。
-    ///
-    /// 在那之前，忙等是可接受的：反正调度器总会把 CPU 分给别的进程，
-    /// 只是浪费掉本该属于这个进程的那些时间片。
-    ///
-    /// # 为什么一次只读一个字符
-    ///
-    /// 串口是"裸"设备，没有行缓冲的概念。shell 需要逐字符处理
-    /// （回显、退格），所以这里也按一次一个来，语义最简单。
-    /// 这相当于终端的 raw 模式。
+    /// 无输入时进入 UART 等待队列，由接收中断唤醒；每次返回一个字节。
     fn read(&self, mut buf: UserBuffer) -> Option<usize> {
         if buf.is_empty() {
             return Some(0);
         }
-
-        let ch = loop {
-            match console_getchar() {
-                Some(c) => break c,
-                // 没有输入。注意这里能安全地让出 CPU，是因为调用方
-                // （sys_read）已经把进程控制块的借用释放掉了 ——
-                // 否则切换任务时会撞上 RefCell 的重复借用。
-                None => suspend_current_and_run_next(),
-            }
-        };
-
-        *buf.bytes_mut().next()? = ch;
+        *buf.bytes_mut().next()? = crate::uart::read_char();
         Some(1)
     }
 

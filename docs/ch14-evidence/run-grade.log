@@ -1,0 +1,4 @@
+formatted /home/dynamit/.hermes/cache/scratch/ch14-grade-dx5xczze/grader.img: 33 real user ELFs, 4096 blocks
+成绩单已写入 /home/dynamit/项目/MinchOS1/ccnuos-campus/docs/ch14-evidence/grade.json：45/45，通过
+
+CH14 original grader: 45/45, pass=True
