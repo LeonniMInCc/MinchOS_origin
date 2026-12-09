@@ -1,0 +1,354 @@
+{
+  "grade": {
+    "total": 30,
+    "earned": 30,
+    "failed_checks": 0,
+    "pass": true,
+    "chapters": [
+      {
+        "chapter": 13,
+        "name": "文件系统",
+        "tag": "v0.13",
+        "points": 30,
+        "earned": 30,
+        "checks": [
+          {
+            "name": "文件系统挂载成功",
+            "type": "selfcheck",
+            "points": 5,
+            "earned": 5,
+            "fails": []
+          },
+          {
+            "name": "写、读、列目录、输出重定向",
+            "type": "run",
+            "points": 15,
+            "earned": 15,
+            "fails": []
+          },
+          {
+            "name": "关机时必须把脏块写回磁盘",
+            "type": "source",
+            "points": 10,
+            "earned": 10,
+            "fails": []
+          }
+        ]
+      }
+    ]
+  },
+  "qemu": {
+    "release": {
+      "mode": "release",
+      "scratch": "/home/dynamit/.hermes/cache/scratch/ch13-release-hk_9jrsc",
+      "kernel_bytes": 163904,
+      "all_user_elfs_absent": 22,
+      "boots": [
+        {
+          "version": 1,
+          "count": 1,
+          "command": [
+            "qemu-system-riscv64",
+            "-machine",
+            "virt",
+            "-nographic",
+            "-bios",
+            "default",
+            "-kernel",
+            "/home/dynamit/项目/MinchOS1/ccnuos-campus/os/target/riscv64gc-unknown-none-elf/release/os.bin",
+            "-global",
+            "virtio-mmio.force-legacy=true",
+            "-drive",
+            "file=/home/dynamit/.hermes/cache/scratch/ch13-release-hk_9jrsc/v1.img,if=none,format=raw,id=ch13",
+            "-device",
+            "virtio-blk-device,drive=ch13"
+          ],
+          "files": 29,
+          "readme_hex": "43434e554f532066696c652073797374656d20776f726b732e0a7772697474656e2061742039370a",
+          "out_sha256": "a6211577b472e99d0397c5ae2c2800efb96473829b1295b6b8507f4eb8a8ee70",
+          "pipe_sha256": "840975440784df76bed16197646eeecaed2114886aa6055ddeb041ccadf8e0f1"
+        },
+        {
+          "version": 1,
+          "count": 2,
+          "command": [
+            "qemu-system-riscv64",
+            "-machine",
+            "virt",
+            "-nographic",
+            "-bios",
+            "default",
+            "-kernel",
+            "/home/dynamit/项目/MinchOS1/ccnuos-campus/os/target/riscv64gc-unknown-none-elf/release/os.bin",
+            "-global",
+            "virtio-mmio.force-legacy=true",
+            "-drive",
+            "file=/home/dynamit/.hermes/cache/scratch/ch13-release-hk_9jrsc/v1.img,if=none,format=raw,id=ch13",
+            "-device",
+            "virtio-blk-device,drive=ch13"
+          ],
+          "files": 29,
+          "readme_hex": "43434e554f532066696c652073797374656d20776f726b732e0a7772697474656e2061742039370a",
+          "out_sha256": "a6211577b472e99d0397c5ae2c2800efb96473829b1295b6b8507f4eb8a8ee70",
+          "pipe_sha256": "840975440784df76bed16197646eeecaed2114886aa6055ddeb041ccadf8e0f1"
+        },
+        {
+          "version": 2,
+          "count": 1,
+          "command": [
+            "qemu-system-riscv64",
+            "-machine",
+            "virt",
+            "-nographic",
+            "-bios",
+            "default",
+            "-kernel",
+            "/home/dynamit/项目/MinchOS1/ccnuos-campus/os/target/riscv64gc-unknown-none-elf/release/os.bin",
+            "-global",
+            "virtio-mmio.force-legacy=false",
+            "-drive",
+            "file=/home/dynamit/.hermes/cache/scratch/ch13-release-hk_9jrsc/v2.img,if=none,format=raw,id=ch13",
+            "-device",
+            "virtio-blk-device,drive=ch13"
+          ],
+          "files": 29,
+          "readme_hex": "43434e554f532066696c652073797374656d20776f726b732e0a7772697474656e2061742039380a",
+          "out_sha256": "a6211577b472e99d0397c5ae2c2800efb96473829b1295b6b8507f4eb8a8ee70",
+          "pipe_sha256": "840975440784df76bed16197646eeecaed2114886aa6055ddeb041ccadf8e0f1"
+        },
+        {
+          "version": 2,
+          "count": 2,
+          "command": [
+            "qemu-system-riscv64",
+            "-machine",
+            "virt",
+            "-nographic",
+            "-bios",
+            "default",
+            "-kernel",
+            "/home/dynamit/项目/MinchOS1/ccnuos-campus/os/target/riscv64gc-unknown-none-elf/release/os.bin",
+            "-global",
+            "virtio-mmio.force-legacy=false",
+            "-drive",
+            "file=/home/dynamit/.hermes/cache/scratch/ch13-release-hk_9jrsc/v2.img,if=none,format=raw,id=ch13",
+            "-device",
+            "virtio-blk-device,drive=ch13"
+          ],
+          "files": 29,
+          "readme_hex": "43434e554f532066696c652073797374656d20776f726b732e0a7772697474656e2061742039380a",
+          "out_sha256": "a6211577b472e99d0397c5ae2c2800efb96473829b1295b6b8507f4eb8a8ee70",
+          "pipe_sha256": "840975440784df76bed16197646eeecaed2114886aa6055ddeb041ccadf8e0f1"
+        }
+      ],
+      "rejected_images": [
+        {
+          "version": 1,
+          "damage": "magic",
+          "sha256_unchanged": "6f2a09e6de3f2cc2265dd8f432f7b05043306be79a27071b758d24b789aebbfc"
+        },
+        {
+          "version": 1,
+          "damage": "root-size",
+          "sha256_unchanged": "b9085c0a97ec9e7e95a1ca0c9d18d29e5dcefbbfbd1b6d1cce772d5ded3127f3"
+        },
+        {
+          "version": 1,
+          "damage": "truncated",
+          "sha256_unchanged": "ed83e6df0190cb6fdb26942bb043924b2c289b572316f9040854e77ccb25bef3"
+        },
+        {
+          "version": 2,
+          "damage": "magic",
+          "sha256_unchanged": "6f2a09e6de3f2cc2265dd8f432f7b05043306be79a27071b758d24b789aebbfc"
+        },
+        {
+          "version": 2,
+          "damage": "root-size",
+          "sha256_unchanged": "b9085c0a97ec9e7e95a1ca0c9d18d29e5dcefbbfbd1b6d1cce772d5ded3127f3"
+        },
+        {
+          "version": 2,
+          "damage": "truncated",
+          "sha256_unchanged": "ed83e6df0190cb6fdb26942bb043924b2c289b572316f9040854e77ccb25bef3"
+        }
+      ]
+    },
+    "debug": {
+      "mode": "debug",
+      "scratch": "/home/dynamit/.hermes/cache/scratch/ch13-debug-77foj3uj",
+      "kernel_bytes": 323848,
+      "all_user_elfs_absent": 22,
+      "boots": [
+        {
+          "version": 1,
+          "count": 1,
+          "command": [
+            "qemu-system-riscv64",
+            "-machine",
+            "virt",
+            "-nographic",
+            "-bios",
+            "default",
+            "-kernel",
+            "/home/dynamit/项目/MinchOS1/ccnuos-campus/os/target/riscv64gc-unknown-none-elf/debug/os.bin",
+            "-global",
+            "virtio-mmio.force-legacy=true",
+            "-drive",
+            "file=/home/dynamit/.hermes/cache/scratch/ch13-debug-77foj3uj/v1.img,if=none,format=raw,id=ch13",
+            "-device",
+            "virtio-blk-device,drive=ch13"
+          ],
+          "files": 29,
+          "readme_hex": "43434e554f532066696c652073797374656d20776f726b732e0a7772697474656e20617420313339360a",
+          "out_sha256": "a6211577b472e99d0397c5ae2c2800efb96473829b1295b6b8507f4eb8a8ee70",
+          "pipe_sha256": "840975440784df76bed16197646eeecaed2114886aa6055ddeb041ccadf8e0f1"
+        },
+        {
+          "version": 1,
+          "count": 2,
+          "command": [
+            "qemu-system-riscv64",
+            "-machine",
+            "virt",
+            "-nographic",
+            "-bios",
+            "default",
+            "-kernel",
+            "/home/dynamit/项目/MinchOS1/ccnuos-campus/os/target/riscv64gc-unknown-none-elf/debug/os.bin",
+            "-global",
+            "virtio-mmio.force-legacy=true",
+            "-drive",
+            "file=/home/dynamit/.hermes/cache/scratch/ch13-debug-77foj3uj/v1.img,if=none,format=raw,id=ch13",
+            "-device",
+            "virtio-blk-device,drive=ch13"
+          ],
+          "files": 29,
+          "readme_hex": "43434e554f532066696c652073797374656d20776f726b732e0a7772697474656e20617420313339360a",
+          "out_sha256": "a6211577b472e99d0397c5ae2c2800efb96473829b1295b6b8507f4eb8a8ee70",
+          "pipe_sha256": "840975440784df76bed16197646eeecaed2114886aa6055ddeb041ccadf8e0f1"
+        },
+        {
+          "version": 2,
+          "count": 1,
+          "command": [
+            "qemu-system-riscv64",
+            "-machine",
+            "virt",
+            "-nographic",
+            "-bios",
+            "default",
+            "-kernel",
+            "/home/dynamit/项目/MinchOS1/ccnuos-campus/os/target/riscv64gc-unknown-none-elf/debug/os.bin",
+            "-global",
+            "virtio-mmio.force-legacy=false",
+            "-drive",
+            "file=/home/dynamit/.hermes/cache/scratch/ch13-debug-77foj3uj/v2.img,if=none,format=raw,id=ch13",
+            "-device",
+            "virtio-blk-device,drive=ch13"
+          ],
+          "files": 29,
+          "readme_hex": "43434e554f532066696c652073797374656d20776f726b732e0a7772697474656e20617420313339380a",
+          "out_sha256": "a6211577b472e99d0397c5ae2c2800efb96473829b1295b6b8507f4eb8a8ee70",
+          "pipe_sha256": "840975440784df76bed16197646eeecaed2114886aa6055ddeb041ccadf8e0f1"
+        },
+        {
+          "version": 2,
+          "count": 2,
+          "command": [
+            "qemu-system-riscv64",
+            "-machine",
+            "virt",
+            "-nographic",
+            "-bios",
+            "default",
+            "-kernel",
+            "/home/dynamit/项目/MinchOS1/ccnuos-campus/os/target/riscv64gc-unknown-none-elf/debug/os.bin",
+            "-global",
+            "virtio-mmio.force-legacy=false",
+            "-drive",
+            "file=/home/dynamit/.hermes/cache/scratch/ch13-debug-77foj3uj/v2.img,if=none,format=raw,id=ch13",
+            "-device",
+            "virtio-blk-device,drive=ch13"
+          ],
+          "files": 29,
+          "readme_hex": "43434e554f532066696c652073797374656d20776f726b732e0a7772697474656e20617420313339380a",
+          "out_sha256": "a6211577b472e99d0397c5ae2c2800efb96473829b1295b6b8507f4eb8a8ee70",
+          "pipe_sha256": "840975440784df76bed16197646eeecaed2114886aa6055ddeb041ccadf8e0f1"
+        }
+      ],
+      "rejected_images": [
+        {
+          "version": 1,
+          "damage": "magic",
+          "sha256_unchanged": "5eb63b477a9f78f6acb7ede21255ffda7e17251bfd82d1e5e5898c28487b9c65"
+        },
+        {
+          "version": 1,
+          "damage": "root-size",
+          "sha256_unchanged": "da6d34d4a6805ca4b2d988fcdc38ba42739733107e42cf84add895c6f72a829a"
+        },
+        {
+          "version": 1,
+          "damage": "truncated",
+          "sha256_unchanged": "ed83e6df0190cb6fdb26942bb043924b2c289b572316f9040854e77ccb25bef3"
+        },
+        {
+          "version": 2,
+          "damage": "magic",
+          "sha256_unchanged": "5eb63b477a9f78f6acb7ede21255ffda7e17251bfd82d1e5e5898c28487b9c65"
+        },
+        {
+          "version": 2,
+          "damage": "root-size",
+          "sha256_unchanged": "da6d34d4a6805ca4b2d988fcdc38ba42739733107e42cf84add895c6f72a829a"
+        },
+        {
+          "version": 2,
+          "damage": "truncated",
+          "sha256_unchanged": "ed83e6df0190cb6fdb26942bb043924b2c289b572316f9040854e77ccb25bef3"
+        }
+      ]
+    }
+  },
+  "host_tests": {
+    "release": [
+      30,
+      1
+    ],
+    "debug": [
+      30,
+      1
+    ]
+  },
+  "artifacts": {
+    "release": {
+      "bytes": 163904,
+      "sha256": "da38aef45836efb89263a5d808c5e16995e52b57f6eaa1ae9f385e1fd6bb8194"
+    },
+    "debug": {
+      "bytes": 323848,
+      "sha256": "9c6bfff015aab70e8ec5742e49087cb8be486dbb213492b61451652dbd98256f"
+    }
+  },
+  "cache": [
+    {
+      "limit": 16,
+      "hits": 22323,
+      "misses": 862,
+      "evictions": 846,
+      "readme_hex": "43434e554f532066696c652073797374656d20776f726b732e0a7772697474656e2061742039380a",
+      "kernel_sha256": "d8b57234f159478d6bbcc2a44e04b9b2696cdd9bc1c885604cd33e50699eb56d",
+      "hit_percent": 96.28
+    },
+    {
+      "limit": 4,
+      "hits": 21618,
+      "misses": 1567,
+      "evictions": 1563,
+      "readme_hex": "43434e554f532066696c652073797374656d20776f726b732e0a7772697474656e206174203130330a",
+      "kernel_sha256": "7fcdf5716490327b763231aa12bd699d7ac8bd5e4714a605902f076b08011e9f",
+      "hit_percent": 93.24
+    }
+  ]
+}

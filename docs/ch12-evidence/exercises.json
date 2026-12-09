@@ -1,0 +1,222 @@
+{
+  "scratch": "/home/dynamit/.hermes/cache/scratch/ch12-exercises-btm9axyj",
+  "no-sync": [
+    {
+      "timeout": false,
+      "counters": [
+        "1"
+      ],
+      "panic": false,
+      "command": [
+        "qemu-system-riscv64",
+        "-machine",
+        "virt",
+        "-nographic",
+        "-bios",
+        "default",
+        "-kernel",
+        "/home/dynamit/.hermes/cache/scratch/ch12-exercises-btm9axyj/no-sync/os/target/riscv64gc-unknown-none-elf/release/os.bin",
+        "-global",
+        "virtio-mmio.force-legacy=false",
+        "-drive",
+        "file=/home/dynamit/.hermes/cache/scratch/ch12-exercises-btm9axyj/no-sync.img,if=none,format=raw,id=ch12",
+        "-device",
+        "virtio-blk-device,drive=ch12"
+      ]
+    },
+    {
+      "timeout": false,
+      "counters": [
+        "1"
+      ],
+      "panic": false,
+      "command": [
+        "qemu-system-riscv64",
+        "-machine",
+        "virt",
+        "-nographic",
+        "-bios",
+        "default",
+        "-kernel",
+        "/home/dynamit/.hermes/cache/scratch/ch12-exercises-btm9axyj/no-sync/os/target/riscv64gc-unknown-none-elf/release/os.bin",
+        "-global",
+        "virtio-mmio.force-legacy=false",
+        "-drive",
+        "file=/home/dynamit/.hermes/cache/scratch/ch12-exercises-btm9axyj/no-sync.img,if=none,format=raw,id=ch12",
+        "-device",
+        "virtio-blk-device,drive=ch12"
+      ]
+    }
+  ],
+  "no-sync-disk-counter": 0,
+  "cache1024": {
+    "returncode": 101,
+    "expected": "17 blocks cannot evict a 1024-entry cache; writes is 0, test expects 1"
+  },
+  "reverse-direction": {
+    "timeout": false,
+    "counters": [],
+    "panic": true,
+    "command": [
+      "qemu-system-riscv64",
+      "-machine",
+      "virt",
+      "-nographic",
+      "-bios",
+      "default",
+      "-kernel",
+      "/home/dynamit/.hermes/cache/scratch/ch12-exercises-btm9axyj/reverse-direction/os/target/riscv64gc-unknown-none-elf/release/os.bin",
+      "-global",
+      "virtio-mmio.force-legacy=false",
+      "-drive",
+      "file=/home/dynamit/.hermes/cache/scratch/ch12-exercises-btm9axyj/reverse-direction.img,if=none,format=raw,id=ch12",
+      "-device",
+      "virtio-blk-device,drive=ch12"
+    ],
+    "disk_before": "d4a4aa4e56786f404c84a0157e40b65e6a030d8f4a72cd475e6752af782f23c2",
+    "disk_after": "d4a4aa4e56786f404c84a0157e40b65e6a030d8f4a72cd475e6752af782f23c2",
+    "backup": "/home/dynamit/.hermes/cache/scratch/ch12-exercises-btm9axyj/reverse-direction.backup.img"
+  },
+  "no-fences": [
+    {
+      "timeout": false,
+      "counters": [
+        "1"
+      ],
+      "panic": false,
+      "command": [
+        "qemu-system-riscv64",
+        "-machine",
+        "virt",
+        "-nographic",
+        "-bios",
+        "default",
+        "-kernel",
+        "/home/dynamit/.hermes/cache/scratch/ch12-exercises-btm9axyj/no-fences/os/target/riscv64gc-unknown-none-elf/release/os.bin",
+        "-global",
+        "virtio-mmio.force-legacy=true",
+        "-drive",
+        "file=/home/dynamit/.hermes/cache/scratch/ch12-exercises-btm9axyj/no-fences.img,if=none,format=raw,id=ch12",
+        "-device",
+        "virtio-blk-device,drive=ch12"
+      ]
+    },
+    {
+      "timeout": false,
+      "counters": [
+        "2"
+      ],
+      "panic": false,
+      "command": [
+        "qemu-system-riscv64",
+        "-machine",
+        "virt",
+        "-nographic",
+        "-bios",
+        "default",
+        "-kernel",
+        "/home/dynamit/.hermes/cache/scratch/ch12-exercises-btm9axyj/no-fences/os/target/riscv64gc-unknown-none-elf/release/os.bin",
+        "-global",
+        "virtio-mmio.force-legacy=false",
+        "-drive",
+        "file=/home/dynamit/.hermes/cache/scratch/ch12-exercises-btm9axyj/no-fences.img,if=none,format=raw,id=ch12",
+        "-device",
+        "virtio-blk-device,drive=ch12"
+      ]
+    },
+    {
+      "timeout": false,
+      "counters": [
+        "3"
+      ],
+      "panic": false,
+      "command": [
+        "qemu-system-riscv64",
+        "-machine",
+        "virt",
+        "-nographic",
+        "-bios",
+        "default",
+        "-kernel",
+        "/home/dynamit/.hermes/cache/scratch/ch12-exercises-btm9axyj/no-fences/os/target/riscv64gc-unknown-none-elf/release/os.bin",
+        "-global",
+        "virtio-mmio.force-legacy=true",
+        "-drive",
+        "file=/home/dynamit/.hermes/cache/scratch/ch12-exercises-btm9axyj/no-fences.img,if=none,format=raw,id=ch12",
+        "-device",
+        "virtio-blk-device,drive=ch12"
+      ]
+    },
+    {
+      "timeout": false,
+      "counters": [
+        "4"
+      ],
+      "panic": false,
+      "command": [
+        "qemu-system-riscv64",
+        "-machine",
+        "virt",
+        "-nographic",
+        "-bios",
+        "default",
+        "-kernel",
+        "/home/dynamit/.hermes/cache/scratch/ch12-exercises-btm9axyj/no-fences/os/target/riscv64gc-unknown-none-elf/release/os.bin",
+        "-global",
+        "virtio-mmio.force-legacy=false",
+        "-drive",
+        "file=/home/dynamit/.hermes/cache/scratch/ch12-exercises-btm9axyj/no-fences.img,if=none,format=raw,id=ch12",
+        "-device",
+        "virtio-blk-device,drive=ch12"
+      ]
+    },
+    {
+      "timeout": false,
+      "counters": [
+        "5"
+      ],
+      "panic": false,
+      "command": [
+        "qemu-system-riscv64",
+        "-machine",
+        "virt",
+        "-nographic",
+        "-bios",
+        "default",
+        "-kernel",
+        "/home/dynamit/.hermes/cache/scratch/ch12-exercises-btm9axyj/no-fences/os/target/riscv64gc-unknown-none-elf/release/os.bin",
+        "-global",
+        "virtio-mmio.force-legacy=true",
+        "-drive",
+        "file=/home/dynamit/.hermes/cache/scratch/ch12-exercises-btm9axyj/no-fences.img,if=none,format=raw,id=ch12",
+        "-device",
+        "virtio-blk-device,drive=ch12"
+      ]
+    },
+    {
+      "timeout": false,
+      "counters": [
+        "6"
+      ],
+      "panic": false,
+      "command": [
+        "qemu-system-riscv64",
+        "-machine",
+        "virt",
+        "-nographic",
+        "-bios",
+        "default",
+        "-kernel",
+        "/home/dynamit/.hermes/cache/scratch/ch12-exercises-btm9axyj/no-fences/os/target/riscv64gc-unknown-none-elf/release/os.bin",
+        "-global",
+        "virtio-mmio.force-legacy=false",
+        "-drive",
+        "file=/home/dynamit/.hermes/cache/scratch/ch12-exercises-btm9axyj/no-fences.img,if=none,format=raw,id=ch12",
+        "-device",
+        "virtio-blk-device,drive=ch12"
+      ]
+    }
+  ],
+  "multi-device": "real MemDisk tests::multiple_devices_same_block (see host-test logs); key=(Arc device allocation identity, block_id), cache owns device Arc preventing pointer reuse",
+  "io-stats": "see final release/debug v1/v2 boot logs: counters count successful actual DMA requests, not cache accesses"
+}

@@ -1,0 +1,24 @@
+
+running 1 test
+test tests::eviction_writes_dirty ... FAILED
+
+failures:
+
+---- tests::eviction_writes_dirty stdout ----
+
+thread 'tests::eviction_writes_dirty' (856810) panicked at src/tests.rs:70:5:
+assertion `left == right` failed
+  left: 0
+ right: 1
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    tests::eviction_writes_dirty
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 21 filtered out; finished in 0.00s
+
+   Compiling easy-fs v0.12.0 (/home/dynamit/.hermes/cache/scratch/ch12-exercises-btm9axyj/cache1024/easy-fs)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.22s
+     Running unittests src/lib.rs (/home/dynamit/.hermes/cache/scratch/ch12-exercises-btm9axyj/cache1024/easy-fs/target/debug/deps/easy_fs-f15064e430a08206)
+error: test failed, to rerun pass `--lib`

@@ -14,10 +14,9 @@ OS_DIR          := os
 KERNEL_ELF      := $(OS_DIR)/target/$(TARGET)/$(MODE)/os
 KERNEL_BIN      := $(KERNEL_ELF).bin
 
-# 用户程序是一个独立的 crate。编译产物（stripped ELF）被 os/build.rs
-# 用 .incbin 嵌进内核镜像，所以必须先于内核构建。
+# 用户程序为独立 ELF，首次制作镜像时导入；内核完全不嵌入用户程序。
 USER_DIR        := user
-USER_OUT        := $(USER_DIR)/target/$(TARGET)/release
+USER_OUT        := $(USER_DIR)/target/$(TARGET)/$(MODE)
 USER_NAMES      := $(basename $(notdir $(wildcard $(USER_DIR)/src/bin/*.rs)))
 # 所有用户程序都链接到这个虚拟地址（见 user/src/linker.ld）。
 # 构建后会核对每个 ELF 的入口是否真是它 —— 详见 user 目标。
@@ -46,11 +45,9 @@ else
 CARGO_FLAGS :=
 endif
 
-# 文件系统镜像。由 easy-fs-fuse 在宿主机上制作，QEMU 当 virtio-blk 磁盘挂上去。
-FS_IMG     := fs.img
-FS_BLOCKS  ?= 4096
-
 QEMU       := qemu-system-riscv64
+FS_IMG     ?= fs.img
+FS_BLOCKS ?= 4096
 # 用 -kernel 而不是 -device loader：QEMU 11 自带的 OpenSBI 是 fw_dynamic 形态，
 # 它要靠 QEMU 填进来的启动信息才知道下一级该跳到哪。用 -device loader 只是把
 # 字节搬进内存，固件的 "Next Address" 会是 0，于是 OpenSBI 打完 banner 就卡死。
@@ -59,15 +56,16 @@ QEMU_ARGS  := -machine virt \
               -nographic \
               -bios default \
               -kernel $(KERNEL_BIN) \
-              -drive file=$(FS_IMG),if=none,format=raw,id=x0 \
-              -device virtio-blk-device,drive=x0,bus=virtio-mmio-bus.0
+              -drive "file=$(FS_IMG),if=none,format=raw,id=ch12" \
+              -device virtio-blk-device,drive=ch12
 
 DEMO_LOG   := docs/demo.log
 # 喂给 shell 的脚本。第 10 周起 CCNUOS 是交互式的，不给输入就只会停在提示符上。
 DEMO_INPUT := tools/demo-input.txt
 DEMO_HTML  := docs/demo.html
 
-.PHONY: all build run debug gdb clean clean-user fmt clippy asm env check demo user fs-img test
+.PHONY: all build run debug gdb clean clean-user fmt clippy asm env check demo user
+.PHONY: image test verify-ch12
 
 all: build
 
@@ -84,7 +82,7 @@ env:
 # objcopy --strip-all 保留 ELF 格式（不加 -O binary），只去掉符号表：
 # 内核需要程序头表才知道每段该映射到哪、该给什么权限。
 user: env
-	@cd $(USER_DIR) && $(CARGO) build --release
+	@cd $(USER_DIR) && $(CARGO) build $(CARGO_FLAGS)
 	@for app in $(USER_NAMES); do \
 		$(OBJCOPY) --strip-all $(USER_OUT)/$$app $(USER_OUT)/$$app.elf; \
 		entry=$$($(OBJDUMP) -f $(USER_OUT)/$$app.elf | awk '/start address/ {print $$3}'); \
@@ -105,36 +103,30 @@ clean-user:
 # 注意：必须 cd 进 os/ 再调 cargo。cargo 是按"当前工作目录"向上查找
 # .cargo/config.toml 的，用 --manifest-path 的话 os/.cargo/config.toml
 # 会被完全忽略，于是按宿主机架构编译，报一堆 "unknown register a0"。
-build: env user
+build: env user image
 	@cd $(OS_DIR) && LOG=$(LOG) $(CARGO) build $(CARGO_FLAGS)
 	@# 剥掉 ELF 头，得到可以直接加载到 0x80200000 的裸二进制
 	@$(OBJCOPY) --strip-all $(KERNEL_ELF) -O binary $(KERNEL_BIN)
 	@echo "内核镜像: $(KERNEL_BIN)  ($$(wc -c < $(KERNEL_BIN) | tr -d ' ') 字节)"
 
-# 制作文件系统镜像。easy-fs-fuse 和内核共用同一份 easy-fs crate，
-# 所以不可能出现"制作工具和内核对磁盘布局的理解不一致"这种问题。
-fs-img: env
-	@$(CARGO) run --release --quiet --manifest-path easy-fs-fuse/Cargo.toml -- $(FS_IMG) $(FS_BLOCKS)
+image: user
+	@mkdir -p "$(dir $(FS_IMG))"
+	@python3 tools/ensure-ch13-image.py "$(FS_IMG)" "$(USER_OUT)" $(FS_BLOCKS)
 
-# 文件系统的单元测试跑在**宿主机**上，不需要 QEMU 也不需要内核。
-# 这是把 easy-fs 做成独立 crate 的全部意义：秒级反馈。
-test: env
-	@$(CARGO) test --manifest-path easy-fs/Cargo.toml
-
-run: build fs-img
+run: build image
 	@echo "启动 QEMU（Ctrl-A 然后按 X 可强制退出）"
 	@echo "------------------------------------------------------------"
 	@$(QEMU) $(QEMU_ARGS)
 
 # 录一次启动，渲染成可在浏览器里回放的单文件 HTML。
 # 适合放进答辩材料，或者发给没装 QEMU 的人看。
-demo: build fs-img
+demo: build image
 	@CCNUOS_INPUT=$(DEMO_INPUT) bash tools/capture.sh $(DEMO_LOG) $(QEMU) $(QEMU_ARGS)
 	@python3 tools/ansi2html.py $(DEMO_LOG) $(DEMO_HTML)
 	@echo "用浏览器打开：$(CURDIR)/$(DEMO_HTML)"
 
 # 挂起在第一条指令，等 GDB 连 localhost:1234
-debug: build fs-img
+debug: build image
 	@$(QEMU) $(QEMU_ARGS) -s -S
 
 gdb:
@@ -154,17 +146,17 @@ check: env
 
 fmt:
 	@cd $(OS_DIR) && $(CARGO) fmt
-	@$(CARGO) fmt --manifest-path easy-fs/Cargo.toml
-	@$(CARGO) fmt --manifest-path easy-fs-fuse/Cargo.toml
 
 clippy:
 	@cd $(OS_DIR) && $(CARGO) clippy $(CARGO_FLAGS)
-	@$(CARGO) clippy --manifest-path easy-fs/Cargo.toml
-	@$(CARGO) clippy --manifest-path easy-fs-fuse/Cargo.toml
+
+test:
+	@$(CARGO) test --manifest-path easy-fs/Cargo.toml
+
+verify-ch12: build test
+	@python3 tools/verify-ch12.py --mode $(MODE)
 
 clean:
 	@cd $(OS_DIR) && $(CARGO) clean
 	@cd $(USER_DIR) && $(CARGO) clean
-	@$(CARGO) clean --manifest-path easy-fs/Cargo.toml
-	@$(CARGO) clean --manifest-path easy-fs-fuse/Cargo.toml
-	@rm -f $(OS_DIR)/src/link_app.S $(FS_IMG)
+	@rm -f $(OS_DIR)/src/link_app.S

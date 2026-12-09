@@ -1,0 +1,20 @@
+formatted /home/dynamit/.hermes/cache/scratch/ch13-cache-de7xyeia/16/test.img: 22 real user ELFs, 4096 blocks
+formatted /home/dynamit/.hermes/cache/scratch/ch13-cache-de7xyeia/4/test.img: 22 real user ELFs, 4096 blocks
+[
+  {
+    "limit": 16,
+    "hits": 22323,
+    "misses": 862,
+    "evictions": 846,
+    "readme_hex": "43434e554f532066696c652073797374656d20776f726b732e0a7772697474656e2061742039380a",
+    "kernel_sha256": "d8b57234f159478d6bbcc2a44e04b9b2696cdd9bc1c885604cd33e50699eb56d"
+  },
+  {
+    "limit": 4,
+    "hits": 21618,
+    "misses": 1567,
+    "evictions": 1563,
+    "readme_hex": "43434e554f532066696c652073797374656d20776f726b732e0a7772697474656e206174203130330a",
+    "kernel_sha256": "7fcdf5716490327b763231aa12bd699d7ac8bd5e4714a605902f076b08011e9f"
+  }
+]

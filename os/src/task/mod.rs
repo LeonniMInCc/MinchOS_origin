@@ -34,7 +34,7 @@ mod processor;
 mod switch;
 mod tcb;
 
-use crate::loader::get_app_data_by_name;
+use crate::fs::read_file;
 use crate::sync::UPSafeCell;
 use alloc::sync::Arc;
 use context::TaskContext;
@@ -63,8 +63,8 @@ fn initproc() -> Arc<TaskControlBlock> {
 
 /// 创建 `initproc` 并放进就绪队列。整个用户态世界的起点。
 pub fn add_initproc() {
-    let data = get_app_data_by_name("initproc").expect("内核镜像里找不到 initproc");
-    let task = Arc::new(TaskControlBlock::new(data));
+    let data = read_file("initproc").expect("磁盘找不到 initproc");
+    let task = Arc::new(TaskControlBlock::new(&data));
     info!("initproc 已创建，pid = {}", task.pid());
     *INITPROC.exclusive_access() = Some(Arc::clone(&task));
     add_task(task);
@@ -129,6 +129,7 @@ pub fn exit_current_and_run_next(exit_code: i32) -> ! {
             debug!("进程 {} 的 {} 个子进程过继给 initproc", pid, n);
         }
         inner.children.clear();
+        inner.fd_table = alloc::vec::Vec::new();
 
         // 用户内存立刻还回去，只留一个带退出码的空壳等父进程来收。
         // 页表本身还留着 —— 它很小，而且 TrapContext 页还挂在上面。
@@ -202,8 +203,6 @@ pub fn fork_current() -> usize {
 }
 
 /// 用 `elf_data` 替换当前进程的地址空间。
-pub fn exec_current(elf_data: &[u8]) {
-    current_task()
-        .expect("没有当前进程")
-        .exec(elf_data);
+pub fn exec_current(elf_data: &[u8]) -> bool {
+    current_task().expect("没有当前进程").exec(elf_data)
 }

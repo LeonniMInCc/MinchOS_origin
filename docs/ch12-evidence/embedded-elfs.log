@@ -1,0 +1,338 @@
+{
+  "release": [
+    {
+      "app": "00hello_world",
+      "entry": "0x10000",
+      "size": 9480,
+      "load_flags": [
+        5,
+        4
+      ]
+    },
+    {
+      "app": "01yield_a",
+      "entry": "0x10000",
+      "size": 17016,
+      "load_flags": [
+        5,
+        4,
+        6
+      ]
+    },
+    {
+      "app": "02yield_b",
+      "entry": "0x10000",
+      "size": 17016,
+      "load_flags": [
+        5,
+        4,
+        6
+      ]
+    },
+    {
+      "app": "03yield_c",
+      "entry": "0x10000",
+      "size": 17016,
+      "load_flags": [
+        5,
+        4,
+        6
+      ]
+    },
+    {
+      "app": "04spin_x",
+      "entry": "0x10000",
+      "size": 13544,
+      "load_flags": [
+        5,
+        4
+      ]
+    },
+    {
+      "app": "05spin_y",
+      "entry": "0x10000",
+      "size": 13536,
+      "load_flags": [
+        5,
+        4
+      ]
+    },
+    {
+      "app": "06timer",
+      "entry": "0x10000",
+      "size": 9528,
+      "load_flags": [
+        5,
+        4
+      ]
+    },
+    {
+      "app": "07bad_syscall_arg",
+      "entry": "0x10000",
+      "size": 9640,
+      "load_flags": [
+        5,
+        4
+      ]
+    },
+    {
+      "app": "08bad_instruction",
+      "entry": "0x10000",
+      "size": 9424,
+      "load_flags": [
+        5,
+        4
+      ]
+    },
+    {
+      "app": "09bad_address",
+      "entry": "0x10000",
+      "size": 9408,
+      "load_flags": [
+        5,
+        4
+      ]
+    },
+    {
+      "app": "10bad_kernel_write",
+      "entry": "0x10000",
+      "size": 9544,
+      "load_flags": [
+        5,
+        4
+      ]
+    },
+    {
+      "app": "11forktest",
+      "entry": "0x10000",
+      "size": 17016,
+      "load_flags": [
+        5,
+        4,
+        6
+      ]
+    },
+    {
+      "app": "12words",
+      "entry": "0x10000",
+      "size": 9352,
+      "load_flags": [
+        5,
+        4
+      ]
+    },
+    {
+      "app": "13upper",
+      "entry": "0x10000",
+      "size": 13848,
+      "load_flags": [
+        5,
+        4
+      ]
+    },
+    {
+      "app": "14wc",
+      "entry": "0x10000",
+      "size": 9504,
+      "load_flags": [
+        5,
+        4
+      ]
+    },
+    {
+      "app": "15pipetest",
+      "entry": "0x10000",
+      "size": 14592,
+      "load_flags": [
+        5,
+        4
+      ]
+    },
+    {
+      "app": "initproc",
+      "entry": "0x10000",
+      "size": 13632,
+      "load_flags": [
+        5,
+        4
+      ]
+    },
+    {
+      "app": "user_shell",
+      "entry": "0x10000",
+      "size": 19376,
+      "load_flags": [
+        5,
+        4
+      ]
+    }
+  ],
+  "debug": [
+    {
+      "app": "00hello_world",
+      "entry": "0x10000",
+      "size": 15464,
+      "load_flags": [
+        5,
+        4
+      ]
+    },
+    {
+      "app": "01yield_a",
+      "entry": "0x10000",
+      "size": 17016,
+      "load_flags": [
+        5,
+        4,
+        6
+      ]
+    },
+    {
+      "app": "02yield_b",
+      "entry": "0x10000",
+      "size": 17016,
+      "load_flags": [
+        5,
+        4,
+        6
+      ]
+    },
+    {
+      "app": "03yield_c",
+      "entry": "0x10000",
+      "size": 17016,
+      "load_flags": [
+        5,
+        4,
+        6
+      ]
+    },
+    {
+      "app": "04spin_x",
+      "entry": "0x10000",
+      "size": 15584,
+      "load_flags": [
+        5,
+        4
+      ]
+    },
+    {
+      "app": "05spin_y",
+      "entry": "0x10000",
+      "size": 15576,
+      "load_flags": [
+        5,
+        4
+      ]
+    },
+    {
+      "app": "06timer",
+      "entry": "0x10000",
+      "size": 15712,
+      "load_flags": [
+        5,
+        4
+      ]
+    },
+    {
+      "app": "07bad_syscall_arg",
+      "entry": "0x10000",
+      "size": 15616,
+      "load_flags": [
+        5,
+        4
+      ]
+    },
+    {
+      "app": "08bad_instruction",
+      "entry": "0x10000",
+      "size": 15416,
+      "load_flags": [
+        5,
+        4
+      ]
+    },
+    {
+      "app": "09bad_address",
+      "entry": "0x10000",
+      "size": 15392,
+      "load_flags": [
+        5,
+        4
+      ]
+    },
+    {
+      "app": "10bad_kernel_write",
+      "entry": "0x10000",
+      "size": 15792,
+      "load_flags": [
+        5,
+        4
+      ]
+    },
+    {
+      "app": "11forktest",
+      "entry": "0x10000",
+      "size": 21112,
+      "load_flags": [
+        5,
+        4,
+        6
+      ]
+    },
+    {
+      "app": "12words",
+      "entry": "0x10000",
+      "size": 16088,
+      "load_flags": [
+        5,
+        4
+      ]
+    },
+    {
+      "app": "13upper",
+      "entry": "0x10000",
+      "size": 15736,
+      "load_flags": [
+        5,
+        4
+      ]
+    },
+    {
+      "app": "14wc",
+      "entry": "0x10000",
+      "size": 16864,
+      "load_flags": [
+        5,
+        4
+      ]
+    },
+    {
+      "app": "15pipetest",
+      "entry": "0x10000",
+      "size": 20616,
+      "load_flags": [
+        5,
+        4
+      ]
+    },
+    {
+      "app": "initproc",
+      "entry": "0x10000",
+      "size": 20624,
+      "load_flags": [
+        5,
+        4
+      ]
+    },
+    {
+      "app": "user_shell",
+      "entry": "0x10000",
+      "size": 38720,
+      "load_flags": [
+        5,
+        4
+      ]
+    }
+  ]
+}

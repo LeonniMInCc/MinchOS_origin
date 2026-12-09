@@ -100,3 +100,9 @@ impl Drop for KernelStack {
         unmap_kernel_stack(self.pid);
     }
 }
+pub fn trim_empty() {
+    let mut a = PID_ALLOCATOR.exclusive_access();
+    assert_eq!(a.current, a.recycled.len());
+    a.current = 0;
+    a.recycled = Vec::new();
+}

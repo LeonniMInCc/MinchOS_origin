@@ -26,7 +26,10 @@
 #[macro_use]
 extern crate user_lib;
 
-use user_lib::{close, dup, exec, fork, getchar, pipe, waitpid, STDIN, STDOUT};
+use user_lib::{
+    close, dup, exec, fork, getchar, lseek, open, pipe, waitpid, CREATE, STDIN, STDOUT, TRUNC,
+    WRONLY,
+};
 
 const LINE_MAX: usize = 255; // 留一个字节给 exec 需要的 \0
 const CR: u8 = 0x0d; // 回车
@@ -109,10 +112,42 @@ fn split_pipeline<'a>(cmd: &'a str, out: &mut [&'a str; MAX_STAGES]) -> Option<u
 fn run_command(cmd: &str) {
     let mut stages = [""; MAX_STAGES];
     let Some(n) = split_pipeline(cmd, &mut stages) else {
-        println!("ccnuos: 管道语法错误（最多 {} 级，且每段不能为空）", MAX_STAGES);
+        println!(
+            "ccnuos: 管道语法错误（最多 {} 级，且每段不能为空）",
+            MAX_STAGES
+        );
         return;
     };
 
+    // Validate the entire redirect grammar before forking or opening files.
+    let mut programs = [""; MAX_STAGES];
+    let mut targets = [None; MAX_STAGES];
+    for i in 0..n {
+        let mut parts = stages[i].split('>');
+        programs[i] = parts.next().unwrap().trim();
+        if let Some(rest) = parts.next() {
+            let (append, path) = if rest.is_empty() {
+                (true, parts.next().unwrap_or(""))
+            } else {
+                (false, rest)
+            };
+            let path = path.trim();
+            if i + 1 != n
+                || path.is_empty()
+                || path.len() >= 28
+                || path.contains(char::is_whitespace)
+                || parts.next().is_some()
+            {
+                println!("ccnuos: 重定向语法错误");
+                return;
+            }
+            targets[i] = Some((append, path));
+        }
+        if programs[i].is_empty() || programs[i].contains(char::is_whitespace) {
+            println!("ccnuos: 不支持 argv");
+            return;
+        }
+    }
     // n 段需要 n-1 个管道
     let mut pipes = [[0i32; 2]; MAX_STAGES - 1];
     for p in pipes.iter_mut().take(n.saturating_sub(1)) {
@@ -150,7 +185,22 @@ fn run_command(cmd: &str) {
                 close(p[1] as usize);
             }
 
-            exec(stages[i]);
+            if let Some((append, path)) = targets[i] {
+                let flags = WRONLY | CREATE | if append { 0 } else { TRUNC };
+                let fd = open(path, flags);
+                if fd < 0 {
+                    user_lib::sys_exit(126)
+                }
+                if append && lseek(fd as usize, 0, 2) < 0 {
+                    user_lib::sys_exit(126)
+                }
+                close(STDOUT);
+                if dup(fd as usize) != STDOUT as isize {
+                    user_lib::sys_exit(126)
+                }
+                close(fd as usize);
+            }
+            exec(programs[i]);
             println!("ccnuos: 找不到命令 \"{}\"", stages[i]);
             user_lib::sys_exit(127);
         }
@@ -215,11 +265,9 @@ pub fn main() -> i32 {
             }
 
             // 可打印字符
-            0x20..=0x7e => {
-                if line.push(ch) {
-                    // 回显。串口默认不回显，不打出来的话敲什么都看不见。
-                    print!("{}", ch as char);
-                }
+            0x20..=0x7e if line.push(ch) => {
+                // 回显。串口默认不回显，不打出来的话敲什么都看不见。
+                print!("{}", ch as char);
             }
 
             // 其余（方向键之类的转义序列）一律忽略

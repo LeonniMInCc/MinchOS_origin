@@ -1,0 +1,119 @@
+{
+  "debug": [
+    {
+      "transport": 1,
+      "counter": 1,
+      "process_context": true,
+      "no_leak": true
+    },
+    {
+      "transport": 1,
+      "counter": 2,
+      "process_context": true,
+      "no_leak": true
+    },
+    {
+      "transport": 1,
+      "counter": 3,
+      "process_context": true,
+      "no_leak": true
+    },
+    {
+      "transport": 2,
+      "counter": 1,
+      "process_context": true,
+      "no_leak": true
+    },
+    {
+      "transport": 2,
+      "counter": 2,
+      "process_context": true,
+      "no_leak": true
+    },
+    {
+      "transport": 2,
+      "counter": 3,
+      "process_context": true,
+      "no_leak": true
+    }
+  ],
+  "release": [
+    {
+      "transport": 1,
+      "counter": 1,
+      "process_context": true,
+      "no_leak": true
+    },
+    {
+      "transport": 1,
+      "counter": 2,
+      "process_context": true,
+      "no_leak": true
+    },
+    {
+      "transport": 1,
+      "counter": 3,
+      "process_context": true,
+      "no_leak": true
+    },
+    {
+      "transport": 2,
+      "counter": 1,
+      "process_context": true,
+      "no_leak": true
+    },
+    {
+      "transport": 2,
+      "counter": 2,
+      "process_context": true,
+      "no_leak": true
+    },
+    {
+      "transport": 2,
+      "counter": 3,
+      "process_context": true,
+      "no_leak": true
+    }
+  ],
+  "grade": {
+    "total": 25,
+    "earned": 25,
+    "failed_checks": 0,
+    "pass": true,
+    "chapters": [
+      {
+        "chapter": 12,
+        "name": "块设备与块缓存",
+        "tag": "v0.12",
+        "points": 25,
+        "earned": 25,
+        "checks": [
+          {
+            "name": "virtio-blk 驱动就绪",
+            "type": "selfcheck",
+            "points": 10,
+            "earned": 10,
+            "fails": []
+          },
+          {
+            "name": "easy-fs 单元测试（宿主机，不需要 QEMU）",
+            "type": "unit",
+            "points": 15,
+            "earned": 15,
+            "fails": []
+          },
+          {
+            "name": "没有把测试标成 ignore 绕过去",
+            "type": "source",
+            "points": 0,
+            "earned": 0,
+            "fails": []
+          }
+        ]
+      }
+    ]
+  },
+  "persistent_boot_count": 12,
+  "malformed_boot_count": 12,
+  "host_unit_count": 22
+}

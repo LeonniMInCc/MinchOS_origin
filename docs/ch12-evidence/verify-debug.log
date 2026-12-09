@@ -1,0 +1,15 @@
+formatted and mounted: SuperBlock { magic: 1128484437, total_blocks: 4096, inode_bitmap_blocks: 1, inode_area_blocks: 32, data_bitmap_blocks: 1, data_area_blocks: 4061 }; data start=35
+formatted and mounted: SuperBlock { magic: 1128484437, total_blocks: 4096, inode_bitmap_blocks: 1, inode_area_blocks: 32, data_bitmap_blocks: 1, data_area_blocks: 4061 }; data start=35
+debug v1 1 PASS
+debug v1 2 PASS
+debug v1 3 PASS
+debug v2 1 PASS
+debug v2 2 PASS
+debug v2 3 PASS
+debug bad-magic v1 UNCHANGED PASS
+debug bad-magic v2 UNCHANGED PASS
+debug overflow v1 UNCHANGED PASS
+debug overflow v2 UNCHANGED PASS
+debug out-of-capacity v1 UNCHANGED PASS
+debug out-of-capacity v2 UNCHANGED PASS
+evidence: /home/dynamit/.hermes/cache/scratch/ch12-debug-qfo2do77

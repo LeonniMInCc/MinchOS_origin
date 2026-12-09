@@ -1,0 +1,38 @@
+{
+  "total": 30,
+  "earned": 30,
+  "failed_checks": 0,
+  "pass": true,
+  "chapters": [
+    {
+      "chapter": 13,
+      "name": "文件系统",
+      "tag": "v0.13",
+      "points": 30,
+      "earned": 30,
+      "checks": [
+        {
+          "name": "文件系统挂载成功",
+          "type": "selfcheck",
+          "points": 5,
+          "earned": 5,
+          "fails": []
+        },
+        {
+          "name": "写、读、列目录、输出重定向",
+          "type": "run",
+          "points": 15,
+          "earned": 15,
+          "fails": []
+        },
+        {
+          "name": "关机时必须把脏块写回磁盘",
+          "type": "source",
+          "points": 10,
+          "earned": 10,
+          "fails": []
+        }
+      ]
+    }
+  ]
+}

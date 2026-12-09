@@ -272,3 +272,11 @@ pub fn frame_test() {
         total * 4 / 1024
     );
 }
+pub fn compact_metadata() {
+    let mut a = FRAME_ALLOCATOR.exclusive_access();
+    while let Some(i) = a.recycled.iter().position(|p| *p + 1 == a.current) {
+        a.recycled.swap_remove(i);
+        a.current -= 1;
+    }
+    a.recycled.shrink_to_fit();
+}

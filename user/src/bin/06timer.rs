@@ -32,7 +32,12 @@ pub fn main() -> i32 {
     let a = burn();
     let t1 = get_time_ms();
 
-    println!("  [计时] {} 次乘法，墙钟耗时 {} ms（acc={}）", WORK, t1 - t0, a);
+    println!(
+        "  [计时] {} 次乘法，墙钟耗时 {} ms（acc={}）",
+        WORK,
+        t1 - t0,
+        a
+    );
     println!("  [计时] 这里面既有我自己算的时间，也有被别的任务抢走的时间。");
 
     // 主动睡一小会儿：反复 yield 直到过了 50 ms。

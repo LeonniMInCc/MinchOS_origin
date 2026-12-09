@@ -1,0 +1,9 @@
+formatted /home/dynamit/.hermes/cache/scratch/ch13-debug-77foj3uj/v1.img: 22 real user ELFs, 4096 blocks
+image current; preserved /home/dynamit/.hermes/cache/scratch/ch13-debug-77foj3uj/v1.img
+formatted /home/dynamit/.hermes/cache/scratch/ch13-debug-77foj3uj/v2.img: 22 real user ELFs, 4096 blocks
+image current; preserved /home/dynamit/.hermes/cache/scratch/ch13-debug-77foj3uj/v2.img
+debug v1 boot 1 PASS
+debug v1 boot 2 PASS
+debug v2 boot 1 PASS
+debug v2 boot 2 PASS
+evidence: /home/dynamit/项目/MinchOS1/ccnuos-campus/docs/ch13-evidence

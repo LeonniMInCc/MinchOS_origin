@@ -16,6 +16,8 @@
 //! `sys_read` / `sys_write` **一行都没改**。
 //! 这就是 Unix "一切皆文件"那句话的技术含义。
 
+mod inode;
+pub use inode::{clear_cache, init, list_files, open_file, read_file, sync, unlink};
 mod pipe;
 mod stdio;
 
@@ -29,6 +31,9 @@ pub use stdio::{Stdin, Stdout};
 /// `Send + Sync` 是因为它要放进 `Arc` 里、在 `fork` 时被多个进程共享。
 /// 本项目是单核不抢占内核，这两个约束目前只是形式要求。
 pub trait File: Send + Sync {
+    fn seek(&self, _offset: isize, _whence: usize) -> Option<usize> {
+        None
+    }
     fn readable(&self) -> bool;
     fn writable(&self) -> bool;
 

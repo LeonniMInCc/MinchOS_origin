@@ -43,10 +43,7 @@ fn syscall(id: usize, args: [usize; 3]) -> isize {
 
 /// 把缓冲区写到文件描述符 `fd`。返回写出的字节数，失败返回负数。
 pub fn sys_write(fd: usize, buffer: &[u8]) -> isize {
-    syscall(
-        SYSCALL_WRITE,
-        [fd, buffer.as_ptr() as usize, buffer.len()],
-    )
+    syscall(SYSCALL_WRITE, [fd, buffer.as_ptr() as usize, buffer.len()])
 }
 
 /// 从文件描述符读数据。返回读到的字节数。
@@ -54,7 +51,10 @@ pub fn sys_write(fd: usize, buffer: &[u8]) -> isize {
 /// 从标准输入读时会阻塞到有输入为止，而且一次只返回一个字符 ——
 /// 串口是裸设备，没有行缓冲。
 pub fn sys_read(fd: usize, buffer: &mut [u8]) -> isize {
-    syscall(SYSCALL_READ, [fd, buffer.as_mut_ptr() as usize, buffer.len()])
+    syscall(
+        SYSCALL_READ,
+        [fd, buffer.as_mut_ptr() as usize, buffer.len()],
+    )
 }
 
 /// 造一个管道。`fds[0]` 是读端，`fds[1]` 是写端。
@@ -122,4 +122,16 @@ pub fn sys_waitpid(pid: isize, exit_code: *mut i32) -> isize {
 pub fn sys_exit(exit_code: i32) -> ! {
     syscall(SYSCALL_EXIT, [exit_code as usize, 0, 0]);
     unreachable!("sys_exit 之后不该还在运行")
+}
+pub fn sys_open(path: &[u8], flags: u32) -> isize {
+    syscall(56, [path.as_ptr() as usize, flags as usize, 0])
+}
+pub fn sys_lseek(fd: usize, offset: isize, whence: usize) -> isize {
+    syscall(62, [fd, offset as usize, whence])
+}
+pub fn sys_listdir(buf: &mut [u8]) -> isize {
+    syscall(1024, [buf.as_mut_ptr() as usize, buf.len(), 0])
+}
+pub fn sys_unlink(path: &[u8]) -> isize {
+    syscall(35, [path.as_ptr() as usize, 0, 0])
 }

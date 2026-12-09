@@ -226,8 +226,15 @@ impl TaskControlBlock {
     ///
     /// 注意 PID、父子关系、内核栈都不变 —— 换的只是"这个进程在执行什么"。
     /// 旧的 `MemorySet` 在赋值时被丢弃，它占的物理页帧全部自动归还。
-    pub fn exec(&self, elf_data: &[u8]) {
-        let (memory_set, user_sp, entry) = MemorySet::from_elf(elf_data);
+    pub fn exec(&self, elf_data: &[u8]) -> bool {
+        let before = crate::mm::allocation_stats();
+        let token = self.inner_exclusive_access().user_token();
+        let Ok((memory_set, user_sp, entry)) = MemorySet::try_from_elf(elf_data) else {
+            assert_eq!(self.inner_exclusive_access().user_token(), token);
+            assert_eq!(crate::mm::allocation_stats(), before);
+            info!("exec rejected ELF: old token, frames and heap unchanged");
+            return false;
+        };
         let trap_cx_ppn = memory_set
             .translate(VirtAddr::from(TRAP_CONTEXT).floor())
             .expect("from_elf 应该已经映射了 TrapContext 页")
@@ -246,6 +253,7 @@ impl TaskControlBlock {
             self.kernel_stack.top(),
             trap_entry(),
         );
+        true
     }
 }
 

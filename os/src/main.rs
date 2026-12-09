@@ -33,12 +33,12 @@ use core::arch::global_asm;
 mod console;
 #[macro_use]
 mod logging;
+mod block;
 mod config;
 mod csr;
-mod drivers;
 mod fs;
 mod lang_items;
-mod loader;
+
 mod mm;
 mod sbi;
 mod sync;
@@ -49,8 +49,6 @@ mod trap;
 
 // 把入口汇编整段嵌进来，让它参与链接
 global_asm!(include_str!("entry.asm"));
-// 由 build.rs 生成：把所有用户程序的二进制嵌进内核的 .data 段
-global_asm!(include_str!("link_app.S"));
 
 // 链接脚本导出的布局符号。
 //
@@ -142,91 +140,14 @@ fn print_memory_layout() {
     );
 }
 
-/// 挂载检查：读出超级块，核对魔数和各区布局。
-///
-/// 这是第 12 周的验收标准。核对魔数不是形式主义 —— 挂载一个格式不对的
-/// 镜像，内核会按错误的布局去解释一堆随机字节，崩在离起因十万八千里的
-/// 地方。**在边界上验，比在深处崩强。**
-fn mount_check() {
-    let device = drivers::block_device();
-
-    let Some(sb) = easy_fs::read_super_block(&device) else {
-        error!("块设备上不是一个合法的 CCNUOS 文件系统（魔数不对）");
-        return;
-    };
-
-    info!("文件系统已挂载，魔数 {:#010x}：", sb.magic());
-    info!("  超级块        块 0");
-    info!("  索引节点位图  块 1..{}", sb.inode_area_start());
-    info!("  索引节点区    块 {}..{}", sb.inode_area_start(), sb.data_bitmap_start());
-    info!("  数据块位图    块 {}..{}", sb.data_bitmap_start(), sb.data_area_start());
-    info!("  数据块区      块 {}..{}", sb.data_area_start(), sb.total_blocks);
-    info!(
-        "  共 {} 块（{} KiB）",
-        sb.total_blocks,
-        sb.total_blocks as usize * easy_fs::BLOCK_SZ / 1024
-    );
-
-    persistence_check(&sb);
-
-    let (hits, misses, evictions) = easy_fs::block_cache_stats();
-    debug!("块缓存：命中 {}，未命中 {}，淘汰 {}", hits, misses, evictions);
-}
-
-/// 磁盘上的一个启动计数器。放在数据区第一块，纯粹用来做自检。
-#[repr(C)]
-struct BootCounter {
-    magic: u32,
-    count: u32,
-}
-
-const BOOT_COUNTER_MAGIC: u32 = 0x424f_4f54; // "BOOT"
-
-/// 写路径与持久化自检。
-///
-/// 前面的挂载检查只证明了**读**是通的。这里往磁盘写一个计数器并落盘，
-/// 下次开机时它应该还在 —— 这是唯一能同时验证"写路径正确"和
-/// "数据真的到了磁盘上"的办法。
-///
-/// 注意最后那句 `sync_all_blocks()` 不能省：块缓存是**写回**策略，
-/// 不显式落盘的话，这次修改只存在于内存里，一关机就没了。
-fn persistence_check(sb: &easy_fs::SuperBlock) {
-    let device = drivers::block_device();
-    let scratch = sb.data_area_start() as usize;
-
-    let count = easy_fs::get_block_cache(scratch, device)
-        .lock()
-        .modify(0, |c: &mut BootCounter| {
-            if c.magic != BOOT_COUNTER_MAGIC {
-                // 第一次见到这块盘
-                c.magic = BOOT_COUNTER_MAGIC;
-                c.count = 0;
-            }
-            c.count += 1;
-            c.count
-        });
-
-    // 写回策略：不显式落盘的话，这次修改只在内存里
-    easy_fs::sync_all_blocks();
-
-    if count == 1 {
-        info!("持久化自检：这是这块盘的第 1 次启动（计数已写入块 {}）", scratch);
-    } else {
-        info!(
-            "持久化自检：这是第 {} 次启动 —— 上次写的数据确实留在磁盘上了",
-            count
-        );
-    }
-}
-
 /// 内核的 Rust 入口。由 `entry.asm` 在支起栈之后调用，永不返回。
 #[no_mangle]
 pub fn rust_main() -> ! {
     clear_bss();
 
     println!("{}", BANNER);
-    println!("       CCNUOS v0.12.0 — RISC-V 64 (SV39) 教学操作系统");
-    println!("       第十二周：virtio-blk 驱动 / 块缓存\n");
+    println!("       CCNUOS v0.13.0 — RISC-V 64 (SV39) 教学操作系统");
+    println!("       第十三周：持久文件系统 / 磁盘 ELF\n");
 
     info!("内核已进入 S 态，启动栈可用，.bss 已清零");
     print_memory_layout();
@@ -234,10 +155,12 @@ pub fn rust_main() -> ! {
     mm::init();
     mm::self_test();
     mm::enable_paging(); // 此后每一次访存都要经过 MMU
-
-    if drivers::init() {
-        mount_check();
+    block::init();
+    if !fs::init() {
+        sbi::shutdown(true);
     }
+    // Mount cache residency is explicit; audit starts with an empty cache.
+    fs::clear_cache();
 
     trap::init();
     trap::enable_timer_interrupt();
@@ -245,6 +168,7 @@ pub fn rust_main() -> ! {
 
     // 记下用户态启动前的页帧用量，退出时核对有没有泄漏
     mm::record_baseline();
+    mm::record_heap_baseline();
     task::add_initproc();
 
     // 一去不回：进入 idle 控制流，不断从就绪队列取进程来跑。

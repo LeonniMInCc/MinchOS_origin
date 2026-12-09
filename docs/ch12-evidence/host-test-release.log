@@ -1,0 +1,36 @@
+
+running 22 tests
+test tests::all_pinned_returns_error ... ok
+test tests::bitmap_bounds_refused ... ok
+test tests::bitmap_double_free_refused ... ok
+test tests::bitmap_full_returns_none ... ok
+test tests::bitmap_reuses_freed_bit ... ok
+test tests::clean_drop_does_not_write ... ok
+test tests::malformed_superblock_read_only ... ok
+test tests::multiple_devices_same_block ... ok
+test tests::offset_overflow_refused ... ok
+test tests::pinned_is_not_evicted ... ok
+test tests::superblock_overflow_refused ... ok
+test tests::typed_alignment_refused ... ok
+test tests::dirty_drop_writes ... ok
+test tests::hits_do_not_read_device ... ok
+test tests::eviction_writes_dirty ... ok
+test tests::lru_refreshes_on_hit ... ok
+test tests::format_mount_layout ... ok
+test tests::repeated_modifications_one_write ... ok
+test tests::too_small_format_no_writes ... ok
+test tests::typed_bounds_refused ... ok
+test tests::superblock_capacity_refused ... ok
+test tests::typed_last_byte ... ok
+
+test result: ok. 22 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 1 test
+test src/lib.rs - Guard (line 41) - compile fail ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+    Finished `release` profile [optimized] target(s) in 0.00s
+     Running unittests src/lib.rs (easy-fs/target/release/deps/easy_fs-510ba776f79254a5)
+   Doc-tests easy_fs

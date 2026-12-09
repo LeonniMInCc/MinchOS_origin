@@ -97,7 +97,14 @@ pub fn run_tasks() -> ! {
             // initproc 没有父进程，没人 waitpid 它 —— 内核这边主动撒手，
             // 让它的页表和内核栈也走完 RAII 回收，核对才有意义。
             super::release_initproc();
+            crate::fs::sync();
+            easy_fs::sync_all_blocks();
+            crate::fs::clear_cache();
             crate::mm::report_leak();
+            super::manager::trim_empty();
+            super::pid::trim_empty();
+            crate::mm::compact_metadata();
+            crate::mm::report_heap();
             shutdown(false);
         };
 

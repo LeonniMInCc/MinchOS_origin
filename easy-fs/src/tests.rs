@@ -1,234 +1,239 @@
-//! 宿主机上的单元测试。
-//!
-//! 这些测试**不需要 QEMU、不需要内核**：块设备用一段内存模拟，
-//! `cargo test` 秒级跑完，断言失败时有完整的信息。
-//!
-//! 这正是把文件系统做成独立 crate 的全部意义。
-
 use super::*;
-use alloc::sync::Arc;
-use alloc::vec;
-use alloc::vec::Vec;
-use std::sync::Mutex as StdMutex;
-
-/// 一个用内存模拟的块设备，顺便统计真正落到"磁盘"上的读写次数。
-///
-/// 统计这件事很关键：块缓存的价值就在于**减少设备 I/O**，
-/// 而这个数字是唯一能直接证明它的证据。
+use alloc::{sync::Arc, vec, vec::Vec};
+use core::sync::atomic::{AtomicUsize, Ordering};
 struct MemDisk {
-    blocks: StdMutex<Vec<[u8; BLOCK_SZ]>>,
-    reads: StdMutex<usize>,
-    writes: StdMutex<usize>,
+    bytes: Mutex<Vec<[u8; 512]>>,
+    reads: AtomicUsize,
+    writes: AtomicUsize,
 }
-
 impl MemDisk {
-    fn new(n: usize) -> Arc<Self> {
+    fn new() -> Arc<Self> {
         Arc::new(Self {
-            blocks: StdMutex::new(vec![[0u8; BLOCK_SZ]; n]),
-            reads: StdMutex::new(0),
-            writes: StdMutex::new(0),
+            bytes: Mutex::new(vec![[0; 512]; 4096]),
+            reads: AtomicUsize::new(0),
+            writes: AtomicUsize::new(0),
         })
     }
-    fn reads(&self) -> usize {
-        *self.reads.lock().unwrap()
-    }
-    fn writes(&self) -> usize {
-        *self.writes.lock().unwrap()
-    }
 }
-
 impl BlockDevice for MemDisk {
-    fn read_block(&self, block_id: usize, buf: &mut [u8]) {
-        *self.reads.lock().unwrap() += 1;
-        buf.copy_from_slice(&self.blocks.lock().unwrap()[block_id]);
+    fn read_block(&self, id: usize, b: &mut [u8]) {
+        b.copy_from_slice(&self.bytes.lock()[id]);
+        self.reads.fetch_add(1, Ordering::Relaxed);
     }
-    fn write_block(&self, block_id: usize, buf: &[u8]) {
-        *self.writes.lock().unwrap() += 1;
-        self.blocks.lock().unwrap()[block_id].copy_from_slice(buf);
+    fn write_block(&self, id: usize, b: &[u8]) {
+        self.bytes.lock()[id].copy_from_slice(b);
+        self.writes.fetch_add(1, Ordering::Relaxed);
     }
 }
-
-/// 块缓存是个全局单例，所以测试之间必须串行、且每次从干净状态开始。
-static TEST_LOCK: StdMutex<()> = StdMutex::new(());
-
-fn with_clean_cache<T>(f: impl FnOnce() -> T) -> T {
-    let _guard = TEST_LOCK.lock().unwrap_or_else(|e| e.into_inner());
-    clear_block_cache();
-    let result = f();
-    clear_block_cache();
-    result
-}
-
 #[test]
-fn 块设备读写往返() {
-    with_clean_cache(|| {
-        let disk = MemDisk::new(8);
-        let dev: Arc<dyn BlockDevice> = disk.clone();
-
-        let mut buf = [0u8; BLOCK_SZ];
-        buf[0] = 0xAB;
-        buf[BLOCK_SZ - 1] = 0xCD;
-        dev.write_block(3, &buf);
-
-        let mut back = [0u8; BLOCK_SZ];
-        dev.read_block(3, &mut back);
-        assert_eq!(back[0], 0xAB);
-        assert_eq!(back[BLOCK_SZ - 1], 0xCD);
-        // 别的块不受影响
-        dev.read_block(2, &mut back);
-        assert!(back.iter().all(|&b| b == 0));
-    });
+fn bitmap_reuses_freed_bit() {
+    let d = MemDisk::new();
+    let mut m = CacheManager::new();
+    let b = Bitmap::new(1, 1);
+    assert_eq!(b.alloc(&mut m, d.clone()), Some(0));
+    b.dealloc(&mut m, d.clone(), 0).unwrap();
+    assert_eq!(b.alloc(&mut m, d), Some(0));
 }
-
 #[test]
-fn 缓存命中不再碰设备() {
-    with_clean_cache(|| {
-        let disk = MemDisk::new(8);
-        let dev: Arc<dyn BlockDevice> = disk.clone();
-
-        // 第一次访问：必须去读磁盘
-        get_block_cache(1, dev.clone()).lock().read(0, |v: &u32| *v);
-        assert_eq!(disk.reads(), 1, "首次访问应该读一次磁盘");
-
-        // 再访问 10 次：全部命中，磁盘一次都不碰
-        for _ in 0..10 {
-            get_block_cache(1, dev.clone()).lock().read(0, |v: &u32| *v);
-        }
-        assert_eq!(disk.reads(), 1, "命中的访问不该产生磁盘 I/O");
-
-        let (hits, misses, _) = block_cache_stats();
-        assert_eq!((hits, misses), (10, 1));
-    });
+fn format_mount_layout() {
+    let d = MemDisk::new();
+    let sb = format_device(d.as_ref(), 4096).unwrap();
+    assert_eq!(sb.data_area_start(), 35);
+    assert_eq!(mount(d.as_ref(), 4096).unwrap(), sb);
 }
-
 #[test]
-fn 多次修改只回写一次() {
-    with_clean_cache(|| {
-        let disk = MemDisk::new(8);
-        let dev: Arc<dyn BlockDevice> = disk.clone();
-
-        // 改同一个块 20 次
-        for i in 0..20u32 {
-            get_block_cache(2, dev.clone())
-                .lock()
-                .modify(0, |v: &mut u32| *v = i);
-        }
-        // 写回策略：此刻还一个字节都没落盘
-        assert_eq!(disk.writes(), 0, "写回策略下，修改不该立刻产生磁盘写");
-
-        sync_all_blocks();
-        assert_eq!(disk.writes(), 1, "20 次修改应该合并成 1 次磁盘写");
-
-        // 内容确实落盘了
-        let mut buf = [0u8; BLOCK_SZ];
-        disk.read_block(2, &mut buf);
-        assert_eq!(u32::from_ne_bytes(buf[..4].try_into().unwrap()), 19);
-    });
+fn repeated_modifications_one_write() {
+    let d = MemDisk::new();
+    let mut m = CacheManager::new();
+    let c = m.get(2, d.clone()).unwrap();
+    for i in 0..20u32 {
+        c.lock().modify(0, |v: &mut u32| *v = i).unwrap();
+    }
+    assert_eq!(d.writes.load(Ordering::Relaxed), 0);
+    m.sync_all();
+    m.sync_all();
+    assert_eq!(d.writes.load(Ordering::Relaxed), 1);
+    assert_eq!(c.lock().read(0, |v: u32| v).unwrap(), 19);
 }
-
 #[test]
-fn 淘汰时自动回写() {
-    with_clean_cache(|| {
-        let disk = MemDisk::new(64);
-        let dev: Arc<dyn BlockDevice> = disk.clone();
-
-        // 弄脏第 0 块，然后访问足够多的别的块把它挤出去
-        get_block_cache(0, dev.clone())
+fn eviction_writes_dirty() {
+    let d = MemDisk::new();
+    let mut m = CacheManager::new();
+    m.get(0, d.clone())
+        .unwrap()
+        .lock()
+        .modify(0, |v: &mut u32| *v = 42)
+        .unwrap();
+    for i in 1..=16 {
+        m.get(i, d.clone()).unwrap();
+    }
+    assert_eq!(d.writes.load(Ordering::Relaxed), 1);
+    assert_eq!(m.stats().evictions, 1);
+}
+#[test]
+fn pinned_is_not_evicted() {
+    let d = MemDisk::new();
+    let mut m = CacheManager::new();
+    let held = m.get(0, d.clone()).unwrap();
+    for i in 1..=20 {
+        m.get(i, d.clone()).unwrap();
+    }
+    assert!(Arc::ptr_eq(&held, &m.get(0, d).unwrap()));
+}
+#[test]
+fn all_pinned_returns_error() {
+    let d = MemDisk::new();
+    let mut m = CacheManager::new();
+    let held: Vec<_> = (0..CACHE_LIMIT)
+        .map(|i| m.get(i, d.clone()).unwrap())
+        .collect();
+    assert!(matches!(m.get(20, d), Err(CacheError::AllPinned)));
+    assert_eq!(held.len(), 16);
+}
+#[test]
+fn lru_refreshes_on_hit() {
+    let d = MemDisk::new();
+    let mut m = CacheManager::new();
+    for i in 0..16 {
+        m.get(i, d.clone()).unwrap();
+    }
+    m.get(0, d.clone()).unwrap();
+    m.get(16, d.clone()).unwrap();
+    let reads = d.reads.load(Ordering::Relaxed);
+    m.get(0, d.clone()).unwrap();
+    assert_eq!(d.reads.load(Ordering::Relaxed), reads);
+    m.get(1, d.clone()).unwrap();
+    assert_eq!(d.reads.load(Ordering::Relaxed), reads + 1);
+}
+#[test]
+fn multiple_devices_same_block() {
+    let a = MemDisk::new();
+    let b = MemDisk::new();
+    b.bytes.lock()[0][0] = 77;
+    let mut m = CacheManager::new();
+    assert_eq!(m.get(0, a).unwrap().lock().read(0, |v: u8| v).unwrap(), 0);
+    assert_eq!(m.get(0, b).unwrap().lock().read(0, |v: u8| v).unwrap(), 77);
+}
+#[test]
+fn dirty_drop_writes() {
+    let d = MemDisk::new();
+    {
+        let mut m = CacheManager::new();
+        m.get(0, d.clone())
+            .unwrap()
             .lock()
-            .modify(0, |v: &mut u32| *v = 0xDEAD);
-        assert_eq!(disk.writes(), 0);
-
-        for id in 1..=20 {
-            get_block_cache(id, dev.clone()).lock().read(0, |v: &u32| *v);
-        }
-
-        let (_, _, evictions) = block_cache_stats();
-        assert!(evictions > 0, "访问 21 个块应该触发淘汰（缓存只有 16 个槽）");
-        assert!(disk.writes() >= 1, "被淘汰的脏块应该自动写回");
-
-        // 而且写回的内容是对的
-        let mut buf = [0u8; BLOCK_SZ];
-        disk.read_block(0, &mut buf);
-        assert_eq!(u32::from_ne_bytes(buf[..4].try_into().unwrap()), 0xDEAD);
-    });
+            .modify(0, |v: &mut u64| *v = 12)
+            .unwrap();
+    }
+    assert_eq!(d.writes.load(Ordering::Relaxed), 1);
 }
-
 #[test]
-fn 位图分配与回收() {
-    with_clean_cache(|| {
-        let disk = MemDisk::new(8);
-        let dev: Arc<dyn BlockDevice> = disk.clone();
-        let bitmap = Bitmap::new(1, 1); // 第 1 块，共 1 块 = 4096 位
-
-        assert_eq!(bitmap.maximum(), BITS_PER_BLOCK);
-        assert_eq!(bitmap.allocated(&dev), 0);
-
-        // 连续分配应该拿到连续编号
-        let ids: Vec<usize> = (0..5).map(|_| bitmap.alloc(&dev).unwrap()).collect();
-        assert_eq!(ids, vec![0, 1, 2, 3, 4]);
-        assert_eq!(bitmap.allocated(&dev), 5);
-
-        // 回收中间一个，下次分配应该优先补这个洞
-        bitmap.dealloc(&dev, 2);
-        assert_eq!(bitmap.allocated(&dev), 4);
-        assert_eq!(bitmap.alloc(&dev), Some(2), "应该复用刚回收的编号");
-    });
+fn clean_drop_does_not_write() {
+    let d = MemDisk::new();
+    {
+        let mut m = CacheManager::new();
+        m.get(0, d.clone()).unwrap();
+    }
+    assert_eq!(d.writes.load(Ordering::Relaxed), 0);
 }
-
 #[test]
-fn 位图用尽返回_none() {
-    with_clean_cache(|| {
-        let disk = MemDisk::new(8);
-        let dev: Arc<dyn BlockDevice> = disk.clone();
-        // 只给 1 位可用的位图不好构造，改用整块但全部分配完
-        let bitmap = Bitmap::new(1, 1);
-
-        for _ in 0..BITS_PER_BLOCK {
-            assert!(bitmap.alloc(&dev).is_some());
-        }
-        assert_eq!(bitmap.allocated(&dev), BITS_PER_BLOCK);
-        assert_eq!(bitmap.alloc(&dev), None, "用尽后应该返回 None 而不是 panic");
-    });
+fn typed_alignment_refused() {
+    let d = MemDisk::new();
+    let mut m = CacheManager::new();
+    assert_eq!(
+        m.get(0, d).unwrap().lock().read(1, |v: u32| v),
+        Err(CacheError::Alignment)
+    );
 }
-
 #[test]
-#[should_panic(expected = "double free")]
-fn 位图重复回收会_panic() {
-    with_clean_cache(|| {
-        let disk = MemDisk::new(8);
-        let dev: Arc<dyn BlockDevice> = disk.clone();
-        let bitmap = Bitmap::new(1, 1);
-
-        let id = bitmap.alloc(&dev).unwrap();
-        bitmap.dealloc(&dev, id);
-        bitmap.dealloc(&dev, id); // 第二次应该炸
-    });
+fn typed_bounds_refused() {
+    let d = MemDisk::new();
+    let mut m = CacheManager::new();
+    assert_eq!(
+        m.get(0, d).unwrap().lock().read(512, |v: u32| v),
+        Err(CacheError::Bounds)
+    );
 }
-
 #[test]
-fn 超级块写入与校验() {
-    with_clean_cache(|| {
-        let disk = MemDisk::new(64);
-        let dev: Arc<dyn BlockDevice> = disk.clone();
-
-        // 未格式化的盘：魔数不对，挂载应该失败
-        assert!(read_super_block(&dev).is_none(), "空盘不该被当成合法文件系统");
-
-        get_block_cache(0, dev.clone())
-            .lock()
-            .modify(0, |sb: &mut SuperBlock| {
-                sb.initialize(64, 1, 8, 1, 53);
-            });
-        sync_all_blocks();
-        clear_block_cache(); // 强制下次从"磁盘"重读
-
-        let sb = read_super_block(&dev).expect("格式化后应该能挂载");
-        assert_eq!(sb.magic(), EFS_MAGIC);
-        assert_eq!(sb.total_blocks, 64);
-        // 各区起点是算出来的，核对一遍
-        assert_eq!(sb.inode_area_start(), 2);
-        assert_eq!(sb.data_bitmap_start(), 10);
-        assert_eq!(sb.data_area_start(), 11);
-        assert_eq!(sb.data_area_start() + sb.data_area_blocks, 64);
-    });
+fn offset_overflow_refused() {
+    let d = MemDisk::new();
+    let mut m = CacheManager::new();
+    assert_eq!(
+        m.get(0, d).unwrap().lock().read(usize::MAX, |v: u64| v),
+        Err(CacheError::Bounds)
+    );
+}
+#[test]
+fn typed_last_byte() {
+    let d = MemDisk::new();
+    let mut m = CacheManager::new();
+    let c = m.get(0, d).unwrap();
+    c.lock().modify(511, |v: &mut u8| *v = 55).unwrap();
+    assert_eq!(c.lock().read(511, |v: u8| v).unwrap(), 55);
+}
+#[test]
+fn malformed_superblock_read_only() {
+    let d = MemDisk::new();
+    assert_eq!(mount(d.as_ref(), 4096), Err(CacheError::InvalidSuperblock));
+    assert_eq!(d.writes.load(Ordering::Relaxed), 0);
+}
+#[test]
+fn superblock_capacity_refused() {
+    let d = MemDisk::new();
+    format_device(d.as_ref(), 4096).unwrap();
+    assert_eq!(mount(d.as_ref(), 4095), Err(CacheError::InvalidSuperblock));
+}
+#[test]
+fn superblock_overflow_refused() {
+    let sb = SuperBlock {
+        magic: EFS_MAGIC,
+        total_blocks: 1,
+        inode_bitmap_blocks: u32::MAX,
+        inode_area_blocks: 32,
+        data_bitmap_blocks: 1,
+        data_area_blocks: 1,
+    };
+    assert_eq!(sb.validate(4096), Err(CacheError::InvalidSuperblock));
+}
+#[test]
+fn bitmap_double_free_refused() {
+    let d = MemDisk::new();
+    let mut m = CacheManager::new();
+    assert_eq!(
+        Bitmap::new(1, 1).dealloc(&mut m, d, 0),
+        Err(CacheError::DoubleFree)
+    );
+}
+#[test]
+fn bitmap_bounds_refused() {
+    let d = MemDisk::new();
+    let mut m = CacheManager::new();
+    assert_eq!(
+        Bitmap::new(1, 1).dealloc(&mut m, d, 4096),
+        Err(CacheError::Bounds)
+    );
+}
+#[test]
+fn bitmap_full_returns_none() {
+    let d = MemDisk::new();
+    d.bytes.lock()[1] = [255; 512];
+    assert_eq!(Bitmap::new(1, 1).alloc(&mut CacheManager::new(), d), None);
+}
+#[test]
+fn too_small_format_no_writes() {
+    let d = MemDisk::new();
+    assert_eq!(
+        format_device(d.as_ref(), 34),
+        Err(CacheError::InvalidSuperblock)
+    );
+    assert_eq!(d.writes.load(Ordering::Relaxed), 0);
+}
+#[test]
+fn hits_do_not_read_device() {
+    let d = MemDisk::new();
+    let mut m = CacheManager::new();
+    m.get(0, d.clone()).unwrap();
+    m.get(0, d.clone()).unwrap();
+    assert_eq!(d.reads.load(Ordering::Relaxed), 1);
+    assert_eq!(m.stats().hits, 1);
 }

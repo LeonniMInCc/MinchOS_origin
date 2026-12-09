@@ -1,0 +1,9 @@
+formatted /home/dynamit/.hermes/cache/scratch/ch13-release-hk_9jrsc/v1.img: 22 real user ELFs, 4096 blocks
+image current; preserved /home/dynamit/.hermes/cache/scratch/ch13-release-hk_9jrsc/v1.img
+formatted /home/dynamit/.hermes/cache/scratch/ch13-release-hk_9jrsc/v2.img: 22 real user ELFs, 4096 blocks
+image current; preserved /home/dynamit/.hermes/cache/scratch/ch13-release-hk_9jrsc/v2.img
+release v1 boot 1 PASS
+release v1 boot 2 PASS
+release v2 boot 1 PASS
+release v2 boot 2 PASS
+evidence: /home/dynamit/项目/MinchOS1/ccnuos-campus/docs/ch13-evidence

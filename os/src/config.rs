@@ -53,8 +53,10 @@ pub const TRAP_CONTEXT: usize = TRAMPOLINE - PAGE_SIZE;
 /// 用户栈大小：8 KiB。
 pub const USER_STACK_SIZE: usize = 4096 * 2;
 
-/// 内核栈大小：8 KiB。用户程序陷入内核后，内核在这上面运行。
-pub const KERNEL_STACK_SIZE: usize = 4096 * 2;
+/// 内核栈大小：32 KiB；保留 guard page。
+/// 未优化 debug 下磁盘 exec → 文件系统 → 缓存/互斥的嵌套调用超过 8 KiB；
+/// 首次 guard fault 由 GDB 捕获，不能靠 release 内联掩盖这个容量要求。
+pub const KERNEL_STACK_SIZE: usize = 4096 * 8;
 
 /// 同时存在的进程数上限。
 ///

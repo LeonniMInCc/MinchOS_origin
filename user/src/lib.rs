@@ -28,8 +28,8 @@ mod lang_items;
 pub mod syscall;
 
 pub use syscall::{
-    sys_close, sys_dup, sys_exec, sys_exit, sys_fork, sys_get_time, sys_getpid, sys_pipe,
-    sys_read, sys_waitpid, sys_write, sys_write_raw, sys_yield,
+    sys_close, sys_dup, sys_exec, sys_exit, sys_fork, sys_get_time, sys_getpid, sys_pipe, sys_read,
+    sys_waitpid, sys_write, sys_write_raw, sys_yield,
 };
 
 /// 标准输入的文件描述符。
@@ -176,4 +176,31 @@ fn clear_bss() {
     (start..end).for_each(|addr| unsafe {
         (addr as *mut u8).write_volatile(0);
     });
+}
+pub const RDONLY: u32 = 0;
+pub const WRONLY: u32 = 1;
+pub const RDWR: u32 = 2;
+pub const CREATE: u32 = 512;
+pub const TRUNC: u32 = 1024;
+pub fn open(name: &str, flags: u32) -> isize {
+    if name.len() >= 28 {
+        return -1;
+    }
+    let mut b = [0; 28];
+    b[..name.len()].copy_from_slice(name.as_bytes());
+    syscall::sys_open(&b, flags)
+}
+pub fn lseek(fd: usize, offset: isize, whence: usize) -> isize {
+    syscall::sys_lseek(fd, offset, whence)
+}
+pub fn listdir(buf: &mut [u8]) -> isize {
+    syscall::sys_listdir(buf)
+}
+pub fn unlink(name: &str) -> isize {
+    if name.len() >= 28 {
+        return -1;
+    }
+    let mut b = [0; 28];
+    b[..name.len()].copy_from_slice(name.as_bytes());
+    syscall::sys_unlink(&b)
 }

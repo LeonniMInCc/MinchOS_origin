@@ -1,0 +1,5 @@
+用户程序: 00hello_world 01yield_a 02yield_b 03yield_c 04spin_x 05spin_y 06timer 07bad_syscall_arg 08bad_instruction 09bad_address 10bad_kernel_write 11forktest 12words 13upper 14wc 15pipetest initproc user_shell（入口均为 0x0000000000010000）
+内核镜像: os/target/riscv64gc-unknown-none-elf/debug/os.bin  (563560 字节)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.03s
+   Compiling os v0.12.0 (/home/dynamit/项目/MinchOS1/ccnuos-campus/os)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.17s

@@ -77,7 +77,7 @@ pub fn sys_read(fd: usize, buf: usize, len: usize) -> isize {
     }
 
     let token = current_user_token();
-    let Some(buffers) = translated_byte_buffer(token, buf, len) else {
+    let Some(buffers) = crate::mm::page_table::translated_write_buffer(token, buf, len) else {
         error!(
             "sys_read：进程 {} 传来了不可访问的缓冲区 ptr={:#x} len={}，拒绝",
             current_pid(),
@@ -176,4 +176,52 @@ pub fn sys_dup(fd: usize) -> isize {
     let new_fd = inner.alloc_fd();
     inner.fd_table[new_fd] = Some(file);
     new_fd as isize
+}
+/// Open validates flags before any mutation, and allocates the lowest fd.
+pub fn sys_open(ptr: usize, flags: usize) -> isize {
+    if flags > u32::MAX as usize {
+        return -1;
+    }
+    let Some(path) = crate::mm::translated_str(current_user_token(), ptr, 28) else {
+        return -1;
+    };
+    let Some(file) = crate::fs::open_file(&path, flags as u32) else {
+        return -1;
+    };
+    let Some(task) = current_task() else {
+        return -1;
+    };
+    let mut inner = task.inner_exclusive_access();
+    let fd = inner.alloc_fd();
+    inner.fd_table[fd] = Some(file);
+    fd as isize
+}
+pub fn sys_lseek(fd: usize, offset: isize, whence: usize) -> isize {
+    fd_to_file(fd)
+        .and_then(|f| f.seek(offset, whence))
+        .map(|p| p as isize)
+        .unwrap_or(-1)
+}
+pub fn sys_listdir(ptr: usize, len: usize) -> isize {
+    let Some(names) = crate::fs::list_files() else {
+        return -1;
+    };
+    let mut text = alloc::string::String::new();
+    for name in names {
+        text.push_str(&name);
+        text.push('\n');
+    }
+    if text.len() > len {
+        return -1;
+    }
+    let Some(buffers) =
+        crate::mm::page_table::translated_write_buffer(current_user_token(), ptr, text.len())
+    else {
+        return -1;
+    };
+    let mut out = UserBuffer::new(buffers);
+    for (p, b) in out.bytes_mut().zip(text.bytes()) {
+        *p = b;
+    }
+    text.len() as isize
 }

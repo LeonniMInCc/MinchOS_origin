@@ -31,7 +31,12 @@ fn read_mark() -> u64 {
 #[no_mangle]
 pub fn main() -> i32 {
     let addr = &raw const MARK as usize;
-    println!("  [fork] 我是 pid {}，MARK @ {:#x} = {:#x}", getpid(), addr, read_mark());
+    println!(
+        "  [fork] 我是 pid {}，MARK @ {:#x} = {:#x}",
+        getpid(),
+        addr,
+        read_mark()
+    );
 
     let pid = fork();
 
@@ -47,7 +52,11 @@ pub fn main() -> i32 {
             read_mark()
         );
         yield_now(); // 让父进程有机会检查它自己的那一份
-        println!("  [fork] 子进程再看一眼 MARK = {:#x}，准备以 {} 退出", read_mark(), CHILD_EXIT);
+        println!(
+            "  [fork] 子进程再看一眼 MARK = {:#x}，准备以 {} 退出",
+            read_mark(),
+            CHILD_EXIT
+        );
         return CHILD_EXIT;
     }
 
@@ -61,7 +70,10 @@ pub fn main() -> i32 {
 
     let mine = read_mark();
     println!("  [fork] 父进程的 MARK @ {:#x} 仍是 {:#x}", addr, mine);
-    assert_eq!(mine, PARENT_MARK, "子进程改动串到父进程了，fork 没有真正复制");
+    assert_eq!(
+        mine, PARENT_MARK,
+        "子进程改动串到父进程了，fork 没有真正复制"
+    );
 
     let mut exit_code = 0;
     let reaped = waitpid(pid, &mut exit_code);

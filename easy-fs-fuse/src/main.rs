@@ -1,96 +1,99 @@
-//! 在宿主机上制作 CCNUOS 的文件系统镜像。
-//!
-//! 用法：`easy-fs-fuse <输出文件> [块数]`
-//!
-//! 这个工具和内核共用同一份 `easy-fs` crate —— 格式化逻辑只写一遍，
-//! 两边不可能出现"制作工具和内核对布局的理解不一致"这种问题。
-//! 它实现 `BlockDevice` 的方式就是一个普通文件。
-
-use easy_fs::{
-    clear_block_cache, get_block_cache, sync_all_blocks, BlockDevice, SuperBlock, BLOCK_SZ,
+//! Host-only formatter and read-only inspection. Existing images are never overwritten.
+use easy_fs::{BlockDevice, EasyFileSystem};
+use std::{
+    fs::{File, OpenOptions},
+    os::unix::fs::FileExt,
+    path::Path,
+    sync::Arc,
 };
-use std::fs::OpenOptions;
-use std::io::{Read, Seek, SeekFrom, Write};
-use std::sync::{Arc, Mutex};
-
-/// 用一个普通文件当块设备。
-struct FileDisk(Mutex<std::fs::File>);
-
+struct FileDisk(File);
 impl BlockDevice for FileDisk {
-    fn read_block(&self, block_id: usize, buf: &mut [u8]) {
-        let mut f = self.0.lock().unwrap();
-        f.seek(SeekFrom::Start((block_id * BLOCK_SZ) as u64)).unwrap();
-        assert_eq!(f.read(buf).unwrap(), BLOCK_SZ, "读块 {block_id} 不完整");
+    fn read_block(&self, id: usize, b: &mut [u8]) {
+        self.0.read_exact_at(b, id as u64 * 512).unwrap();
     }
-
-    fn write_block(&self, block_id: usize, buf: &[u8]) {
-        let mut f = self.0.lock().unwrap();
-        f.seek(SeekFrom::Start((block_id * BLOCK_SZ) as u64)).unwrap();
-        assert_eq!(f.write(buf).unwrap(), BLOCK_SZ, "写块 {block_id} 不完整");
+    fn write_block(&self, id: usize, b: &[u8]) {
+        self.0.write_all_at(b, id as u64 * 512).unwrap();
     }
 }
-
-fn main() {
-    let args: Vec<String> = std::env::args().collect();
-    if args.len() < 2 {
-        eprintln!("用法: {} <输出文件> [块数，默认 4096]", args[0]);
-        std::process::exit(2);
+fn main() -> Result<(), Box<dyn std::error::Error>> {
+    let args: Vec<_> = std::env::args().collect();
+    if args.len() < 3 {
+        return Err(
+            "usage: easy-fs-fuse NEW_IMAGE ELF_DIRECTORY [BLOCKS] | --inspect IMAGE [NAME]".into(),
+        );
     }
-    let path = &args[1];
-    let total_blocks: u32 = args
-        .get(2)
-        .map(|s| s.parse().expect("块数必须是数字"))
-        .unwrap_or(4096);
-
-    // 各区大小。这里的划分很朴素：位图各一块（够管 4096 个对象），
-    // inode 区给 32 块，剩下全是数据。
-    let inode_bitmap_blocks = 1u32;
-    let inode_area_blocks = 32u32;
-    let data_bitmap_blocks = 1u32;
-    let meta_blocks = 1 + inode_bitmap_blocks + inode_area_blocks + data_bitmap_blocks;
-    assert!(
-        total_blocks > meta_blocks,
-        "镜像太小：至少要 {} 块",
-        meta_blocks + 1
+    if args[1] == "--inspect" {
+        let d = Arc::new(FileDisk(OpenOptions::new().read(true).open(&args[2])?));
+        let n = d.0.metadata()?.len() / 512;
+        let fs = EasyFileSystem::open(d, n as usize).map_err(|e| format!("mount: {e:?}"))?;
+        let root = EasyFileSystem::root_inode(&fs);
+        if let Some(name) = args.get(3) {
+            let f = root
+                .find(name)
+                .map_err(|e| format!("find:{e:?}"))?
+                .ok_or("not found")?;
+            let mut b = vec![0; f.size().map_err(|e| format!("size:{e:?}"))?];
+            f.read_at(0, &mut b).map_err(|e| format!("read:{e:?}"))?;
+            use std::io::Write;
+            std::io::stdout().write_all(&b)?;
+        } else {
+            for s in root.ls().map_err(|e| format!("ls:{e:?}"))? {
+                println!("{s}");
+            }
+        }
+        return Ok(());
+    }
+    let total: u32 = args.get(3).map(|s| s.parse()).transpose()?.unwrap_or(4096);
+    // Read and validate all inputs before creating the destination.
+    let mut programs = Vec::new();
+    for path in std::fs::read_dir(&args[2])? {
+        let path = path?.path();
+        if path.extension().is_some_and(|s| s == "elf") {
+            let name = path
+                .file_stem()
+                .and_then(|s| s.to_str())
+                .ok_or("invalid filename")?
+                .to_string();
+            if name.len() >= 28 {
+                return Err("ELF name too long".into());
+            }
+            let bytes = std::fs::read(&path)?;
+            if !bytes.starts_with(b"\x7fELF") || bytes.len() > easy_fs::MAX_FILE_SIZE {
+                return Err("invalid/oversize ELF".into());
+            }
+            programs.push((name, bytes));
+        }
+    }
+    programs.sort_by(|a, b| a.0.cmp(&b.0));
+    if !programs.iter().any(|p| p.0 == "initproc") || !programs.iter().any(|p| p.0 == "user_shell")
+    {
+        return Err("missing initproc/user_shell ELF".into());
+    }
+    let path = Path::new(&args[1]);
+    let d = Arc::new(FileDisk(
+        OpenOptions::new()
+            .read(true)
+            .write(true)
+            .create_new(true)
+            .open(path)?,
+    ));
+    d.0.set_len(u64::from(total) * 512)?;
+    let fs = EasyFileSystem::format(d.clone(), total).map_err(|e| format!("format:{e:?}"))?;
+    let root = EasyFileSystem::root_inode(&fs);
+    for (name, bytes) in &programs {
+        let f = root
+            .create(name)
+            .map_err(|e| format!("create {name}: {e:?}"))?;
+        f.write_at(0, bytes)
+            .map_err(|e| format!("write {name}: {e:?}"))?;
+    }
+    fs.lock().sync();
+    d.0.sync_all()?;
+    println!(
+        "formatted {}: {} real user ELFs, {} blocks",
+        path.display(),
+        programs.len(),
+        total
     );
-    let data_area_blocks = total_blocks - meta_blocks;
-
-    // 先把文件撑到目标大小并全部清零 —— 位图必须从"全空闲"开始。
-    let file = OpenOptions::new()
-        .read(true)
-        .write(true)
-        .create(true)
-        .truncate(true)
-        .open(path)
-        .unwrap_or_else(|e| panic!("打不开 {path}：{e}"));
-    file.set_len((total_blocks as usize * BLOCK_SZ) as u64).unwrap();
-
-    let device: Arc<dyn BlockDevice> = Arc::new(FileDisk(Mutex::new(file)));
-
-    get_block_cache(0, Arc::clone(&device))
-        .lock()
-        .modify(0, |sb: &mut SuperBlock| {
-            sb.initialize(
-                total_blocks,
-                inode_bitmap_blocks,
-                inode_area_blocks,
-                data_bitmap_blocks,
-                data_area_blocks,
-            );
-        });
-
-    // 写回策略意味着数据还在内存里，必须显式落盘
-    sync_all_blocks();
-    clear_block_cache();
-
-    // 自己读一遍验证，别把一个坏镜像交出去
-    let sb = easy_fs::read_super_block(&device).expect("刚写的超级块自己读不回来");
-    println!("镜像已生成：{path}");
-    println!("  总块数        {:>6}  ({} KiB)", sb.total_blocks, sb.total_blocks as usize * BLOCK_SZ / 1024);
-    println!("  超级块        块 0");
-    println!("  索引节点位图  块 1..{}", sb.inode_area_start());
-    println!("  索引节点区    块 {}..{}", sb.inode_area_start(), sb.data_bitmap_start());
-    println!("  数据块位图    块 {}..{}", sb.data_bitmap_start(), sb.data_area_start());
-    println!("  数据块区      块 {}..{}", sb.data_area_start(), sb.total_blocks);
-    println!("  魔数          {:#010x}", sb.magic());
+    Ok(())
 }

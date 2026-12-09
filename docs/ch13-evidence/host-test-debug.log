@@ -1,0 +1,44 @@
+
+running 30 tests
+test fs_tests::disk_full_growth_rolls_back ... ok
+test fs_tests::invalid_names_and_corrupt_lengths_rejected ... ok
+test fs_tests::corrupt_directory_bytes_and_inode_pointers_are_rejected_without_writes ... ok
+test fs_tests::unlink_defers_reclaim_until_last_open ... ok
+test fs_tests::holes_clear_and_reallocate_zero ... ok
+test tests::superblock_overflow_refused ... ok
+test tests::bitmap_bounds_refused ... ok
+test tests::bitmap_double_free_refused ... ok
+test tests::all_pinned_returns_error ... ok
+test tests::eviction_writes_dirty ... ok
+test tests::bitmap_full_returns_none ... ok
+test tests::bitmap_reuses_freed_bit ... ok
+test tests::dirty_drop_writes ... ok
+test tests::typed_alignment_refused ... ok
+test tests::clean_drop_does_not_write ... ok
+test tests::hits_do_not_read_device ... ok
+test tests::lru_refreshes_on_hit ... ok
+test tests::malformed_superblock_read_only ... ok
+test tests::format_mount_layout ... ok
+test tests::too_small_format_no_writes ... ok
+test tests::typed_bounds_refused ... ok
+test tests::repeated_modifications_one_write ... ok
+test tests::pinned_is_not_evicted ... ok
+test fs_tests::root_21_plus_one ... ok
+test tests::typed_last_byte ... ok
+test tests::superblock_capacity_refused ... ok
+test tests::offset_overflow_refused ... ok
+test tests::multiple_devices_same_block ... ok
+test fs_tests::filesystem_crosses_indirect_and_survives_remount ... ok
+test fs_tests::inode_exhaustion_is_bounded_and_clear_reuses_all_data ... ok
+
+test result: ok. 30 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+
+
+running 1 test
+test src/lib.rs - Guard (line 45) - compile fail ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.02s
+     Running unittests src/lib.rs (easy-fs/target/debug/deps/easy_fs-f15064e430a08206)
+   Doc-tests easy_fs

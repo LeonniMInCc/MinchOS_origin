@@ -21,9 +21,7 @@ mod fs;
 mod process;
 
 use fs::{sys_close, sys_dup, sys_pipe, sys_read, sys_write};
-use process::{
-    sys_exec, sys_exit, sys_fork, sys_get_time, sys_getpid, sys_waitpid, sys_yield,
-};
+use process::{sys_exec, sys_exit, sys_fork, sys_get_time, sys_getpid, sys_waitpid, sys_yield};
 
 const SYSCALL_DUP: usize = 24;
 const SYSCALL_PIPE: usize = 59;
@@ -40,7 +38,23 @@ const SYSCALL_WAITPID: usize = 260;
 
 /// 分派一次系统调用。由 [`crate::trap::trap_handler`] 调用。
 pub fn syscall(id: usize, args: [usize; 3]) -> isize {
+    crate::block::process_context_check();
     match id {
+        35 => {
+            let Some(path) =
+                crate::mm::translated_str(crate::task::current_user_token(), args[0], 28)
+            else {
+                return -1;
+            };
+            if crate::fs::unlink(&path) {
+                0
+            } else {
+                -1
+            }
+        }
+        56 => fs::sys_open(args[0], args[1]),
+        62 => fs::sys_lseek(args[0], args[1] as isize, args[2]),
+        1024 => fs::sys_listdir(args[0], args[1]),
         SYSCALL_DUP => sys_dup(args[0]),
         SYSCALL_PIPE => sys_pipe(args[0]),
         SYSCALL_CLOSE => sys_close(args[0]),
