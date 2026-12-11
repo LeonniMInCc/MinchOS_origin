@@ -1,0 +1,6 @@
+11forktest
+19philosophers
+20semaphore
+21condvar
+12words | 13upper | 14wc
+exit

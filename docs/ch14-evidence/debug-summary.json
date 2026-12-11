@@ -1,0 +1,43 @@
+{
+  "mode": "debug",
+  "kernel_sha256": "a6ff8a3e9a679ff1be835a69e132b2e2258113dbc61354ba4950c255ff2211ed",
+  "work": "/home/dynamit/.hermes/cache/scratch/ch14-verify-7cl8hcye",
+  "runs": [
+    {
+      "version": 1,
+      "normal_exit": 0,
+      "stats": [
+        391,
+        175,
+        239,
+        239,
+        1,
+        44,
+        511,
+        0
+      ],
+      "commands": 19,
+      "meal_records": 30,
+      "burst_bytes": 67,
+      "deadlock_exit": 0
+    },
+    {
+      "version": 2,
+      "normal_exit": 0,
+      "stats": [
+        406,
+        176,
+        236,
+        236,
+        1,
+        44,
+        511,
+        0
+      ],
+      "commands": 19,
+      "meal_records": 30,
+      "burst_bytes": 67,
+      "deadlock_exit": 0
+    }
+  ]
+}

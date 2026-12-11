@@ -1,0 +1,26 @@
+test_completed_call_in_open_run (__main__.TraceTest.test_completed_call_in_open_run) ... 
+  test_completed_call_in_open_run (__main__.TraceTest.test_completed_call_in_open_run) (suffix='@EV sys t=13 seq=5 pid=0 id=63 phase=return span=4 ret=1\n') ... FAIL
+  test_completed_call_in_open_run (__main__.TraceTest.test_completed_call_in_open_run) (suffix='@EV block t=4 seq=5 pid=0 reason=io\n@EV idle t=5 seq=6 reason=io\n@EV wake t=10 seq=7 pid=0\n@EV sched t=11 seq=8 pid=0\n@EV sys t=13 seq=9 pid=0 id=63 phase=return span=4 ret=1\n') ... FAIL
+
+======================================================================
+FAIL: test_completed_call_in_open_run (__main__.TraceTest.test_completed_call_in_open_run) (suffix='@EV sys t=13 seq=5 pid=0 id=63 phase=return span=4 ret=1\n')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/dynamit/项目/MinchOS1/ccnuos-campus/tools/test_trace.py", line 70, in test_completed_call_in_open_run
+    self.assertEqual(call["scheduled_us"], busy)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 0 != 10
+
+======================================================================
+FAIL: test_completed_call_in_open_run (__main__.TraceTest.test_completed_call_in_open_run) (suffix='@EV block t=4 seq=5 pid=0 reason=io\n@EV idle t=5 seq=6 reason=io\n@EV wake t=10 seq=7 pid=0\n@EV sched t=11 seq=8 pid=0\n@EV sys t=13 seq=9 pid=0 id=63 phase=return span=4 ret=1\n')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/dynamit/项目/MinchOS1/ccnuos-campus/tools/test_trace.py", line 70, in test_completed_call_in_open_run
+    self.assertEqual(call["scheduled_us"], busy)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 1 != 3
+
+----------------------------------------------------------------------
+Ran 1 test in 0.001s
+
+FAILED (failures=2)

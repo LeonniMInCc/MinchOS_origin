@@ -1,0 +1,1569 @@
+
+OpenSBI v1.8.1
+   ____                    _____ ____ _____
+  / __ \                  / ____|  _ \_   _|
+ | |  | |_ __   ___ _ __ | (___ | |_) || |
+ | |  | | '_ \ / _ \ '_ \ \___ \|  _ < | |
+ | |__| | |_) |  __/ | | |____) | |_) || |_
+  \____/| .__/ \___|_| |_|_____/|____/_____|
+        | |
+        |_|
+
+Platform Name               : riscv-virtio,qemu
+Platform Features           : medeleg
+Platform HART Count         : 1
+Platform HART Protection    : pmp
+Platform IPI Device         : aclint-mswi
+Platform Timer Device       : aclint-mtimer @ 10000000Hz
+Platform Console Device     : uart8250
+Platform HSM Device         : ---
+Platform PMU Device         : ---
+Platform Reboot Device      : syscon-reboot
+Platform Shutdown Device    : syscon-poweroff
+Platform Suspend Device     : ---
+Platform CPPC Device        : ---
+Firmware Base               : 0x80000000
+Firmware Size               : 321 KB
+Firmware RW Offset          : 0x40000
+Firmware RW Size            : 65 KB
+Firmware Heap Offset        : 0x47000
+Firmware Heap Size          : 37 KB (total), 0 KB (reserved), 12 KB (used), 23 KB (free)
+Firmware Scratch Size       : 4096 B (total), 1464 B (used), 2632 B (free)
+Runtime SBI Version         : 3.0
+Standard SBI Extensions     : time,rfnc,ipi,base,hsm,srst,pmu,dbcn,fwft,legacy,dbtr,sse
+Experimental SBI Extensions : none
+
+Domain0 Name                : root
+Domain0 Boot HART           : 0
+Domain0 HARTs               : 0*
+Domain0 Region00            : 0x0000000080040000-0x000000008005ffff M: (F,R,W) S/U: ()
+Domain0 Region01            : 0x0000000080000000-0x000000008003ffff M: (F,R,X) S/U: ()
+Domain0 Region02            : 0x0000000000100000-0x0000000000100fff M: (I,R,W) S/U: (R,W)
+Domain0 Region03            : 0x0000000010000000-0x0000000010000fff M: (I,R,W) S/U: (R,W)
+Domain0 Region04            : 0x0000000002000000-0x000000000200ffff M: (I,R,W) S/U: ()
+Domain0 Region05            : 0x000000000c400000-0x000000000c5fffff M: (I,R,W) S/U: (R,W)
+Domain0 Region06            : 0x000000000c000000-0x000000000c3fffff M: (I,R,W) S/U: (R,W)
+Domain0 Region07            : 0x0000000000000000-0xffffffffffffffff M: () S/U: (R,W,X)
+Domain0 Next Address        : 0x0000000080200000
+Domain0 Next Arg1           : 0x0000000087e00000
+Domain0 Next Mode           : S-mode
+Domain0 SysReset            : yes
+Domain0 SysSuspend          : yes
+
+Boot HART ID                : 0
+Boot HART Domain            : root
+Boot HART Priv Version      : v1.12
+Boot HART Base ISA          : rv64imafdch
+Boot HART ISA Extensions    : sstc,zicntr,zihpm,zicboz,zicbom,sdtrig,svadu
+Boot HART PMP Count         : 16
+Boot HART PMP Granularity   : 2 bits
+Boot HART PMP Address Bits  : 54
+Boot HART MHPM Info         : 16 (0x0007fff8)
+Boot HART Debug Triggers    : 2 triggers
+Boot HART MIDELEG           : 0x0000000000001666
+Boot HART MEDELEG           : 0x0000000000f4b509
+
+   ____   ____  _   _  _   _   ___   ____
+  / ___| / ___|| \ | || | | | / _ \ / ___|
+ | |    | |    |  \| || | | || | | |\___ \
+ | |___ | |___ | |\  || |_| || |_| | ___) |
+  \____| \____||_| \_| \___/  \___/ |____/
+
+       CCNUOS v0.15.0 — RISC-V 64 (SV39) 教学操作系统
+       第十五周：结构化事件 / 离线教学可视化
+
+[34m[INFO ] 内核已进入 S 态，启动栈可用，.bss 已清零[0m
+[34m[INFO ] 内核内存布局：[0m
+[34m[INFO ]   .text            [0x0080200000, 0x0080223000)   143360 B  ( 140 KiB)[0m
+[34m[INFO ]   .rodata          [0x0080223000, 0x008022a000)    28672 B  (  28 KiB)[0m
+[34m[INFO ]   .data            [0x008022a000, 0x008022f000)    20480 B  (  20 KiB)[0m
+[34m[INFO ]   .bss             [0x008023f000, 0x0080540000)  3149824 B  (3076 KiB)[0m
+[34m[INFO ]   boot_stack       [0x008022f000, 0x008023f000)    65536 B  (  64 KiB)[0m
+[34m[INFO ]   kernel total     [0x0080200000, 0x0080540000)  共 3328 KiB[0m
+@EV begin t=40271 seq=1 version=1 detail=1 tick_us=10000
+[34m[INFO ] 内核堆就绪：[0x008023f0f0, 0x008053f0f0)  3072 KiB[0m
+[34m[INFO ] 物理页帧分配器就绪：PPN:0x80540 .. PPN:0x88000，共 31424 页（122 MiB），已用 0[0m
+[34m[INFO ] 堆自检通过：容量 3072 KiB，峰值占用 6680 B，释放后回落至 0 B[0m
+@EV frame t=43818 seq=2 op=alloc ppn=0x80540 used=1 total=31424
+@EV frame t=44151 seq=3 op=alloc ppn=0x80541 used=2 total=31424
+@EV frame t=44409 seq=4 op=alloc ppn=0x80542 used=3 total=31424
+@EV frame t=44673 seq=5 op=alloc ppn=0x80543 used=4 total=31424
+@EV frame t=44928 seq=6 op=alloc ppn=0x80544 used=5 total=31424
+@EV frame t=45306 seq=7 op=free ppn=0x80544 used=4 total=31424
+@EV frame t=45560 seq=8 op=alloc ppn=0x80544 used=5 total=31424
+@EV frame t=45833 seq=9 op=free ppn=0x80544 used=4 total=31424
+@EV frame t=46074 seq=10 op=free ppn=0x80540 used=3 total=31424
+@EV frame t=46310 seq=11 op=free ppn=0x80541 used=2 total=31424
+@EV frame t=46537 seq=12 op=free ppn=0x80542 used=1 total=31424
+@EV frame t=46760 seq=13 op=free ppn=0x80543 used=0 total=31424
+[34m[INFO ] 页帧自检通过：容量 31424 页（122 MiB），分配/复用/清零/回收均正确[0m
+@EV frame t=47456 seq=14 op=alloc ppn=0x80543 used=1 total=31424
+@EV frame t=47742 seq=15 op=alloc ppn=0x80542 used=2 total=31424
+@EV frame t=47994 seq=16 op=alloc ppn=0x80541 used=3 total=31424
+@EV frame t=48245 seq=17 op=alloc ppn=0x80540 used=4 total=31424
+@EV frame t=48496 seq=18 op=alloc ppn=0x80544 used=5 total=31424
+@EV frame t=48794 seq=19 op=alloc ppn=0x80545 used=6 total=31424
+@EV frame t=49092 seq=20 op=alloc ppn=0x80546 used=7 total=31424
+@EV frame t=49392 seq=21 op=alloc ppn=0x80547 used=8 total=31424
+@EV frame t=49643 seq=22 op=alloc ppn=0x80548 used=9 total=31424
+@EV frame t=49874 seq=23 op=alloc ppn=0x80549 used=10 total=31424
+@EV frame t=50269 seq=24 op=free ppn=0x80543 used=9 total=31424
+@EV frame t=50502 seq=25 op=free ppn=0x80545 used=8 total=31424
+@EV frame t=50730 seq=26 op=free ppn=0x80546 used=7 total=31424
+@EV frame t=50953 seq=27 op=free ppn=0x80547 used=6 total=31424
+@EV frame t=51176 seq=28 op=free ppn=0x80548 used=5 total=31424
+@EV frame t=51399 seq=29 op=free ppn=0x80549 used=4 total=31424
+@EV frame t=51646 seq=30 op=free ppn=0x80542 used=3 total=31424
+@EV frame t=51874 seq=31 op=free ppn=0x80541 used=2 total=31424
+@EV frame t=52140 seq=32 op=free ppn=0x80540 used=1 total=31424
+@EV frame t=52370 seq=33 op=free ppn=0x80544 used=0 total=31424
+[34m[INFO ] 页表自检通过：SV39 三级映射、权限位、解除映射、RAII 回收均正确（该页表共占 6 页）[0m
+@EV frame t=53156 seq=34 op=alloc ppn=0x80544 used=1 total=31424
+@EV frame t=53663 seq=35 op=alloc ppn=0x80540 used=2 total=31424
+@EV frame t=53961 seq=36 op=alloc ppn=0x80541 used=3 total=31424
+@EV frame t=54201 seq=37 op=alloc ppn=0x80542 used=4 total=31424
+@EV frame t=54434 seq=38 op=alloc ppn=0x80549 used=5 total=31424
+@EV frame t=54754 seq=39 op=alloc ppn=0x80548 used=6 total=31424
+@EV frame t=55135 seq=40 op=alloc ppn=0x80547 used=7 total=31424
+@EV frame t=55366 seq=41 op=alloc ppn=0x80546 used=8 total=31424
+@EV frame t=55597 seq=42 op=alloc ppn=0x80545 used=9 total=31424
+@EV frame t=55832 seq=43 op=alloc ppn=0x80543 used=10 total=31424
+@EV frame t=56352 seq=44 op=free ppn=0x80544 used=9 total=31424
+@EV frame t=56590 seq=45 op=free ppn=0x80541 used=8 total=31424
+@EV frame t=56813 seq=46 op=free ppn=0x80542 used=7 total=31424
+@EV frame t=57035 seq=47 op=free ppn=0x80546 used=6 total=31424
+@EV frame t=57258 seq=48 op=free ppn=0x80545 used=5 total=31424
+@EV frame t=57582 seq=49 op=free ppn=0x80540 used=4 total=31424
+@EV frame t=57821 seq=50 op=free ppn=0x80549 used=3 total=31424
+@EV frame t=58045 seq=51 op=free ppn=0x80548 used=2 total=31424
+@EV frame t=58344 seq=52 op=free ppn=0x80547 used=1 total=31424
+@EV frame t=58573 seq=53 op=free ppn=0x80543 used=0 total=31424
+[34m[INFO ] 地址空间自检通过：Framed 映射、跨页拷贝、RAII 整体回收均正确[0m
+[34m[INFO ] 建立内核地址空间（全部恒等映射）：[0m
+@EV frame t=59562 seq=54 op=alloc ppn=0x80543 used=1 total=31424
+@EV frame t=59816 seq=55 op=alloc ppn=0x80547 used=2 total=31424
+@EV frame t=60046 seq=56 op=alloc ppn=0x80548 used=3 total=31424
+@EV frame t=60286 seq=57 op=alloc ppn=0x80549 used=4 total=31424
+@EV frame t=60518 seq=58 op=alloc ppn=0x80540 used=5 total=31424
+@EV frame t=60757 seq=59 op=alloc ppn=0x80545 used=6 total=31424
+@EV frame t=61001 seq=60 op=alloc ppn=0x80546 used=7 total=31424
+@EV frame t=61314 seq=61 op=alloc ppn=0x80542 used=8 total=31424
+@EV frame t=61596 seq=62 op=alloc ppn=0x80541 used=9 total=31424
+@EV frame t=61854 seq=63 op=alloc ppn=0x80544 used=10 total=31424
+@EV frame t=62115 seq=64 op=alloc ppn=0x8054a used=11 total=31424
+@EV frame t=62376 seq=65 op=alloc ppn=0x8054b used=12 total=31424
+@EV frame t=62640 seq=66 op=alloc ppn=0x8054c used=13 total=31424
+@EV frame t=62902 seq=67 op=alloc ppn=0x8054d used=14 total=31424
+@EV frame t=63163 seq=68 op=alloc ppn=0x8054e used=15 total=31424
+@EV frame t=63424 seq=69 op=alloc ppn=0x8054f used=16 total=31424
+@EV frame t=63688 seq=70 op=alloc ppn=0x80550 used=17 total=31424
+@EV frame t=63950 seq=71 op=alloc ppn=0x80551 used=18 total=31424
+@EV frame t=64212 seq=72 op=alloc ppn=0x80552 used=19 total=31424
+@EV frame t=64474 seq=73 op=alloc ppn=0x80553 used=20 total=31424
+@EV frame t=64740 seq=74 op=alloc ppn=0x80554 used=21 total=31424
+@EV frame t=65001 seq=75 op=alloc ppn=0x80555 used=22 total=31424
+@EV frame t=65263 seq=76 op=alloc ppn=0x80556 used=23 total=31424
+@EV frame t=65529 seq=77 op=alloc ppn=0x80557 used=24 total=31424
+@EV frame t=65789 seq=78 op=alloc ppn=0x80558 used=25 total=31424
+@EV frame t=66051 seq=79 op=alloc ppn=0x80559 used=26 total=31424
+@EV frame t=66313 seq=80 op=alloc ppn=0x8055a used=27 total=31424
+@EV frame t=66577 seq=81 op=alloc ppn=0x8055b used=28 total=31424
+@EV frame t=66839 seq=82 op=alloc ppn=0x8055c used=29 total=31424
+@EV frame t=67101 seq=83 op=alloc ppn=0x8055d used=30 total=31424
+@EV frame t=67362 seq=84 op=alloc ppn=0x8055e used=31 total=31424
+@EV frame t=67631 seq=85 op=alloc ppn=0x8055f used=32 total=31424
+@EV frame t=67893 seq=86 op=alloc ppn=0x80560 used=33 total=31424
+@EV frame t=68156 seq=87 op=alloc ppn=0x80561 used=34 total=31424
+@EV frame t=68417 seq=88 op=alloc ppn=0x80562 used=35 total=31424
+@EV frame t=68682 seq=89 op=alloc ppn=0x80563 used=36 total=31424
+@EV frame t=68944 seq=90 op=alloc ppn=0x80564 used=37 total=31424
+@EV frame t=69206 seq=91 op=alloc ppn=0x80565 used=38 total=31424
+@EV frame t=69468 seq=92 op=alloc ppn=0x80566 used=39 total=31424
+@EV frame t=69733 seq=93 op=alloc ppn=0x80567 used=40 total=31424
+@EV frame t=69996 seq=94 op=alloc ppn=0x80568 used=41 total=31424
+@EV frame t=70259 seq=95 op=alloc ppn=0x80569 used=42 total=31424
+@EV frame t=70525 seq=96 op=alloc ppn=0x8056a used=43 total=31424
+@EV frame t=70788 seq=97 op=alloc ppn=0x8056b used=44 total=31424
+@EV frame t=71050 seq=98 op=alloc ppn=0x8056c used=45 total=31424
+@EV frame t=71311 seq=99 op=alloc ppn=0x8056d used=46 total=31424
+@EV frame t=71576 seq=100 op=alloc ppn=0x8056e used=47 total=31424
+@EV frame t=71841 seq=101 op=alloc ppn=0x8056f used=48 total=31424
+@EV frame t=72105 seq=102 op=alloc ppn=0x80570 used=49 total=31424
+@EV frame t=72370 seq=103 op=alloc ppn=0x80571 used=50 total=31424
+@EV frame t=72640 seq=104 op=alloc ppn=0x80572 used=51 total=31424
+@EV frame t=72905 seq=105 op=alloc ppn=0x80573 used=52 total=31424
+@EV frame t=73171 seq=106 op=alloc ppn=0x80574 used=53 total=31424
+@EV frame t=73435 seq=107 op=alloc ppn=0x80575 used=54 total=31424
+@EV frame t=73703 seq=108 op=alloc ppn=0x80576 used=55 total=31424
+@EV frame t=73968 seq=109 op=alloc ppn=0x80577 used=56 total=31424
+@EV frame t=74233 seq=110 op=alloc ppn=0x80578 used=57 total=31424
+@EV frame t=74498 seq=111 op=alloc ppn=0x80579 used=58 total=31424
+@EV frame t=74766 seq=112 op=alloc ppn=0x8057a used=59 total=31424
+@EV frame t=75031 seq=113 op=alloc ppn=0x8057b used=60 total=31424
+@EV frame t=75296 seq=114 op=alloc ppn=0x8057c used=61 total=31424
+@EV frame t=75564 seq=115 op=alloc ppn=0x8057d used=62 total=31424
+@EV frame t=75829 seq=116 op=alloc ppn=0x8057e used=63 total=31424
+@EV frame t=76093 seq=117 op=alloc ppn=0x8057f used=64 total=31424
+@EV frame t=76359 seq=118 op=alloc ppn=0x80580 used=65 total=31424
+@EV frame t=76631 seq=119 op=alloc ppn=0x80581 used=66 total=31424
+@EV frame t=76897 seq=120 op=alloc ppn=0x80582 used=67 total=31424
+@EV frame t=77163 seq=121 op=alloc ppn=0x80583 used=68 total=31424
+@EV frame t=77427 seq=122 op=alloc ppn=0x80584 used=69 total=31424
+@EV frame t=77709 seq=123 op=alloc ppn=0x80585 used=70 total=31424
+@EV frame t=77944 seq=124 op=alloc ppn=0x80586 used=71 total=31424
+[34m[INFO ] 分页已开启：satp = 0x8000000000080543，9 个逻辑段，页表自身占 71 页（SUM 保持关闭）[0m
+[34m[INFO ] virtio-blk：槽位 7（0x10008000），MMIO v2，容量 4096 扇区[0m
+[34m[INFO ] virtio I/O：read=0 write=0；block_cache_stats=CacheStats { hits: 0, misses: 0, evictions: 0 }[0m
+[34m[INFO ] 文件系统已挂载：根目录 37 个文件[0m
+[34m[INFO ] 持久化自检：这是第 7 次启动 —— bootcount 文件已同步[0m
+[34m[INFO ] filesystem block_cache_stats=CacheStats { hits: 7355, misses: 144, evictions: 128 }[0m
+[34m[INFO ] trap 入口已设置：内核态 0x80207034，用户态 0xfffffffffffff000（跳板页）[0m
+[34m[INFO ] 串口输入已切换为中断驱动：UART IRQ 10，256 字节环形缓冲区[0m
+[34m[INFO ] 时钟中断已开启：时间片 10 ms（内核自身不可抢占）[0m
+@EV memory t=96309 seq=125 phase=baseline used=71
+[34m[INFO ] 堆基线：2112 B（FS 挂载对象常驻，块缓存已清空）[0m
+@EV frame t=101794 seq=126 op=alloc ppn=0x80587 used=72 total=31424
+@EV frame t=102131 seq=127 op=alloc ppn=0x80588 used=73 total=31424
+@EV frame t=102454 seq=128 op=alloc ppn=0x80589 used=74 total=31424
+@EV frame t=102876 seq=129 op=alloc ppn=0x8058a used=75 total=31424
+@EV frame t=103143 seq=130 op=alloc ppn=0x8058b used=76 total=31424
+@EV frame t=103356 seq=131 op=alloc ppn=0x8058c used=77 total=31424
+@EV frame t=103594 seq=132 op=alloc ppn=0x8058d used=78 total=31424
+@EV frame t=103909 seq=133 op=alloc ppn=0x8058e used=79 total=31424
+@EV frame t=104296 seq=134 op=alloc ppn=0x8058f used=80 total=31424
+@EV frame t=104511 seq=135 op=alloc ppn=0x80590 used=81 total=31424
+@EV frame t=104756 seq=136 op=alloc ppn=0x80591 used=82 total=31424
+@EV frame t=104968 seq=137 op=alloc ppn=0x80592 used=83 total=31424
+@EV frame t=105188 seq=138 op=alloc ppn=0x80593 used=84 total=31424
+@EV frame t=105505 seq=139 op=alloc ppn=0x80594 used=85 total=31424
+@EV frame t=105723 seq=140 op=alloc ppn=0x80595 used=86 total=31424
+@EV frame t=105934 seq=141 op=alloc ppn=0x80596 used=87 total=31424
+@EV frame t=106144 seq=142 op=alloc ppn=0x80597 used=88 total=31424
+@EV frame t=106388 seq=143 op=alloc ppn=0x80598 used=89 total=31424
+@EV frame t=106632 seq=144 op=alloc ppn=0x80599 used=90 total=31424
+@EV frame t=106872 seq=145 op=alloc ppn=0x8059a used=91 total=31424
+@EV frame t=107113 seq=146 op=alloc ppn=0x8059b used=92 total=31424
+[34m[INFO ] initproc 已创建，pid = 0[0m
+@EV new t=107713 seq=147 pid=0 ppid=-1
+@EV layout t=107953 seq=148 pid=0 phase=begin reason=init
+@EV area t=108333 seq=149 pid=0 snapshot=148 vpn=0x10 pages=3 ppn=0x8058a perm=R-XU role=load
+@EV area t=108767 seq=150 pid=0 snapshot=148 vpn=0x13 pages=2 ppn=0x8058f perm=R--U role=load
+@EV area t=109116 seq=151 pid=0 snapshot=148 vpn=0x16 pages=2 ppn=0x80591 perm=RW-U role=stack
+@EV area t=109500 seq=152 pid=0 snapshot=148 vpn=0x7fffffe pages=1 ppn=0x80593 perm=RW-- role=trapcontext
+@EV area t=109902 seq=153 pid=0 snapshot=148 vpn=0x15 pages=1 perm=---- role=guard
+@EV area t=110272 seq=154 pid=0 snapshot=148 vpn=0x7ffffff pages=1 ppn=0x80201 perm=R-X- role=trampoline
+@EV layout t=110699 seq=155 pid=0 snapshot=148 phase=end
+@EV sched t=111078 seq=156 pid=0
+@EV desched t=111534 seq=157 pid=0 reason=preempt
+@EV sched t=111768 seq=158 pid=0
+@EV sys t=112059 seq=159 pid=0 id=172 phase=enter
+[34m[INFO ] 进程上下文 DMA 自检通过：sp=0xffffffffffffd6f0，栈缓冲读写，经静态 bounce buffer[0m
+[34m[INFO ] virtio I/O：read=240 write=3；block_cache_stats=CacheStats { hits: 0, misses: 0, evictions: 0 }[0m
+@EV sys t=113907 seq=160 pid=0 id=172 phase=return span=159 ret=0
+@EV sys t=114720 seq=161 pid=0 id=64 phase=enter
+[initproc] 我是 pid 0，整个用户态世界从我开始。
+@EV sys t=115675 seq=162 pid=0 id=64 phase=return span=161 ret=63
+@EV sys t=116026 seq=163 pid=0 id=220 phase=enter
+@EV frame t=116261 seq=164 op=alloc ppn=0x8059c used=93 total=31424
+@EV frame t=116485 seq=165 op=alloc ppn=0x8059d used=94 total=31424
+@EV frame t=116713 seq=166 op=alloc ppn=0x8059e used=95 total=31424
+@EV frame t=116945 seq=167 op=alloc ppn=0x8059f used=96 total=31424
+@EV frame t=117160 seq=168 op=alloc ppn=0x805a0 used=97 total=31424
+@EV frame t=117370 seq=169 op=alloc ppn=0x805a1 used=98 total=31424
+@EV frame t=117588 seq=170 op=alloc ppn=0x805a2 used=99 total=31424
+@EV frame t=117800 seq=171 op=alloc ppn=0x805a3 used=100 total=31424
+@EV frame t=118080 seq=172 op=alloc ppn=0x805a4 used=101 total=31424
+@EV frame t=118299 seq=173 op=alloc ppn=0x805a5 used=102 total=31424
+@EV frame t=118519 seq=174 op=alloc ppn=0x805a6 used=103 total=31424
+@EV frame t=118733 seq=175 op=alloc ppn=0x805a7 used=104 total=31424
+@EV frame t=118948 seq=176 op=alloc ppn=0x805a8 used=105 total=31424
+@EV frame t=119221 seq=177 op=alloc ppn=0x805a9 used=106 total=31424
+@EV frame t=119437 seq=178 op=alloc ppn=0x805aa used=107 total=31424
+@EV frame t=119654 seq=179 op=alloc ppn=0x805ab used=108 total=31424
+@EV frame t=119867 seq=180 op=alloc ppn=0x805ac used=109 total=31424
+@EV frame t=120081 seq=181 op=alloc ppn=0x805ad used=110 total=31424
+@EV frame t=120294 seq=182 op=alloc ppn=0x805ae used=111 total=31424
+@EV frame t=120507 seq=183 op=alloc ppn=0x805af used=112 total=31424
+@EV frame t=120723 seq=184 op=alloc ppn=0x805b0 used=113 total=31424
+@EV new t=121101 seq=185 pid=1 ppid=0
+@EV layout t=121274 seq=186 pid=1 phase=begin reason=fork
+@EV area t=121458 seq=187 pid=1 snapshot=186 vpn=0x10 pages=3 ppn=0x8059f perm=R-XU role=load
+@EV area t=121812 seq=188 pid=1 snapshot=186 vpn=0x13 pages=2 ppn=0x805a4 perm=R--U role=load
+@EV area t=122149 seq=189 pid=1 snapshot=186 vpn=0x16 pages=2 ppn=0x805a6 perm=RW-U role=stack
+@EV area t=122489 seq=190 pid=1 snapshot=186 vpn=0x7fffffe pages=1 ppn=0x805a8 perm=RW-- role=trapcontext
+@EV area t=122875 seq=191 pid=1 snapshot=186 vpn=0x15 pages=1 perm=---- role=guard
+@EV area t=123172 seq=192 pid=1 snapshot=186 vpn=0x7ffffff pages=1 ppn=0x80201 perm=R-X- role=trampoline
+@EV layout t=123550 seq=193 pid=1 snapshot=186 phase=end
+@EV sys t=123803 seq=194 pid=0 id=220 phase=return span=163 ret=1
+@EV desched t=124242 seq=195 pid=0 reason=preempt
+@EV sched t=124419 seq=196 pid=1
+@EV sys t=125274 seq=197 pid=1 id=221 phase=enter
+@EV frame t=129665 seq=198 op=alloc ppn=0x805b1 used=114 total=31424
+@EV frame t=129890 seq=199 op=alloc ppn=0x805b2 used=115 total=31424
+@EV frame t=130108 seq=200 op=alloc ppn=0x805b3 used=116 total=31424
+@EV frame t=130325 seq=201 op=alloc ppn=0x805b4 used=117 total=31424
+@EV frame t=130548 seq=202 op=alloc ppn=0x805b5 used=118 total=31424
+@EV frame t=130764 seq=203 op=alloc ppn=0x805b6 used=119 total=31424
+@EV frame t=130981 seq=204 op=alloc ppn=0x805b7 used=120 total=31424
+@EV frame t=131198 seq=205 op=alloc ppn=0x805b8 used=121 total=31424
+@EV frame t=131414 seq=206 op=alloc ppn=0x805b9 used=122 total=31424
+@EV frame t=131639 seq=207 op=alloc ppn=0x805ba used=123 total=31424
+@EV frame t=131855 seq=208 op=alloc ppn=0x805bb used=124 total=31424
+@EV frame t=132074 seq=209 op=alloc ppn=0x805bc used=125 total=31424
+@EV frame t=132290 seq=210 op=alloc ppn=0x805bd used=126 total=31424
+@EV frame t=132507 seq=211 op=alloc ppn=0x805be used=127 total=31424
+@EV frame t=132823 seq=212 op=free ppn=0x8059c used=126 total=31424
+@EV frame t=133067 seq=213 op=free ppn=0x8059d used=125 total=31424
+@EV frame t=133282 seq=214 op=free ppn=0x8059e used=124 total=31424
+@EV frame t=133493 seq=215 op=free ppn=0x805a0 used=123 total=31424
+@EV frame t=133709 seq=216 op=free ppn=0x805a1 used=122 total=31424
+@EV frame t=134059 seq=217 op=free ppn=0x8059f used=121 total=31424
+@EV frame t=134301 seq=218 op=free ppn=0x805a2 used=120 total=31424
+@EV frame t=134548 seq=219 op=free ppn=0x805a3 used=119 total=31424
+@EV frame t=134891 seq=220 op=free ppn=0x805a4 used=118 total=31424
+@EV frame t=135134 seq=221 op=free ppn=0x805a5 used=117 total=31424
+@EV frame t=135384 seq=222 op=free ppn=0x805a6 used=116 total=31424
+@EV frame t=135629 seq=223 op=free ppn=0x805a7 used=115 total=31424
+@EV frame t=135883 seq=224 op=free ppn=0x805a8 used=114 total=31424
+@EV exec t=136303 seq=225 pid=1 name=757365725f7368656c6c
+@EV layout t=136698 seq=226 pid=1 phase=begin reason=exec
+@EV area t=136910 seq=227 pid=1 snapshot=226 vpn=0x10 pages=4 ppn=0x805b4 perm=R-XU role=load
+@EV area t=137247 seq=228 pid=1 snapshot=226 vpn=0x14 pages=2 ppn=0x805ba perm=R--U role=load
+@EV area t=137590 seq=229 pid=1 snapshot=226 vpn=0x17 pages=2 ppn=0x805bc perm=RW-U role=stack
+@EV area t=137930 seq=230 pid=1 snapshot=226 vpn=0x7fffffe pages=1 ppn=0x805be perm=RW-- role=trapcontext
+@EV area t=138308 seq=231 pid=1 snapshot=226 vpn=0x16 pages=1 perm=---- role=guard
+@EV area t=138608 seq=232 pid=1 snapshot=226 vpn=0x7ffffff pages=1 ppn=0x80201 perm=R-X- role=trampoline
+@EV layout t=138982 seq=233 pid=1 snapshot=226 phase=end
+@EV sys t=139345 seq=234 pid=1 id=221 phase=replace span=197 ret=0
+@EV desched t=139893 seq=235 pid=1 reason=preempt
+@EV sched t=140067 seq=236 pid=0
+@EV sys t=140625 seq=237 pid=0 id=64 phase=enter
+[initproc] shell 已启动，pid = 1
+@EV sys t=141004 seq=238 pid=0 id=64 phase=return span=237 ret=37
+@EV sys t=141273 seq=239 pid=0 id=260 phase=enter
+@EV block t=141669 seq=240 pid=0 reason=child
+@EV sched t=141876 seq=241 pid=1
+@EV sys t=143028 seq=242 pid=1 id=64 phase=enter
+
+@EV sys t=143201 seq=243 pid=1 id=64 phase=return span=242 ret=1
+@EV sys t=143486 seq=244 pid=1 id=64 phase=enter
+CCNUOS shell —— 输入程序名回车执行，输入 help 看有哪些程序，exit 退出
+@EV sys t=143927 seq=245 pid=1 id=64 phase=return span=244 ret=95
+@EV sys t=144190 seq=246 pid=1 id=64 phase=enter
+ccnuos> @EV sys t=144372 seq=247 pid=1 id=64 phase=return span=246 ret=8
+@EV sys t=144662 seq=248 pid=1 id=63 phase=enter
+@EV block t=144972 seq=249 pid=1 reason=io
+@EV idle t=145176 seq=250 reason=io
+@EV wake t=150797 seq=251 pid=1
+@EV sched t=151024 seq=252 pid=1
+@EV sys t=151205 seq=253 pid=1 id=63 phase=return span=248 ret=1
+@EV sys t=151598 seq=254 pid=1 id=64 phase=enter
+1@EV sys t=151772 seq=255 pid=1 id=64 phase=return span=254 ret=1
+@EV sys t=152030 seq=256 pid=1 id=63 phase=enter
+@EV sys t=152196 seq=257 pid=1 id=63 phase=return span=256 ret=1
+@EV sys t=152451 seq=258 pid=1 id=64 phase=enter
+9@EV sys t=152633 seq=259 pid=1 id=64 phase=return span=258 ret=1
+@EV sys t=152884 seq=260 pid=1 id=63 phase=enter
+@EV sys t=153048 seq=261 pid=1 id=63 phase=return span=260 ret=1
+@EV sys t=153299 seq=262 pid=1 id=64 phase=enter
+p@EV sys t=153466 seq=263 pid=1 id=64 phase=return span=262 ret=1
+@EV sys t=153721 seq=264 pid=1 id=63 phase=enter
+@EV sys t=153885 seq=265 pid=1 id=63 phase=return span=264 ret=1
+@EV sys t=154136 seq=266 pid=1 id=64 phase=enter
+h@EV sys t=154303 seq=267 pid=1 id=64 phase=return span=266 ret=1
+@EV sys t=154556 seq=268 pid=1 id=63 phase=enter
+@EV sys t=154719 seq=269 pid=1 id=63 phase=return span=268 ret=1
+@EV sys t=154970 seq=270 pid=1 id=64 phase=enter
+i@EV sys t=155134 seq=271 pid=1 id=64 phase=return span=270 ret=1
+@EV sys t=155379 seq=272 pid=1 id=63 phase=enter
+@EV sys t=155541 seq=273 pid=1 id=63 phase=return span=272 ret=1
+@EV sys t=155789 seq=274 pid=1 id=64 phase=enter
+l@EV sys t=155952 seq=275 pid=1 id=64 phase=return span=274 ret=1
+@EV sys t=156197 seq=276 pid=1 id=63 phase=enter
+@EV sys t=156356 seq=277 pid=1 id=63 phase=return span=276 ret=1
+@EV sys t=156606 seq=278 pid=1 id=64 phase=enter
+o@EV sys t=156771 seq=279 pid=1 id=64 phase=return span=278 ret=1
+@EV sys t=157015 seq=280 pid=1 id=63 phase=enter
+@EV sys t=157173 seq=281 pid=1 id=63 phase=return span=280 ret=1
+@EV sys t=157419 seq=282 pid=1 id=64 phase=enter
+s@EV sys t=157587 seq=283 pid=1 id=64 phase=return span=282 ret=1
+@EV sys t=157830 seq=284 pid=1 id=63 phase=enter
+@EV sys t=157989 seq=285 pid=1 id=63 phase=return span=284 ret=1
+@EV sys t=158234 seq=286 pid=1 id=64 phase=enter
+o@EV sys t=158398 seq=287 pid=1 id=64 phase=return span=286 ret=1
+@EV sys t=158646 seq=288 pid=1 id=63 phase=enter
+@EV sys t=158804 seq=289 pid=1 id=63 phase=return span=288 ret=1
+@EV sys t=159049 seq=290 pid=1 id=64 phase=enter
+p@EV sys t=159212 seq=291 pid=1 id=64 phase=return span=290 ret=1
+@EV sys t=159457 seq=292 pid=1 id=63 phase=enter
+@EV sys t=159620 seq=293 pid=1 id=63 phase=return span=292 ret=1
+@EV sys t=159865 seq=294 pid=1 id=64 phase=enter
+h@EV sys t=160029 seq=295 pid=1 id=64 phase=return span=294 ret=1
+@EV sys t=160272 seq=296 pid=1 id=63 phase=enter
+@EV sys t=160430 seq=297 pid=1 id=63 phase=return span=296 ret=1
+@EV desched t=160712 seq=298 pid=1 reason=preempt
+@EV sched t=160872 seq=299 pid=1
+@EV sys t=161028 seq=300 pid=1 id=64 phase=enter
+e@EV sys t=161193 seq=301 pid=1 id=64 phase=return span=300 ret=1
+@EV sys t=161438 seq=302 pid=1 id=63 phase=enter
+@EV sys t=161601 seq=303 pid=1 id=63 phase=return span=302 ret=1
+@EV sys t=161848 seq=304 pid=1 id=64 phase=enter
+r@EV sys t=162012 seq=305 pid=1 id=64 phase=return span=304 ret=1
+@EV sys t=162255 seq=306 pid=1 id=63 phase=enter
+@EV sys t=162415 seq=307 pid=1 id=63 phase=return span=306 ret=1
+@EV sys t=162665 seq=308 pid=1 id=64 phase=enter
+s@EV sys t=162830 seq=309 pid=1 id=64 phase=return span=308 ret=1
+@EV sys t=163074 seq=310 pid=1 id=63 phase=enter
+@EV sys t=163233 seq=311 pid=1 id=63 phase=return span=310 ret=1
+@EV sys t=163493 seq=312 pid=1 id=64 phase=enter
+
+@EV sys t=163662 seq=313 pid=1 id=64 phase=return span=312 ret=1
+@EV sys t=164380 seq=314 pid=1 id=220 phase=enter
+@EV frame t=164562 seq=315 op=alloc ppn=0x805a8 used=115 total=31424
+@EV frame t=164781 seq=316 op=alloc ppn=0x805a7 used=116 total=31424
+@EV frame t=164998 seq=317 op=alloc ppn=0x805a6 used=117 total=31424
+@EV frame t=165215 seq=318 op=alloc ppn=0x805a5 used=118 total=31424
+@EV frame t=165421 seq=319 op=alloc ppn=0x805a4 used=119 total=31424
+@EV frame t=165671 seq=320 op=alloc ppn=0x805a3 used=120 total=31424
+@EV frame t=165880 seq=321 op=alloc ppn=0x805a2 used=121 total=31424
+@EV frame t=166097 seq=322 op=alloc ppn=0x8059f used=122 total=31424
+@EV frame t=166303 seq=323 op=alloc ppn=0x805a1 used=123 total=31424
+@EV frame t=166514 seq=324 op=alloc ppn=0x805a0 used=124 total=31424
+@EV frame t=166724 seq=325 op=alloc ppn=0x8059e used=125 total=31424
+@EV frame t=166930 seq=326 op=alloc ppn=0x8059d used=126 total=31424
+@EV frame t=167133 seq=327 op=alloc ppn=0x8059c used=127 total=31424
+@EV frame t=167340 seq=328 op=alloc ppn=0x805bf used=128 total=31424
+@EV frame t=167554 seq=329 op=alloc ppn=0x805c0 used=129 total=31424
+@EV frame t=167757 seq=330 op=alloc ppn=0x805c1 used=130 total=31424
+@EV frame t=167958 seq=331 op=alloc ppn=0x805c2 used=131 total=31424
+@EV frame t=168160 seq=332 op=alloc ppn=0x805c3 used=132 total=31424
+@EV frame t=168362 seq=333 op=alloc ppn=0x805c4 used=133 total=31424
+@EV frame t=168567 seq=334 op=alloc ppn=0x805c5 used=134 total=31424
+@EV frame t=168768 seq=335 op=alloc ppn=0x805c6 used=135 total=31424
+@EV frame t=168970 seq=336 op=alloc ppn=0x805c7 used=136 total=31424
+@EV new t=169174 seq=337 pid=2 ppid=1
+@EV layout t=169289 seq=338 pid=2 phase=begin reason=fork
+@EV area t=169462 seq=339 pid=2 snapshot=338 vpn=0x10 pages=4 ppn=0x805a5 perm=R-XU role=load
+@EV area t=169742 seq=340 pid=2 snapshot=338 vpn=0x14 pages=2 ppn=0x805a0 perm=R--U role=load
+@EV area t=170019 seq=341 pid=2 snapshot=338 vpn=0x17 pages=2 ppn=0x8059d perm=RW-U role=stack
+@EV area t=170298 seq=342 pid=2 snapshot=338 vpn=0x7fffffe pages=1 ppn=0x805bf perm=RW-- role=trapcontext
+@EV area t=170612 seq=343 pid=2 snapshot=338 vpn=0x16 pages=1 perm=---- role=guard
+@EV area t=170887 seq=344 pid=2 snapshot=338 vpn=0x7ffffff pages=1 ppn=0x80201 perm=R-X- role=trampoline
+@EV layout t=171243 seq=345 pid=2 snapshot=338 phase=end
+@EV sys t=171438 seq=346 pid=1 id=220 phase=return span=314 ret=2
+@EV desched t=171728 seq=347 pid=1 reason=preempt
+@EV sched t=171894 seq=348 pid=2
+@EV sys t=172486 seq=349 pid=2 id=221 phase=enter
+@EV frame t=176231 seq=350 op=alloc ppn=0x805c8 used=137 total=31424
+@EV frame t=176439 seq=351 op=alloc ppn=0x805c9 used=138 total=31424
+@EV frame t=176651 seq=352 op=alloc ppn=0x805ca used=139 total=31424
+@EV frame t=176855 seq=353 op=alloc ppn=0x805cb used=140 total=31424
+@EV frame t=177058 seq=354 op=alloc ppn=0x805cc used=141 total=31424
+@EV frame t=177260 seq=355 op=alloc ppn=0x805cd used=142 total=31424
+@EV frame t=177463 seq=356 op=alloc ppn=0x805ce used=143 total=31424
+@EV frame t=177675 seq=357 op=alloc ppn=0x805cf used=144 total=31424
+@EV frame t=177882 seq=358 op=alloc ppn=0x805d0 used=145 total=31424
+@EV frame t=178084 seq=359 op=alloc ppn=0x805d1 used=146 total=31424
+@EV frame t=178288 seq=360 op=alloc ppn=0x805d2 used=147 total=31424
+@EV frame t=178491 seq=361 op=alloc ppn=0x805d3 used=148 total=31424
+@EV frame t=178698 seq=362 op=alloc ppn=0x805d4 used=149 total=31424
+@EV frame t=178901 seq=363 op=free ppn=0x805a8 used=148 total=31424
+@EV frame t=179099 seq=364 op=free ppn=0x805a7 used=147 total=31424
+@EV frame t=179297 seq=365 op=free ppn=0x805a6 used=146 total=31424
+@EV frame t=179498 seq=366 op=free ppn=0x805a4 used=145 total=31424
+@EV frame t=179699 seq=367 op=free ppn=0x805a3 used=144 total=31424
+@EV frame t=179911 seq=368 op=free ppn=0x805a5 used=143 total=31424
+@EV frame t=180111 seq=369 op=free ppn=0x805a2 used=142 total=31424
+@EV frame t=180309 seq=370 op=free ppn=0x8059f used=141 total=31424
+@EV frame t=180508 seq=371 op=free ppn=0x805a1 used=140 total=31424
+@EV frame t=180711 seq=372 op=free ppn=0x805a0 used=139 total=31424
+@EV frame t=180909 seq=373 op=free ppn=0x8059e used=138 total=31424
+@EV frame t=181107 seq=374 op=free ppn=0x8059d used=137 total=31424
+@EV frame t=181305 seq=375 op=free ppn=0x8059c used=136 total=31424
+@EV frame t=181503 seq=376 op=free ppn=0x805bf used=135 total=31424
+@EV exec t=181706 seq=377 pid=2 name=31397068696c6f736f7068657273
+@EV layout t=181942 seq=378 pid=2 phase=begin reason=exec
+@EV area t=182141 seq=379 pid=2 snapshot=378 vpn=0x10 pages=3 ppn=0x805cb perm=R-XU role=load
+@EV area t=182463 seq=380 pid=2 snapshot=378 vpn=0x13 pages=2 ppn=0x805d0 perm=R--U role=load
+@EV area t=182789 seq=381 pid=2 snapshot=378 vpn=0x16 pages=2 ppn=0x805d2 perm=RW-U role=stack
+@EV area t=183115 seq=382 pid=2 snapshot=378 vpn=0x7fffffe pages=1 ppn=0x805d4 perm=RW-- role=trapcontext
+@EV area t=183478 seq=383 pid=2 snapshot=378 vpn=0x15 pages=1 perm=---- role=guard
+@EV area t=183765 seq=384 pid=2 snapshot=378 vpn=0x7ffffff pages=1 ppn=0x80201 perm=R-X- role=trampoline
+@EV layout t=184123 seq=385 pid=2 snapshot=378 phase=end
+@EV sys t=184319 seq=386 pid=2 id=221 phase=replace span=349 ret=0
+@EV desched t=184615 seq=387 pid=2 reason=preempt
+@EV sched t=184776 seq=388 pid=1
+@EV sys t=184949 seq=389 pid=1 id=260 phase=enter
+@EV block t=185143 seq=390 pid=1 reason=child
+@EV sched t=185282 seq=391 pid=2
+@EV sys t=185572 seq=392 pid=2 id=1010 phase=enter
+@EV sys t=185805 seq=393 pid=2 id=1010 phase=return span=392 ret=0
+@EV sys t=186066 seq=394 pid=2 id=1010 phase=enter
+@EV sys t=186231 seq=395 pid=2 id=1010 phase=return span=394 ret=1
+@EV sys t=186491 seq=396 pid=2 id=1010 phase=enter
+@EV sys t=186659 seq=397 pid=2 id=1010 phase=return span=396 ret=2
+@EV sys t=186919 seq=398 pid=2 id=1010 phase=enter
+@EV sys t=187081 seq=399 pid=2 id=1010 phase=return span=398 ret=3
+@EV sys t=187338 seq=400 pid=2 id=1010 phase=enter
+@EV sys t=187500 seq=401 pid=2 id=1010 phase=return span=400 ret=4
+@EV sys t=187772 seq=402 pid=2 id=1040 phase=enter
+@EV sys t=188110 seq=403 pid=2 id=1040 phase=return span=402 ret=0
+@EV sys t=188374 seq=404 pid=2 id=220 phase=enter
+@EV frame t=188540 seq=405 op=alloc ppn=0x805bf used=136 total=31424
+@EV frame t=188747 seq=406 op=alloc ppn=0x8059c used=137 total=31424
+@EV frame t=188951 seq=407 op=alloc ppn=0x8059d used=138 total=31424
+@EV frame t=189154 seq=408 op=alloc ppn=0x8059e used=139 total=31424
+@EV frame t=189358 seq=409 op=alloc ppn=0x805a0 used=140 total=31424
+@EV frame t=189638 seq=410 op=alloc ppn=0x805a1 used=141 total=31424
+@EV frame t=189847 seq=411 op=alloc ppn=0x8059f used=142 total=31424
+@EV frame t=190066 seq=412 op=alloc ppn=0x805a2 used=143 total=31424
+@EV frame t=190331 seq=413 op=alloc ppn=0x805a5 used=144 total=31424
+@EV frame t=190542 seq=414 op=alloc ppn=0x805a3 used=145 total=31424
+@EV frame t=190750 seq=415 op=alloc ppn=0x805a4 used=146 total=31424
+@EV frame t=190953 seq=416 op=alloc ppn=0x805a6 used=147 total=31424
+@EV frame t=191158 seq=417 op=alloc ppn=0x805a7 used=148 total=31424
+@EV frame t=191364 seq=418 op=alloc ppn=0x805a8 used=149 total=31424
+@EV frame t=191571 seq=419 op=alloc ppn=0x805d5 used=150 total=31424
+@EV frame t=191774 seq=420 op=alloc ppn=0x805d6 used=151 total=31424
+@EV frame t=191976 seq=421 op=alloc ppn=0x805d7 used=152 total=31424
+@EV frame t=192179 seq=422 op=alloc ppn=0x805d8 used=153 total=31424
+@EV frame t=192381 seq=423 op=alloc ppn=0x805d9 used=154 total=31424
+@EV frame t=192588 seq=424 op=alloc ppn=0x805da used=155 total=31424
+@EV frame t=192790 seq=425 op=alloc ppn=0x805db used=156 total=31424
+@EV new t=192993 seq=426 pid=3 ppid=2
+@EV layout t=193106 seq=427 pid=3 phase=begin reason=fork
+@EV area t=193277 seq=428 pid=3 snapshot=427 vpn=0x10 pages=3 ppn=0x8059e perm=R-XU role=load
+@EV area t=193557 seq=429 pid=3 snapshot=427 vpn=0x13 pages=2 ppn=0x805a5 perm=R--U role=load
+@EV area t=193832 seq=430 pid=3 snapshot=427 vpn=0x16 pages=2 ppn=0x805a4 perm=RW-U role=stack
+@EV area t=194111 seq=431 pid=3 snapshot=427 vpn=0x7fffffe pages=1 ppn=0x805a7 perm=RW-- role=trapcontext
+@EV area t=194420 seq=432 pid=3 snapshot=427 vpn=0x15 pages=1 perm=---- role=guard
+@EV area t=194683 seq=433 pid=3 snapshot=427 vpn=0x7ffffff pages=1 ppn=0x80201 perm=R-X- role=trampoline
+@EV layout t=195043 seq=434 pid=3 snapshot=427 phase=end
+@EV sys t=195241 seq=435 pid=2 id=220 phase=return span=404 ret=3
+@EV desched t=195533 seq=436 pid=2 reason=preempt
+@EV sched t=195694 seq=437 pid=3
+@EV sys t=195991 seq=438 pid=3 id=1011 phase=enter
+@EV sys t=196220 seq=439 pid=3 id=1011 phase=return span=438 ret=0
+@EV sys t=196484 seq=440 pid=3 id=124 phase=enter
+@EV desched t=196661 seq=441 pid=3 reason=yield
+@EV sched t=196805 seq=442 pid=2
+@EV sys t=196969 seq=443 pid=2 id=220 phase=enter
+@EV frame t=197129 seq=444 op=alloc ppn=0x805dc used=157 total=31424
+@EV frame t=197334 seq=445 op=alloc ppn=0x805dd used=158 total=31424
+@EV frame t=197545 seq=446 op=alloc ppn=0x805de used=159 total=31424
+@EV frame t=197746 seq=447 op=alloc ppn=0x805df used=160 total=31424
+@EV frame t=197948 seq=448 op=alloc ppn=0x805e0 used=161 total=31424
+@EV frame t=198148 seq=449 op=alloc ppn=0x805e1 used=162 total=31424
+@EV frame t=198350 seq=450 op=alloc ppn=0x805e2 used=163 total=31424
+@EV frame t=198556 seq=451 op=alloc ppn=0x805e3 used=164 total=31424
+@EV frame t=198764 seq=452 op=alloc ppn=0x805e4 used=165 total=31424
+@EV frame t=198966 seq=453 op=alloc ppn=0x805e5 used=166 total=31424
+@EV frame t=199169 seq=454 op=alloc ppn=0x805e6 used=167 total=31424
+@EV frame t=199371 seq=455 op=alloc ppn=0x805e7 used=168 total=31424
+@EV frame t=199578 seq=456 op=alloc ppn=0x805e8 used=169 total=31424
+@EV frame t=199782 seq=457 op=alloc ppn=0x805e9 used=170 total=31424
+@EV frame t=199984 seq=458 op=alloc ppn=0x805ea used=171 total=31424
+@EV frame t=200186 seq=459 op=alloc ppn=0x805eb used=172 total=31424
+@EV frame t=200387 seq=460 op=alloc ppn=0x805ec used=173 total=31424
+@EV frame t=200600 seq=461 op=alloc ppn=0x805ed used=174 total=31424
+@EV frame t=200801 seq=462 op=alloc ppn=0x805ee used=175 total=31424
+@EV frame t=201003 seq=463 op=alloc ppn=0x805ef used=176 total=31424
+@EV frame t=201205 seq=464 op=alloc ppn=0x805f0 used=177 total=31424
+@EV new t=201407 seq=465 pid=4 ppid=2
+@EV layout t=201522 seq=466 pid=4 phase=begin reason=fork
+@EV area t=201696 seq=467 pid=4 snapshot=466 vpn=0x10 pages=3 ppn=0x805df perm=R-XU role=load
+@EV area t=201974 seq=468 pid=4 snapshot=466 vpn=0x13 pages=2 ppn=0x805e4 perm=R--U role=load
+@EV area t=202251 seq=469 pid=4 snapshot=466 vpn=0x16 pages=2 ppn=0x805e6 perm=RW-U role=stack
+@EV area t=202535 seq=470 pid=4 snapshot=466 vpn=0x7fffffe pages=1 ppn=0x805e8 perm=RW-- role=trapcontext
+@EV area t=202847 seq=471 pid=4 snapshot=466 vpn=0x15 pages=1 perm=---- role=guard
+@EV area t=203091 seq=472 pid=4 snapshot=466 vpn=0x7ffffff pages=1 ppn=0x80201 perm=R-X- role=trampoline
+@EV layout t=203398 seq=473 pid=4 snapshot=466 phase=end
+@EV sys t=203570 seq=474 pid=2 id=220 phase=return span=443 ret=4
+@EV sys t=203830 seq=475 pid=2 id=220 phase=enter
+@EV frame t=203990 seq=476 op=alloc ppn=0x805f1 used=178 total=31424
+@EV frame t=204195 seq=477 op=alloc ppn=0x805f2 used=179 total=31424
+@EV frame t=204399 seq=478 op=alloc ppn=0x805f3 used=180 total=31424
+@EV frame t=204608 seq=479 op=alloc ppn=0x805f4 used=181 total=31424
+@EV frame t=204813 seq=480 op=alloc ppn=0x805f5 used=182 total=31424
+@EV frame t=205015 seq=481 op=alloc ppn=0x805f6 used=183 total=31424
+@EV frame t=205218 seq=482 op=alloc ppn=0x805f7 used=184 total=31424
+@EV frame t=205420 seq=483 op=alloc ppn=0x805f8 used=185 total=31424
+@EV frame t=205654 seq=484 op=alloc ppn=0x805f9 used=186 total=31424
+@EV frame t=205890 seq=485 op=alloc ppn=0x805fa used=187 total=31424
+@EV frame t=206127 seq=486 op=alloc ppn=0x805fb used=188 total=31424
+@EV frame t=206361 seq=487 op=alloc ppn=0x805fc used=189 total=31424
+@EV frame t=206603 seq=488 op=alloc ppn=0x805fd used=190 total=31424
+@EV frame t=206839 seq=489 op=alloc ppn=0x805fe used=191 total=31424
+@EV frame t=207074 seq=490 op=alloc ppn=0x805ff used=192 total=31424
+@EV frame t=207403 seq=491 op=alloc ppn=0x80600 used=193 total=31424
+@EV frame t=207647 seq=492 op=alloc ppn=0x80601 used=194 total=31424
+@EV frame t=207882 seq=493 op=alloc ppn=0x80602 used=195 total=31424
+@EV frame t=208116 seq=494 op=alloc ppn=0x80603 used=196 total=31424
+@EV frame t=208349 seq=495 op=alloc ppn=0x80604 used=197 total=31424
+@EV frame t=208587 seq=496 op=alloc ppn=0x80605 used=198 total=31424
+@EV new t=208821 seq=497 pid=5 ppid=2
+@EV layout t=208950 seq=498 pid=5 phase=begin reason=fork
+@EV area t=209149 seq=499 pid=5 snapshot=498 vpn=0x10 pages=3 ppn=0x805f4 perm=R-XU role=load
+@EV area t=209470 seq=500 pid=5 snapshot=498 vpn=0x13 pages=2 ppn=0x805f9 perm=R--U role=load
+@EV area t=209794 seq=501 pid=5 snapshot=498 vpn=0x16 pages=2 ppn=0x805fb perm=RW-U role=stack
+@EV area t=210118 seq=502 pid=5 snapshot=498 vpn=0x7fffffe pages=1 ppn=0x805fd perm=RW-- role=trapcontext
+@EV area t=210479 seq=503 pid=5 snapshot=498 vpn=0x15 pages=1 perm=---- role=guard
+@EV area t=210766 seq=504 pid=5 snapshot=498 vpn=0x7ffffff pages=1 ppn=0x80201 perm=R-X- role=trampoline
+@EV layout t=211122 seq=505 pid=5 snapshot=498 phase=end
+@EV sys t=211318 seq=506 pid=2 id=220 phase=return span=475 ret=5
+@EV desched t=211607 seq=507 pid=2 reason=preempt
+@EV sched t=211769 seq=508 pid=3
+@EV sys t=211875 seq=509 pid=3 id=124 phase=return span=440 ret=0
+@EV sys t=212130 seq=510 pid=3 id=1011 phase=enter
+@EV sys t=212292 seq=511 pid=3 id=1011 phase=return span=510 ret=0
+@EV sys t=213195 seq=512 pid=3 id=64 phase=enter
+哲学家 0 第 0 轮：拿到叉子 0 和 1，开吃
+@EV sys t=213539 seq=513 pid=3 id=64 phase=return span=512 ret=54
+@EV sys t=213798 seq=514 pid=3 id=169 phase=enter
+@EV sys t=213964 seq=515 pid=3 id=169 phase=return span=514 ret=213
+@EV sys t=214222 seq=516 pid=3 id=169 phase=enter
+@EV sys t=214379 seq=517 pid=3 id=169 phase=return span=516 ret=214
+@EV sys t=214646 seq=518 pid=3 id=169 phase=enter
+@EV sys t=214803 seq=519 pid=3 id=169 phase=return span=518 ret=214
+@EV sys t=215061 seq=520 pid=3 id=169 phase=enter
+@EV sys t=215218 seq=521 pid=3 id=169 phase=return span=520 ret=215
+@EV sys t=215468 seq=522 pid=3 id=169 phase=enter
+@EV sys t=215628 seq=523 pid=3 id=169 phase=return span=522 ret=215
+@EV sys t=215878 seq=524 pid=3 id=169 phase=enter
+@EV sys t=216035 seq=525 pid=3 id=169 phase=return span=524 ret=216
+@EV sys t=216284 seq=526 pid=3 id=169 phase=enter
+@EV sys t=216439 seq=527 pid=3 id=169 phase=return span=526 ret=216
+@EV sys t=216693 seq=528 pid=3 id=169 phase=enter
+@EV sys t=216849 seq=529 pid=3 id=169 phase=return span=528 ret=216
+@EV sys t=217100 seq=530 pid=3 id=169 phase=enter
+@EV sys t=217255 seq=531 pid=3 id=169 phase=return span=530 ret=217
+@EV sys t=217511 seq=532 pid=3 id=1012 phase=enter
+@EV sys t=217772 seq=533 pid=3 id=1012 phase=return span=532 ret=0
+@EV sys t=218032 seq=534 pid=3 id=1012 phase=enter
+@EV sys t=218194 seq=535 pid=3 id=1012 phase=return span=534 ret=0
+@EV sys t=218451 seq=536 pid=3 id=124 phase=enter
+@EV desched t=218612 seq=537 pid=3 reason=yield
+@EV sched t=218755 seq=538 pid=4
+@EV sys t=219048 seq=539 pid=4 id=1011 phase=enter
+@EV sys t=219210 seq=540 pid=4 id=1011 phase=return span=539 ret=0
+@EV sys t=219472 seq=541 pid=4 id=124 phase=enter
+@EV desched t=219632 seq=542 pid=4 reason=yield
+@EV sched t=219775 seq=543 pid=5
+@EV sys t=220064 seq=544 pid=5 id=1011 phase=enter
+@EV sys t=220225 seq=545 pid=5 id=1011 phase=return span=544 ret=0
+@EV sys t=220486 seq=546 pid=5 id=124 phase=enter
+@EV desched t=220646 seq=547 pid=5 reason=yield
+@EV sched t=220788 seq=548 pid=2
+@EV sys t=220950 seq=549 pid=2 id=220 phase=enter
+@EV frame t=221111 seq=550 op=alloc ppn=0x80606 used=199 total=31424
+@EV frame t=221316 seq=551 op=alloc ppn=0x80607 used=200 total=31424
+@EV frame t=221524 seq=552 op=alloc ppn=0x80608 used=201 total=31424
+@EV frame t=221757 seq=553 op=alloc ppn=0x80609 used=202 total=31424
+@EV frame t=221995 seq=554 op=alloc ppn=0x8060a used=203 total=31424
+@EV frame t=222232 seq=555 op=alloc ppn=0x8060b used=204 total=31424
+@EV frame t=222470 seq=556 op=alloc ppn=0x8060c used=205 total=31424
+@EV frame t=222713 seq=557 op=alloc ppn=0x8060d used=206 total=31424
+@EV frame t=222955 seq=558 op=alloc ppn=0x8060e used=207 total=31424
+@EV frame t=223193 seq=559 op=alloc ppn=0x8060f used=208 total=31424
+@EV frame t=223433 seq=560 op=alloc ppn=0x80610 used=209 total=31424
+@EV frame t=223673 seq=561 op=alloc ppn=0x80611 used=210 total=31424
+@EV frame t=223913 seq=562 op=alloc ppn=0x80612 used=211 total=31424
+@EV frame t=224152 seq=563 op=alloc ppn=0x80613 used=212 total=31424
+@EV frame t=224391 seq=564 op=alloc ppn=0x80614 used=213 total=31424
+@EV frame t=224631 seq=565 op=alloc ppn=0x80615 used=214 total=31424
+@EV frame t=224868 seq=566 op=alloc ppn=0x80616 used=215 total=31424
+@EV frame t=225105 seq=567 op=alloc ppn=0x80617 used=216 total=31424
+@EV frame t=225342 seq=568 op=alloc ppn=0x80618 used=217 total=31424
+@EV frame t=225583 seq=569 op=alloc ppn=0x80619 used=218 total=31424
+@EV frame t=225820 seq=570 op=alloc ppn=0x8061a used=219 total=31424
+@EV new t=226058 seq=571 pid=6 ppid=2
+@EV layout t=226189 seq=572 pid=6 phase=begin reason=fork
+@EV area t=226391 seq=573 pid=6 snapshot=572 vpn=0x10 pages=3 ppn=0x80609 perm=R-XU role=load
+@EV area t=226721 seq=574 pid=6 snapshot=572 vpn=0x13 pages=2 ppn=0x8060e perm=R--U role=load
+@EV area t=227046 seq=575 pid=6 snapshot=572 vpn=0x16 pages=2 ppn=0x80610 perm=RW-U role=stack
+@EV area t=227375 seq=576 pid=6 snapshot=572 vpn=0x7fffffe pages=1 ppn=0x80612 perm=RW-- role=trapcontext
+@EV area t=227746 seq=577 pid=6 snapshot=572 vpn=0x15 pages=1 perm=---- role=guard
+@EV area t=228032 seq=578 pid=6 snapshot=572 vpn=0x7ffffff pages=1 ppn=0x80201 perm=R-X- role=trampoline
+@EV layout t=228394 seq=579 pid=6 snapshot=572 phase=end
+@EV sys t=228596 seq=580 pid=2 id=220 phase=return span=549 ret=6
+@EV desched t=228885 seq=581 pid=2 reason=preempt
+@EV sched t=229077 seq=582 pid=3
+@EV sys t=229179 seq=583 pid=3 id=124 phase=return span=536 ret=0
+@EV sys t=229434 seq=584 pid=3 id=1011 phase=enter
+@EV sys t=229600 seq=585 pid=3 id=1011 phase=return span=584 ret=0
+@EV sys t=229859 seq=586 pid=3 id=124 phase=enter
+@EV desched t=230016 seq=587 pid=3 reason=yield
+@EV sched t=230159 seq=588 pid=4
+@EV sys t=230257 seq=589 pid=4 id=124 phase=return span=541 ret=0
+@EV sys t=230509 seq=590 pid=4 id=1011 phase=enter
+@EV block t=230723 seq=591 pid=4 reason=lock
+@EV sched t=230859 seq=592 pid=5
+@EV sys t=230958 seq=593 pid=5 id=124 phase=return span=546 ret=0
+@EV sys t=231211 seq=594 pid=5 id=1011 phase=enter
+@EV sys t=231371 seq=595 pid=5 id=1011 phase=return span=594 ret=0
+@EV sys t=232368 seq=596 pid=5 id=64 phase=enter
+哲学家 2 第 0 轮：拿到叉子 2 和 3，开吃
+@EV sys t=232696 seq=597 pid=5 id=64 phase=return span=596 ret=54
+@EV sys t=232953 seq=598 pid=5 id=169 phase=enter
+@EV sys t=233111 seq=599 pid=5 id=169 phase=return span=598 ret=233
+@EV sys t=233366 seq=600 pid=5 id=169 phase=enter
+@EV sys t=233526 seq=601 pid=5 id=169 phase=return span=600 ret=233
+@EV sys t=233787 seq=602 pid=5 id=169 phase=enter
+@EV sys t=233943 seq=603 pid=5 id=169 phase=return span=602 ret=233
+@EV sys t=234199 seq=604 pid=5 id=169 phase=enter
+@EV sys t=234355 seq=605 pid=5 id=169 phase=return span=604 ret=234
+@EV sys t=234611 seq=606 pid=5 id=169 phase=enter
+@EV sys t=234766 seq=607 pid=5 id=169 phase=return span=606 ret=234
+@EV sys t=235015 seq=608 pid=5 id=169 phase=enter
+@EV sys t=235170 seq=609 pid=5 id=169 phase=return span=608 ret=235
+@EV sys t=235421 seq=610 pid=5 id=169 phase=enter
+@EV sys t=235579 seq=611 pid=5 id=169 phase=return span=610 ret=235
+@EV sys t=235829 seq=612 pid=5 id=169 phase=enter
+@EV sys t=235984 seq=613 pid=5 id=169 phase=return span=612 ret=235
+@EV sys t=236233 seq=614 pid=5 id=169 phase=enter
+@EV sys t=236390 seq=615 pid=5 id=169 phase=return span=614 ret=236
+@EV sys t=236643 seq=616 pid=5 id=169 phase=enter
+@EV sys t=236798 seq=617 pid=5 id=169 phase=return span=616 ret=236
+@EV sys t=237048 seq=618 pid=5 id=169 phase=enter
+@EV sys t=237204 seq=619 pid=5 id=169 phase=return span=618 ret=237
+@EV sys t=237458 seq=620 pid=5 id=1012 phase=enter
+@EV sys t=237625 seq=621 pid=5 id=1012 phase=return span=620 ret=0
+@EV sys t=237883 seq=622 pid=5 id=1012 phase=enter
+@EV wake t=238079 seq=623 pid=4
+@EV sys t=238178 seq=624 pid=5 id=1012 phase=return span=622 ret=0
+@EV sys t=238436 seq=625 pid=5 id=124 phase=enter
+@EV desched t=238598 seq=626 pid=5 reason=yield
+@EV sched t=238740 seq=627 pid=6
+@EV desched t=239016 seq=628 pid=6 reason=preempt
+@EV sched t=239177 seq=629 pid=2
+@EV sys t=239341 seq=630 pid=2 id=220 phase=enter
+@EV frame t=239500 seq=631 op=alloc ppn=0x8061b used=220 total=31424
+@EV frame t=239710 seq=632 op=alloc ppn=0x8061c used=221 total=31424
+@EV frame t=239914 seq=633 op=alloc ppn=0x8061d used=222 total=31424
+@EV frame t=240116 seq=634 op=alloc ppn=0x8061e used=223 total=31424
+@EV frame t=240319 seq=635 op=alloc ppn=0x8061f used=224 total=31424
+@EV frame t=240524 seq=636 op=alloc ppn=0x80620 used=225 total=31424
+@EV frame t=240727 seq=637 op=alloc ppn=0x80621 used=226 total=31424
+@EV frame t=240931 seq=638 op=alloc ppn=0x80622 used=227 total=31424
+@EV frame t=241139 seq=639 op=alloc ppn=0x80623 used=228 total=31424
+@EV frame t=241341 seq=640 op=alloc ppn=0x80624 used=229 total=31424
+@EV frame t=241551 seq=641 op=alloc ppn=0x80625 used=230 total=31424
+@EV frame t=241753 seq=642 op=alloc ppn=0x80626 used=231 total=31424
+@EV frame t=241959 seq=643 op=alloc ppn=0x80627 used=232 total=31424
+@EV frame t=242163 seq=644 op=alloc ppn=0x80628 used=233 total=31424
+@EV frame t=242367 seq=645 op=alloc ppn=0x80629 used=234 total=31424
+@EV frame t=242573 seq=646 op=alloc ppn=0x8062a used=235 total=31424
+@EV frame t=242775 seq=647 op=alloc ppn=0x8062b used=236 total=31424
+@EV frame t=242977 seq=648 op=alloc ppn=0x8062c used=237 total=31424
+@EV frame t=243178 seq=649 op=alloc ppn=0x8062d used=238 total=31424
+@EV frame t=243380 seq=650 op=alloc ppn=0x8062e used=239 total=31424
+@EV frame t=243585 seq=651 op=alloc ppn=0x8062f used=240 total=31424
+@EV new t=243788 seq=652 pid=7 ppid=2
+@EV layout t=243900 seq=653 pid=7 phase=begin reason=fork
+@EV area t=244072 seq=654 pid=7 snapshot=653 vpn=0x10 pages=3 ppn=0x8061e perm=R-XU role=load
+@EV area t=244350 seq=655 pid=7 snapshot=653 vpn=0x13 pages=2 ppn=0x80623 perm=R--U role=load
+@EV area t=244629 seq=656 pid=7 snapshot=653 vpn=0x16 pages=2 ppn=0x80625 perm=RW-U role=stack
+@EV area t=244909 seq=657 pid=7 snapshot=653 vpn=0x7fffffe pages=1 ppn=0x80627 perm=RW-- role=trapcontext
+@EV area t=245220 seq=658 pid=7 snapshot=653 vpn=0x15 pages=1 perm=---- role=guard
+@EV area t=245464 seq=659 pid=7 snapshot=653 vpn=0x7ffffff pages=1 ppn=0x80201 perm=R-X- role=trampoline
+@EV layout t=245776 seq=660 pid=7 snapshot=653 phase=end
+@EV sys t=245945 seq=661 pid=2 id=220 phase=return span=630 ret=7
+@EV sys t=246191 seq=662 pid=2 id=260 phase=enter
+@EV block t=246366 seq=663 pid=2 reason=child
+@EV sched t=246510 seq=664 pid=3
+@EV sys t=246621 seq=665 pid=3 id=124 phase=return span=586 ret=0
+@EV sys t=246841 seq=666 pid=3 id=1011 phase=enter
+@EV block t=247010 seq=667 pid=3 reason=lock
+@EV sched t=247150 seq=668 pid=4
+@EV sys t=247259 seq=669 pid=4 id=1011 phase=return span=590 ret=0
+@EV sys t=247916 seq=670 pid=4 id=64 phase=enter
+哲学家 1 第 0 轮：拿到叉子 1 和 2，开吃
+@EV sys t=248254 seq=671 pid=4 id=64 phase=return span=670 ret=54
+@EV sys t=248479 seq=672 pid=4 id=169 phase=enter
+@EV sys t=248654 seq=673 pid=4 id=169 phase=return span=672 ret=248
+@EV sys t=248882 seq=674 pid=4 id=169 phase=enter
+@EV sys t=249058 seq=675 pid=4 id=169 phase=return span=674 ret=249
+@EV desched t=249324 seq=676 pid=4 reason=preempt
+@EV sched t=249491 seq=677 pid=5
+@EV sys t=249602 seq=678 pid=5 id=124 phase=return span=625 ret=0
+@EV sys t=249845 seq=679 pid=5 id=1011 phase=enter
+@EV block t=250017 seq=680 pid=5 reason=lock
+@EV sched t=250157 seq=681 pid=6
+@EV sys t=250337 seq=682 pid=6 id=1011 phase=enter
+@EV sys t=250508 seq=683 pid=6 id=1011 phase=return span=682 ret=0
+@EV sys t=250820 seq=684 pid=6 id=124 phase=enter
+@EV desched t=250985 seq=685 pid=6 reason=yield
+@EV sched t=251134 seq=686 pid=7
+@EV sys t=251699 seq=687 pid=7 id=1011 phase=enter
+@EV block t=251874 seq=688 pid=7 reason=lock
+@EV sched t=252015 seq=689 pid=4
+@EV sys t=252551 seq=690 pid=4 id=169 phase=enter
+@EV sys t=252718 seq=691 pid=4 id=169 phase=return span=690 ret=252
+@EV sys t=253698 seq=692 pid=4 id=1012 phase=enter
+@EV wake t=253956 seq=693 pid=5
+@EV sys t=254052 seq=694 pid=4 id=1012 phase=return span=692 ret=0
+@EV sys t=254324 seq=695 pid=4 id=1012 phase=enter
+@EV wake t=254486 seq=696 pid=3
+@EV sys t=254589 seq=697 pid=4 id=1012 phase=return span=695 ret=0
+@EV sys t=254853 seq=698 pid=4 id=124 phase=enter
+@EV desched t=255010 seq=699 pid=4 reason=yield
+@EV sched t=255152 seq=700 pid=6
+@EV sys t=255251 seq=701 pid=6 id=124 phase=return span=684 ret=0
+@EV sys t=255508 seq=702 pid=6 id=1011 phase=enter
+@EV sys t=255674 seq=703 pid=6 id=1011 phase=return span=702 ret=0
+@EV sys t=256938 seq=704 pid=6 id=64 phase=enter
+哲学家 3 第 0 轮：拿到叉子 3 和 4，开吃
+@EV sys t=257261 seq=705 pid=6 id=64 phase=return span=704 ret=54
+@EV sys t=257532 seq=706 pid=6 id=169 phase=enter
+@EV sys t=257689 seq=707 pid=6 id=169 phase=return span=706 ret=257
+@EV sys t=257951 seq=708 pid=6 id=169 phase=enter
+@EV sys t=258106 seq=709 pid=6 id=169 phase=return span=708 ret=258
+@EV sys t=258372 seq=710 pid=6 id=169 phase=enter
+@EV sys t=258532 seq=711 pid=6 id=169 phase=return span=710 ret=258
+@EV sys t=258794 seq=712 pid=6 id=169 phase=enter
+@EV sys t=258950 seq=713 pid=6 id=169 phase=return span=712 ret=258
+@EV sys t=259205 seq=714 pid=6 id=169 phase=enter
+@EV sys t=259374 seq=715 pid=6 id=169 phase=return span=714 ret=259
+@EV desched t=259678 seq=716 pid=6 reason=preempt
+@EV sched t=259838 seq=717 pid=5
+@EV sys t=259937 seq=718 pid=5 id=1011 phase=return span=679 ret=0
+@EV sys t=260202 seq=719 pid=5 id=124 phase=enter
+@EV desched t=260358 seq=720 pid=5 reason=yield
+@EV sched t=260499 seq=721 pid=3
+@EV sys t=260602 seq=722 pid=3 id=1011 phase=return span=666 ret=0
+@EV sys t=260884 seq=723 pid=3 id=64 phase=enter
+哲学家 0 第 1 轮：拿到叉子 0 和 1，开吃
+@EV sys t=261203 seq=724 pid=3 id=64 phase=return span=723 ret=54
+@EV sys t=261459 seq=725 pid=3 id=169 phase=enter
+@EV sys t=261620 seq=726 pid=3 id=169 phase=return span=725 ret=261
+@EV sys t=261880 seq=727 pid=3 id=169 phase=enter
+@EV sys t=262035 seq=728 pid=3 id=169 phase=return span=727 ret=262
+@EV sys t=262300 seq=729 pid=3 id=169 phase=enter
+@EV sys t=262456 seq=730 pid=3 id=169 phase=return span=729 ret=262
+@EV sys t=262722 seq=731 pid=3 id=169 phase=enter
+@EV sys t=262878 seq=732 pid=3 id=169 phase=return span=731 ret=262
+@EV sys t=263134 seq=733 pid=3 id=169 phase=enter
+@EV sys t=263289 seq=734 pid=3 id=169 phase=return span=733 ret=263
+@EV sys t=263550 seq=735 pid=3 id=169 phase=enter
+@EV sys t=263705 seq=736 pid=3 id=169 phase=return span=735 ret=263
+@EV sys t=263961 seq=737 pid=3 id=169 phase=enter
+@EV sys t=264115 seq=738 pid=3 id=169 phase=return span=737 ret=264
+@EV sys t=264371 seq=739 pid=3 id=169 phase=enter
+@EV sys t=264530 seq=740 pid=3 id=169 phase=return span=739 ret=264
+@EV sys t=264786 seq=741 pid=3 id=169 phase=enter
+@EV sys t=264940 seq=742 pid=3 id=169 phase=return span=741 ret=264
+@EV sys t=265197 seq=743 pid=3 id=169 phase=enter
+@EV sys t=265352 seq=744 pid=3 id=169 phase=return span=743 ret=265
+@EV sys t=265615 seq=745 pid=3 id=1012 phase=enter
+@EV sys t=265774 seq=746 pid=3 id=1012 phase=return span=745 ret=0
+@EV sys t=266036 seq=747 pid=3 id=1012 phase=enter
+@EV wake t=266197 seq=748 pid=7
+@EV sys t=266293 seq=749 pid=3 id=1012 phase=return span=747 ret=0
+@EV sys t=266560 seq=750 pid=3 id=124 phase=enter
+@EV desched t=266717 seq=751 pid=3 reason=yield
+@EV sched t=266859 seq=752 pid=4
+@EV sys t=266958 seq=753 pid=4 id=124 phase=return span=698 ret=0
+@EV sys t=267216 seq=754 pid=4 id=1011 phase=enter
+@EV sys t=267377 seq=755 pid=4 id=1011 phase=return span=754 ret=0
+@EV sys t=267647 seq=756 pid=4 id=124 phase=enter
+@EV desched t=267803 seq=757 pid=4 reason=yield
+@EV sched t=267945 seq=758 pid=6
+@EV sys t=268102 seq=759 pid=6 id=169 phase=enter
+@EV sys t=268257 seq=760 pid=6 id=169 phase=return span=759 ret=268
+@EV sys t=268521 seq=761 pid=6 id=1012 phase=enter
+@EV sys t=268681 seq=762 pid=6 id=1012 phase=return span=761 ret=0
+@EV sys t=268943 seq=763 pid=6 id=1012 phase=enter
+@EV sys t=269103 seq=764 pid=6 id=1012 phase=return span=763 ret=0
+@EV sys t=269366 seq=765 pid=6 id=124 phase=enter
+@EV desched t=269526 seq=766 pid=6 reason=yield
+@EV sched t=269668 seq=767 pid=5
+@EV sys t=269788 seq=768 pid=5 id=124 phase=return span=719 ret=0
+@EV desched t=270080 seq=769 pid=5 reason=preempt
+@EV sched t=270239 seq=770 pid=7
+@EV sys t=270338 seq=771 pid=7 id=1011 phase=return span=687 ret=0
+@EV sys t=270612 seq=772 pid=7 id=124 phase=enter
+@EV desched t=270768 seq=773 pid=7 reason=yield
+@EV sched t=270909 seq=774 pid=3
+@EV sys t=271007 seq=775 pid=3 id=124 phase=return span=750 ret=0
+@EV sys t=271263 seq=776 pid=3 id=1011 phase=enter
+@EV block t=271425 seq=777 pid=3 reason=lock
+@EV sched t=271562 seq=778 pid=4
+@EV sys t=271660 seq=779 pid=4 id=124 phase=return span=756 ret=0
+@EV sys t=271915 seq=780 pid=4 id=1011 phase=enter
+@EV block t=272076 seq=781 pid=4 reason=lock
+@EV sched t=272210 seq=782 pid=6
+@EV sys t=272308 seq=783 pid=6 id=124 phase=return span=765 ret=0
+@EV sys t=272568 seq=784 pid=6 id=1011 phase=enter
+@EV sys t=272728 seq=785 pid=6 id=1011 phase=return span=784 ret=0
+@EV sys t=272989 seq=786 pid=6 id=124 phase=enter
+@EV desched t=273144 seq=787 pid=6 reason=yield
+@EV sched t=273285 seq=788 pid=5
+@EV sys t=273445 seq=789 pid=5 id=1011 phase=enter
+@EV block t=273610 seq=790 pid=5 reason=lock
+@EV sched t=273743 seq=791 pid=7
+@EV sys t=273841 seq=792 pid=7 id=124 phase=return span=772 ret=0
+@EV sys t=274098 seq=793 pid=7 id=1011 phase=enter
+@EV sys t=274257 seq=794 pid=7 id=1011 phase=return span=793 ret=0
+@EV sys t=275158 seq=795 pid=7 id=64 phase=enter
+哲学家 4 第 0 轮：拿到叉子 0 和 4，开吃
+@EV sys t=275480 seq=796 pid=7 id=64 phase=return span=795 ret=54
+@EV sys t=275748 seq=797 pid=7 id=169 phase=enter
+@EV sys t=275905 seq=798 pid=7 id=169 phase=return span=797 ret=275
+@EV sys t=276167 seq=799 pid=7 id=169 phase=enter
+@EV sys t=276323 seq=800 pid=7 id=169 phase=return span=799 ret=276
+@EV sys t=276595 seq=801 pid=7 id=169 phase=enter
+@EV sys t=276751 seq=802 pid=7 id=169 phase=return span=801 ret=276
+@EV sys t=277015 seq=803 pid=7 id=169 phase=enter
+@EV sys t=277172 seq=804 pid=7 id=169 phase=return span=803 ret=277
+@EV sys t=277429 seq=805 pid=7 id=169 phase=enter
+@EV sys t=277592 seq=806 pid=7 id=169 phase=return span=805 ret=277
+@EV sys t=277849 seq=807 pid=7 id=169 phase=enter
+@EV sys t=278004 seq=808 pid=7 id=169 phase=return span=807 ret=278
+@EV sys t=278261 seq=809 pid=7 id=169 phase=enter
+@EV sys t=278416 seq=810 pid=7 id=169 phase=return span=809 ret=278
+@EV sys t=278678 seq=811 pid=7 id=169 phase=enter
+@EV sys t=278833 seq=812 pid=7 id=169 phase=return span=811 ret=278
+@EV sys t=279089 seq=813 pid=7 id=169 phase=enter
+@EV sys t=279245 seq=814 pid=7 id=169 phase=return span=813 ret=279
+@EV sys t=279506 seq=815 pid=7 id=1012 phase=enter
+@EV sys t=279670 seq=816 pid=7 id=1012 phase=return span=815 ret=0
+@EV sys t=279933 seq=817 pid=7 id=1012 phase=enter
+@EV wake t=280102 seq=818 pid=3
+@EV sys t=280215 seq=819 pid=7 id=1012 phase=return span=817 ret=0
+@EV desched t=280511 seq=820 pid=7 reason=preempt
+@EV sched t=280680 seq=821 pid=6
+@EV sys t=280779 seq=822 pid=6 id=124 phase=return span=786 ret=0
+@EV sys t=281037 seq=823 pid=6 id=1011 phase=enter
+@EV sys t=281198 seq=824 pid=6 id=1011 phase=return span=823 ret=0
+@EV sys t=281478 seq=825 pid=6 id=64 phase=enter
+哲学家 3 第 1 轮：拿到叉子 3 和 4，开吃
+@EV sys t=281802 seq=826 pid=6 id=64 phase=return span=825 ret=54
+@EV sys t=282058 seq=827 pid=6 id=169 phase=enter
+@EV sys t=282214 seq=828 pid=6 id=169 phase=return span=827 ret=282
+@EV sys t=282475 seq=829 pid=6 id=169 phase=enter
+@EV sys t=282636 seq=830 pid=6 id=169 phase=return span=829 ret=282
+@EV sys t=282902 seq=831 pid=6 id=169 phase=enter
+@EV sys t=283058 seq=832 pid=6 id=169 phase=return span=831 ret=283
+@EV sys t=283322 seq=833 pid=6 id=169 phase=enter
+@EV sys t=283478 seq=834 pid=6 id=169 phase=return span=833 ret=283
+@EV sys t=283740 seq=835 pid=6 id=169 phase=enter
+@EV sys t=283896 seq=836 pid=6 id=169 phase=return span=835 ret=283
+@EV sys t=284154 seq=837 pid=6 id=169 phase=enter
+@EV sys t=284309 seq=838 pid=6 id=169 phase=return span=837 ret=284
+@EV sys t=284570 seq=839 pid=6 id=169 phase=enter
+@EV sys t=284726 seq=840 pid=6 id=169 phase=return span=839 ret=284
+@EV sys t=284983 seq=841 pid=6 id=169 phase=enter
+@EV sys t=285138 seq=842 pid=6 id=169 phase=return span=841 ret=285
+@EV sys t=285394 seq=843 pid=6 id=169 phase=enter
+@EV sys t=285554 seq=844 pid=6 id=169 phase=return span=843 ret=285
+@EV sys t=285810 seq=845 pid=6 id=169 phase=enter
+@EV sys t=285965 seq=846 pid=6 id=169 phase=return span=845 ret=285
+@EV sys t=286221 seq=847 pid=6 id=169 phase=enter
+@EV sys t=286377 seq=848 pid=6 id=169 phase=return span=847 ret=286
+@EV sys t=286642 seq=849 pid=6 id=1012 phase=enter
+@EV sys t=286801 seq=850 pid=6 id=1012 phase=return span=849 ret=0
+@EV sys t=287063 seq=851 pid=6 id=1012 phase=enter
+@EV wake t=287225 seq=852 pid=5
+@EV sys t=287321 seq=853 pid=6 id=1012 phase=return span=851 ret=0
+@EV sys t=287590 seq=854 pid=6 id=124 phase=enter
+@EV desched t=287747 seq=855 pid=6 reason=yield
+@EV sched t=287889 seq=856 pid=3
+@EV sys t=287988 seq=857 pid=3 id=1011 phase=return span=776 ret=0
+@EV sys t=288251 seq=858 pid=3 id=124 phase=enter
+@EV desched t=288406 seq=859 pid=3 reason=yield
+@EV sched t=288552 seq=860 pid=7
+@EV sys t=288717 seq=861 pid=7 id=124 phase=enter
+@EV desched t=288872 seq=862 pid=7 reason=yield
+@EV sched t=289014 seq=863 pid=5
+@EV sys t=289113 seq=864 pid=5 id=1011 phase=return span=789 ret=0
+@EV sys t=289393 seq=865 pid=5 id=64 phase=enter
+哲学家 2 第 1 轮：拿到叉子 2 和 3，开吃
+@EV sys t=289715 seq=866 pid=5 id=64 phase=return span=865 ret=54
+@EV sys t=289971 seq=867 pid=5 id=169 phase=enter
+@EV sys t=290127 seq=868 pid=5 id=169 phase=return span=867 ret=290
+@EV sys t=290388 seq=869 pid=5 id=169 phase=enter
+@EV sys t=290561 seq=870 pid=5 id=169 phase=return span=869 ret=290
+@EV desched t=290860 seq=871 pid=5 reason=preempt
+@EV sched t=291021 seq=872 pid=6
+@EV sys t=291120 seq=873 pid=6 id=124 phase=return span=854 ret=0
+@EV sys t=291380 seq=874 pid=6 id=1011 phase=enter
+@EV block t=291548 seq=875 pid=6 reason=lock
+@EV sched t=291682 seq=876 pid=3
+@EV sys t=291781 seq=877 pid=3 id=124 phase=return span=858 ret=0
+@EV sys t=292038 seq=878 pid=3 id=1011 phase=enter
+@EV block t=292200 seq=879 pid=3 reason=lock
+@EV sched t=292334 seq=880 pid=7
+@EV sys t=292432 seq=881 pid=7 id=124 phase=return span=861 ret=0
+@EV sys t=292693 seq=882 pid=7 id=1011 phase=enter
+@EV block t=292854 seq=883 pid=7 reason=lock
+@EV sched t=292988 seq=884 pid=5
+@EV sys t=293155 seq=885 pid=5 id=169 phase=enter
+@EV sys t=293311 seq=886 pid=5 id=169 phase=return span=885 ret=293
+@EV sys t=293577 seq=887 pid=5 id=169 phase=enter
+@EV sys t=293732 seq=888 pid=5 id=169 phase=return span=887 ret=293
+@EV sys t=293988 seq=889 pid=5 id=169 phase=enter
+@EV sys t=294142 seq=890 pid=5 id=169 phase=return span=889 ret=294
+@EV sys t=294403 seq=891 pid=5 id=1012 phase=enter
+@EV wake t=294568 seq=892 pid=6
+@EV sys t=294663 seq=893 pid=5 id=1012 phase=return span=891 ret=0
+@EV sys t=294927 seq=894 pid=5 id=1012 phase=enter
+@EV wake t=295088 seq=895 pid=4
+@EV sys t=295185 seq=896 pid=5 id=1012 phase=return span=894 ret=0
+@EV sys t=295448 seq=897 pid=5 id=124 phase=enter
+@EV desched t=295607 seq=898 pid=5 reason=yield
+@EV sched t=295750 seq=899 pid=6
+@EV sys t=295850 seq=900 pid=6 id=1011 phase=return span=874 ret=0
+@EV sys t=296114 seq=901 pid=6 id=124 phase=enter
+@EV desched t=296270 seq=902 pid=6 reason=yield
+@EV sched t=296412 seq=903 pid=4
+@EV sys t=296511 seq=904 pid=4 id=1011 phase=return span=780 ret=0
+@EV sys t=296795 seq=905 pid=4 id=64 phase=enter
+哲学家 1 第 1 轮：拿到叉子 1 和 2，开吃
+@EV sys t=297111 seq=906 pid=4 id=64 phase=return span=905 ret=54
+@EV sys t=297366 seq=907 pid=4 id=169 phase=enter
+@EV sys t=297528 seq=908 pid=4 id=169 phase=return span=907 ret=297
+@EV sys t=297790 seq=909 pid=4 id=169 phase=enter
+@EV sys t=297945 seq=910 pid=4 id=169 phase=return span=909 ret=297
+@EV sys t=298209 seq=911 pid=4 id=169 phase=enter
+@EV sys t=298364 seq=912 pid=4 id=169 phase=return span=911 ret=298
+@EV sys t=298630 seq=913 pid=4 id=169 phase=enter
+@EV sys t=298785 seq=914 pid=4 id=169 phase=return span=913 ret=298
+@EV sys t=299040 seq=915 pid=4 id=169 phase=enter
+@EV sys t=299195 seq=916 pid=4 id=169 phase=return span=915 ret=299
+@EV sys t=299450 seq=917 pid=4 id=169 phase=enter
+@EV sys t=299609 seq=918 pid=4 id=169 phase=return span=917 ret=299
+@EV sys t=299865 seq=919 pid=4 id=169 phase=enter
+@EV sys t=300019 seq=920 pid=4 id=169 phase=return span=919 ret=300
+@EV sys t=300274 seq=921 pid=4 id=169 phase=enter
+@EV sys t=300429 seq=922 pid=4 id=169 phase=return span=921 ret=300
+@EV sys t=300689 seq=923 pid=4 id=169 phase=enter
+@EV sys t=300844 seq=924 pid=4 id=169 phase=return span=923 ret=300
+@EV desched t=301147 seq=925 pid=4 reason=preempt
+@EV sched t=301306 seq=926 pid=5
+@EV sys t=301404 seq=927 pid=5 id=124 phase=return span=897 ret=0
+@EV sys t=301666 seq=928 pid=5 id=1011 phase=enter
+@EV block t=301828 seq=929 pid=5 reason=lock
+@EV sched t=301961 seq=930 pid=6
+@EV sys t=302059 seq=931 pid=6 id=124 phase=return span=901 ret=0
+@EV sys t=302314 seq=932 pid=6 id=1011 phase=enter
+@EV sys t=302473 seq=933 pid=6 id=1011 phase=return span=932 ret=0
+@EV sys t=302754 seq=934 pid=6 id=64 phase=enter
+哲学家 3 第 2 轮：拿到叉子 3 和 4，开吃
+@EV sys t=303070 seq=935 pid=6 id=64 phase=return span=934 ret=54
+@EV sys t=303325 seq=936 pid=6 id=169 phase=enter
+@EV sys t=303480 seq=937 pid=6 id=169 phase=return span=936 ret=303
+@EV sys t=303745 seq=938 pid=6 id=169 phase=enter
+@EV sys t=303899 seq=939 pid=6 id=169 phase=return span=938 ret=303
+@EV sys t=304164 seq=940 pid=6 id=169 phase=enter
+@EV sys t=304319 seq=941 pid=6 id=169 phase=return span=940 ret=304
+@EV sys t=304585 seq=942 pid=6 id=169 phase=enter
+@EV sys t=304740 seq=943 pid=6 id=169 phase=return span=942 ret=304
+@EV sys t=304995 seq=944 pid=6 id=169 phase=enter
+@EV sys t=305150 seq=945 pid=6 id=169 phase=return span=944 ret=305
+@EV sys t=305405 seq=946 pid=6 id=169 phase=enter
+@EV sys t=305564 seq=947 pid=6 id=169 phase=return span=946 ret=305
+@EV sys t=305819 seq=948 pid=6 id=169 phase=enter
+@EV sys t=305973 seq=949 pid=6 id=169 phase=return span=948 ret=305
+@EV sys t=306228 seq=950 pid=6 id=169 phase=enter
+@EV sys t=306382 seq=951 pid=6 id=169 phase=return span=950 ret=306
+@EV sys t=306642 seq=952 pid=6 id=169 phase=enter
+@EV sys t=306796 seq=953 pid=6 id=169 phase=return span=952 ret=306
+@EV sys t=307051 seq=954 pid=6 id=169 phase=enter
+@EV sys t=307205 seq=955 pid=6 id=169 phase=return span=954 ret=307
+@EV sys t=307465 seq=956 pid=6 id=1012 phase=enter
+@EV sys t=307632 seq=957 pid=6 id=1012 phase=return span=956 ret=0
+@EV sys t=307894 seq=958 pid=6 id=1012 phase=enter
+@EV sys t=308053 seq=959 pid=6 id=1012 phase=return span=958 ret=0
+@EV sys t=308314 seq=960 pid=6 id=124 phase=enter
+@EV desched t=308468 seq=961 pid=6 reason=yield
+@EV sched t=308614 seq=962 pid=4
+@EV sys t=308769 seq=963 pid=4 id=169 phase=enter
+@EV sys t=308924 seq=964 pid=4 id=169 phase=return span=963 ret=308
+@EV sys t=309184 seq=965 pid=4 id=1012 phase=enter
+@EV wake t=309344 seq=966 pid=5
+@EV sys t=309440 seq=967 pid=4 id=1012 phase=return span=965 ret=0
+@EV sys t=309705 seq=968 pid=4 id=1012 phase=enter
+@EV wake t=309866 seq=969 pid=3
+@EV sys t=309961 seq=970 pid=4 id=1012 phase=return span=968 ret=0
+@EV sys t=310222 seq=971 pid=4 id=124 phase=enter
+@EV desched t=310378 seq=972 pid=4 reason=yield
+@EV sched t=310523 seq=973 pid=6
+@EV sys t=310622 seq=974 pid=6 id=124 phase=return span=960 ret=0
+@EV sys t=310889 seq=975 pid=6 id=93 phase=enter
+[34m[INFO ] 进程 6 正常退出，退出码 0[0m
+@EV exit t=311367 seq=976 pid=6 code=0
+@EV frame t=311631 seq=977 op=free ppn=0x80609 used=239 total=31424
+@EV frame t=311865 seq=978 op=free ppn=0x8060c used=238 total=31424
+@EV frame t=312095 seq=979 op=free ppn=0x8060d used=237 total=31424
+@EV frame t=312332 seq=980 op=free ppn=0x8060e used=236 total=31424
+@EV frame t=312567 seq=981 op=free ppn=0x8060f used=235 total=31424
+@EV frame t=312797 seq=982 op=free ppn=0x80610 used=234 total=31424
+@EV frame t=313027 seq=983 op=free ppn=0x80611 used=233 total=31424
+@EV frame t=313257 seq=984 op=free ppn=0x80612 used=232 total=31424
+@EV wake t=313567 seq=985 pid=2
+@EV sched t=313728 seq=986 pid=5
+@EV sys t=313843 seq=987 pid=5 id=1011 phase=return span=928 ret=0
+@EV desched t=314140 seq=988 pid=5 reason=preempt
+@EV sched t=314305 seq=989 pid=3
+@EV sys t=314403 seq=990 pid=3 id=1011 phase=return span=878 ret=0
+@EV sys t=314689 seq=991 pid=3 id=64 phase=enter
+哲学家 0 第 2 轮：拿到叉子 0 和 1，开吃
+@EV sys t=315008 seq=992 pid=3 id=64 phase=return span=991 ret=54
+@EV sys t=315265 seq=993 pid=3 id=169 phase=enter
+@EV sys t=315421 seq=994 pid=3 id=169 phase=return span=993 ret=315
+@EV sys t=315687 seq=995 pid=3 id=169 phase=enter
+@EV sys t=315842 seq=996 pid=3 id=169 phase=return span=995 ret=315
+@EV sys t=316107 seq=997 pid=3 id=169 phase=enter
+@EV sys t=316262 seq=998 pid=3 id=169 phase=return span=997 ret=316
+@EV sys t=316528 seq=999 pid=3 id=169 phase=enter
+@EV sys t=316683 seq=1000 pid=3 id=169 phase=return span=999 ret=316
+@EV sys t=316941 seq=1001 pid=3 id=169 phase=enter
+@EV sys t=317098 seq=1002 pid=3 id=169 phase=return span=1001 ret=317
+@EV sys t=317359 seq=1003 pid=3 id=169 phase=enter
+@EV sys t=317523 seq=1004 pid=3 id=169 phase=return span=1003 ret=317
+@EV sys t=317785 seq=1005 pid=3 id=169 phase=enter
+@EV sys t=317969 seq=1006 pid=3 id=169 phase=return span=1005 ret=317
+@EV sys t=318236 seq=1007 pid=3 id=169 phase=enter
+@EV sys t=318394 seq=1008 pid=3 id=169 phase=return span=1007 ret=318
+@EV sys t=318665 seq=1009 pid=3 id=169 phase=enter
+@EV sys t=318823 seq=1010 pid=3 id=169 phase=return span=1009 ret=318
+@EV sys t=319084 seq=1011 pid=3 id=169 phase=enter
+@EV sys t=319242 seq=1012 pid=3 id=169 phase=return span=1011 ret=319
+@EV sys t=319511 seq=1013 pid=3 id=1012 phase=enter
+@EV sys t=319678 seq=1014 pid=3 id=1012 phase=return span=1013 ret=0
+@EV sys t=319946 seq=1015 pid=3 id=1012 phase=enter
+@EV wake t=320110 seq=1016 pid=7
+@EV sys t=320209 seq=1017 pid=3 id=1012 phase=return span=1015 ret=0
+@EV sys t=320476 seq=1018 pid=3 id=124 phase=enter
+@EV desched t=320640 seq=1019 pid=3 reason=yield
+@EV sched t=320784 seq=1020 pid=4
+@EV sys t=320885 seq=1021 pid=4 id=124 phase=return span=971 ret=0
+@EV sys t=321143 seq=1022 pid=4 id=1011 phase=enter
+@EV sys t=321305 seq=1023 pid=4 id=1011 phase=return span=1022 ret=0
+@EV sys t=321576 seq=1024 pid=4 id=124 phase=enter
+@EV desched t=321734 seq=1025 pid=4 reason=yield
+@EV sched t=321879 seq=1026 pid=2
+@EV block t=321996 seq=1027 pid=2 reason=child
+@EV sched t=322135 seq=1028 pid=5
+@EV sys t=322302 seq=1029 pid=5 id=124 phase=enter
+@EV desched t=322460 seq=1030 pid=5 reason=yield
+@EV sched t=322610 seq=1031 pid=7
+@EV sys t=322712 seq=1032 pid=7 id=1011 phase=return span=882 ret=0
+@EV sys t=322977 seq=1033 pid=7 id=124 phase=enter
+@EV desched t=323135 seq=1034 pid=7 reason=yield
+@EV sched t=323279 seq=1035 pid=3
+@EV sys t=323379 seq=1036 pid=3 id=124 phase=return span=1018 ret=0
+@EV sys t=323658 seq=1037 pid=3 id=93 phase=enter
+[34m[INFO ] 进程 3 正常退出，退出码 0[0m
+@EV exit t=323970 seq=1038 pid=3 code=0
+@EV frame t=324091 seq=1039 op=free ppn=0x8059e used=231 total=31424
+@EV frame t=324327 seq=1040 op=free ppn=0x8059f used=230 total=31424
+@EV frame t=324566 seq=1041 op=free ppn=0x805a2 used=229 total=31424
+@EV frame t=324799 seq=1042 op=free ppn=0x805a5 used=228 total=31424
+@EV frame t=325031 seq=1043 op=free ppn=0x805a3 used=227 total=31424
+@EV frame t=325265 seq=1044 op=free ppn=0x805a4 used=226 total=31424
+@EV frame t=325498 seq=1045 op=free ppn=0x805a6 used=225 total=31424
+@EV frame t=325735 seq=1046 op=free ppn=0x805a7 used=224 total=31424
+@EV wake t=325969 seq=1047 pid=2
+@EV sched t=326084 seq=1048 pid=4
+@EV sys t=326201 seq=1049 pid=4 id=124 phase=return span=1024 ret=0
+@EV desched t=326500 seq=1050 pid=4 reason=preempt
+@EV sched t=326675 seq=1051 pid=5
+@EV sys t=326776 seq=1052 pid=5 id=124 phase=return span=1029 ret=0
+@EV sys t=327040 seq=1053 pid=5 id=1011 phase=enter
+@EV sys t=327202 seq=1054 pid=5 id=1011 phase=return span=1053 ret=0
+@EV sys t=327485 seq=1055 pid=5 id=64 phase=enter
+哲学家 2 第 2 轮：拿到叉子 2 和 3，开吃
+@EV sys t=327815 seq=1056 pid=5 id=64 phase=return span=1055 ret=54
+@EV sys t=328077 seq=1057 pid=5 id=169 phase=enter
+@EV sys t=328238 seq=1058 pid=5 id=169 phase=return span=1057 ret=328
+@EV sys t=328505 seq=1059 pid=5 id=169 phase=enter
+@EV sys t=328667 seq=1060 pid=5 id=169 phase=return span=1059 ret=328
+@EV sys t=328940 seq=1061 pid=5 id=169 phase=enter
+@EV sys t=329098 seq=1062 pid=5 id=169 phase=return span=1061 ret=329
+@EV sys t=329364 seq=1063 pid=5 id=169 phase=enter
+@EV sys t=329525 seq=1064 pid=5 id=169 phase=return span=1063 ret=329
+@EV sys t=329788 seq=1065 pid=5 id=169 phase=enter
+@EV sys t=329945 seq=1066 pid=5 id=169 phase=return span=1065 ret=329
+@EV sys t=330206 seq=1067 pid=5 id=169 phase=enter
+@EV sys t=330362 seq=1068 pid=5 id=169 phase=return span=1067 ret=330
+@EV sys t=330628 seq=1069 pid=5 id=169 phase=enter
+@EV sys t=330784 seq=1070 pid=5 id=169 phase=return span=1069 ret=330
+@EV sys t=331045 seq=1071 pid=5 id=169 phase=enter
+@EV sys t=331202 seq=1072 pid=5 id=169 phase=return span=1071 ret=331
+@EV sys t=331461 seq=1073 pid=5 id=169 phase=enter
+@EV sys t=331622 seq=1074 pid=5 id=169 phase=return span=1073 ret=331
+@EV sys t=331882 seq=1075 pid=5 id=169 phase=enter
+@EV sys t=332040 seq=1076 pid=5 id=169 phase=return span=1075 ret=332
+@EV sys t=332304 seq=1077 pid=5 id=1012 phase=enter
+@EV sys t=332465 seq=1078 pid=5 id=1012 phase=return span=1077 ret=0
+@EV sys t=332737 seq=1079 pid=5 id=1012 phase=enter
+@EV sys t=332898 seq=1080 pid=5 id=1012 phase=return span=1079 ret=0
+@EV sys t=333163 seq=1081 pid=5 id=124 phase=enter
+@EV desched t=333320 seq=1082 pid=5 reason=yield
+@EV sched t=333464 seq=1083 pid=7
+@EV sys t=333569 seq=1084 pid=7 id=124 phase=return span=1033 ret=0
+@EV sys t=333829 seq=1085 pid=7 id=1011 phase=enter
+@EV sys t=333990 seq=1086 pid=7 id=1011 phase=return span=1085 ret=0
+@EV sys t=334275 seq=1087 pid=7 id=64 phase=enter
+哲学家 4 第 1 轮：拿到叉子 0 和 4，开吃
+@EV sys t=334599 seq=1088 pid=7 id=64 phase=return span=1087 ret=54
+@EV sys t=334858 seq=1089 pid=7 id=169 phase=enter
+@EV sys t=335015 seq=1090 pid=7 id=169 phase=return span=1089 ret=335
+@EV sys t=335279 seq=1091 pid=7 id=169 phase=enter
+@EV sys t=335436 seq=1092 pid=7 id=169 phase=return span=1091 ret=335
+@EV sys t=335710 seq=1093 pid=7 id=169 phase=enter
+@EV sys t=335868 seq=1094 pid=7 id=169 phase=return span=1093 ret=335
+@EV sys t=336135 seq=1095 pid=7 id=169 phase=enter
+@EV sys t=336292 seq=1096 pid=7 id=169 phase=return span=1095 ret=336
+@EV desched t=336565 seq=1097 pid=7 reason=preempt
+@EV sched t=336728 seq=1098 pid=2
+@EV frame t=337126 seq=1099 op=free ppn=0x805a8 used=223 total=31424
+@EV frame t=337360 seq=1100 op=free ppn=0x805d5 used=222 total=31424
+@EV frame t=337573 seq=1101 op=free ppn=0x805d6 used=221 total=31424
+@EV frame t=337778 seq=1102 op=free ppn=0x805d7 used=220 total=31424
+@EV frame t=337978 seq=1103 op=free ppn=0x805d8 used=219 total=31424
+@EV frame t=338178 seq=1104 op=free ppn=0x805d9 used=218 total=31424
+@EV frame t=338385 seq=1105 op=free ppn=0x805da used=217 total=31424
+@EV frame t=338590 seq=1106 op=free ppn=0x805db used=216 total=31424
+@EV frame t=338832 seq=1107 op=free ppn=0x805bf used=215 total=31424
+@EV frame t=339040 seq=1108 op=free ppn=0x8059c used=214 total=31424
+@EV frame t=339239 seq=1109 op=free ppn=0x8059d used=213 total=31424
+@EV frame t=339438 seq=1110 op=free ppn=0x805a0 used=212 total=31424
+@EV frame t=339641 seq=1111 op=free ppn=0x805a1 used=211 total=31424
+@EV sys t=340070 seq=1112 pid=2 id=260 phase=return span=662 ret=3
+@EV sys t=340343 seq=1113 pid=2 id=260 phase=enter
+@EV block t=340511 seq=1114 pid=2 reason=child
+@EV sched t=340654 seq=1115 pid=4
+@EV sys t=340818 seq=1116 pid=4 id=1011 phase=enter
+@EV sys t=340980 seq=1117 pid=4 id=1011 phase=return span=1116 ret=0
+@EV sys t=341262 seq=1118 pid=4 id=64 phase=enter
+哲学家 1 第 2 轮：拿到叉子 1 和 2，开吃
+@EV sys t=341586 seq=1119 pid=4 id=64 phase=return span=1118 ret=54
+@EV sys t=341847 seq=1120 pid=4 id=169 phase=enter
+@EV sys t=342005 seq=1121 pid=4 id=169 phase=return span=1120 ret=342
+@EV sys t=342270 seq=1122 pid=4 id=169 phase=enter
+@EV sys t=342427 seq=1123 pid=4 id=169 phase=return span=1122 ret=342
+@EV sys t=342702 seq=1124 pid=4 id=169 phase=enter
+@EV sys t=342859 seq=1125 pid=4 id=169 phase=return span=1124 ret=342
+@EV sys t=343125 seq=1126 pid=4 id=169 phase=enter
+@EV sys t=343283 seq=1127 pid=4 id=169 phase=return span=1126 ret=343
+@EV sys t=343548 seq=1128 pid=4 id=169 phase=enter
+@EV sys t=343704 seq=1129 pid=4 id=169 phase=return span=1128 ret=343
+@EV sys t=343965 seq=1130 pid=4 id=169 phase=enter
+@EV sys t=344122 seq=1131 pid=4 id=169 phase=return span=1130 ret=344
+@EV sys t=344383 seq=1132 pid=4 id=169 phase=enter
+@EV sys t=344544 seq=1133 pid=4 id=169 phase=return span=1132 ret=344
+@EV sys t=344804 seq=1134 pid=4 id=169 phase=enter
+@EV sys t=344961 seq=1135 pid=4 id=169 phase=return span=1134 ret=344
+@EV sys t=345222 seq=1136 pid=4 id=169 phase=enter
+@EV sys t=345378 seq=1137 pid=4 id=169 phase=return span=1136 ret=345
+@EV sys t=345642 seq=1138 pid=4 id=169 phase=enter
+@EV sys t=345798 seq=1139 pid=4 id=169 phase=return span=1138 ret=345
+@EV sys t=346058 seq=1140 pid=4 id=169 phase=enter
+@EV sys t=346215 seq=1141 pid=4 id=169 phase=return span=1140 ret=346
+@EV sys t=346479 seq=1142 pid=4 id=1012 phase=enter
+@EV sys t=346667 seq=1143 pid=4 id=1012 phase=return span=1142 ret=0
+@EV desched t=346971 seq=1144 pid=4 reason=preempt
+@EV sched t=347132 seq=1145 pid=5
+@EV sys t=347233 seq=1146 pid=5 id=124 phase=return span=1081 ret=0
+@EV sys t=347508 seq=1147 pid=5 id=93 phase=enter
+[34m[INFO ] 进程 5 正常退出，退出码 0[0m
+@EV exit t=347825 seq=1148 pid=5 code=0
+@EV frame t=347946 seq=1149 op=free ppn=0x805f4 used=210 total=31424
+@EV frame t=348145 seq=1150 op=free ppn=0x805f7 used=209 total=31424
+@EV frame t=348344 seq=1151 op=free ppn=0x805f8 used=208 total=31424
+@EV frame t=348551 seq=1152 op=free ppn=0x805f9 used=207 total=31424
+@EV frame t=348749 seq=1153 op=free ppn=0x805fa used=206 total=31424
+@EV frame t=348948 seq=1154 op=free ppn=0x805fb used=205 total=31424
+@EV frame t=349146 seq=1155 op=free ppn=0x805fc used=204 total=31424
+@EV frame t=349344 seq=1156 op=free ppn=0x805fd used=203 total=31424
+@EV wake t=349547 seq=1157 pid=2
+@EV sched t=349646 seq=1158 pid=7
+@EV sys t=349806 seq=1159 pid=7 id=169 phase=enter
+@EV sys t=349962 seq=1160 pid=7 id=169 phase=return span=1159 ret=349
+@EV sys t=350227 seq=1161 pid=7 id=1012 phase=enter
+@EV sys t=350389 seq=1162 pid=7 id=1012 phase=return span=1161 ret=0
+@EV sys t=350662 seq=1163 pid=7 id=1012 phase=enter
+@EV sys t=350824 seq=1164 pid=7 id=1012 phase=return span=1163 ret=0
+@EV sys t=351090 seq=1165 pid=7 id=124 phase=enter
+@EV desched t=351248 seq=1166 pid=7 reason=yield
+@EV sched t=351392 seq=1167 pid=4
+@EV sys t=351563 seq=1168 pid=4 id=1012 phase=enter
+@EV sys t=351725 seq=1169 pid=4 id=1012 phase=return span=1168 ret=0
+@EV sys t=351990 seq=1170 pid=4 id=124 phase=enter
+@EV desched t=352148 seq=1171 pid=4 reason=yield
+@EV sched t=352291 seq=1172 pid=2
+@EV block t=352395 seq=1173 pid=2 reason=child
+@EV sched t=352536 seq=1174 pid=7
+@EV sys t=352636 seq=1175 pid=7 id=124 phase=return span=1165 ret=0
+@EV sys t=352897 seq=1176 pid=7 id=1011 phase=enter
+@EV sys t=353059 seq=1177 pid=7 id=1011 phase=return span=1176 ret=0
+@EV sys t=353277 seq=1178 pid=7 id=124 phase=enter
+@EV desched t=353442 seq=1179 pid=7 reason=yield
+@EV sched t=353597 seq=1180 pid=4
+@EV sys t=353703 seq=1181 pid=4 id=124 phase=return span=1170 ret=0
+@EV sys t=353940 seq=1182 pid=4 id=93 phase=enter
+[34m[INFO ] 进程 4 正常退出，退出码 0[0m
+@EV exit t=354265 seq=1183 pid=4 code=0
+@EV frame t=354391 seq=1184 op=free ppn=0x805df used=202 total=31424
+@EV frame t=354606 seq=1185 op=free ppn=0x805e2 used=201 total=31424
+@EV frame t=354815 seq=1186 op=free ppn=0x805e3 used=200 total=31424
+@EV frame t=355026 seq=1187 op=free ppn=0x805e4 used=199 total=31424
+@EV frame t=355235 seq=1188 op=free ppn=0x805e5 used=198 total=31424
+@EV frame t=355445 seq=1189 op=free ppn=0x805e6 used=197 total=31424
+@EV frame t=355658 seq=1190 op=free ppn=0x805e7 used=196 total=31424
+@EV frame t=355868 seq=1191 op=free ppn=0x805e8 used=195 total=31424
+@EV wake t=356078 seq=1192 pid=2
+@EV sched t=356182 seq=1193 pid=7
+@EV sys t=356287 seq=1194 pid=7 id=124 phase=return span=1178 ret=0
+@EV sys t=356509 seq=1195 pid=7 id=1011 phase=enter
+@EV sys t=356682 seq=1196 pid=7 id=1011 phase=return span=1195 ret=0
+@EV sys t=356925 seq=1197 pid=7 id=64 phase=enter
+哲学家 4 第 2 轮：拿到叉子 0 和 4，开吃
+@EV sys t=357311 seq=1198 pid=7 id=64 phase=return span=1197 ret=54
+@EV desched t=357580 seq=1199 pid=7 reason=preempt
+@EV sched t=357750 seq=1200 pid=2
+@EV frame t=357883 seq=1201 op=free ppn=0x805e9 used=194 total=31424
+@EV frame t=358096 seq=1202 op=free ppn=0x805ea used=193 total=31424
+@EV frame t=358306 seq=1203 op=free ppn=0x805eb used=192 total=31424
+@EV frame t=358520 seq=1204 op=free ppn=0x805ec used=191 total=31424
+@EV frame t=358731 seq=1205 op=free ppn=0x805ed used=190 total=31424
+@EV frame t=358941 seq=1206 op=free ppn=0x805ee used=189 total=31424
+@EV frame t=359151 seq=1207 op=free ppn=0x805ef used=188 total=31424
+@EV frame t=359362 seq=1208 op=free ppn=0x805f0 used=187 total=31424
+@EV frame t=359578 seq=1209 op=free ppn=0x805dc used=186 total=31424
+@EV frame t=359788 seq=1210 op=free ppn=0x805dd used=185 total=31424
+@EV frame t=359997 seq=1211 op=free ppn=0x805de used=184 total=31424
+@EV frame t=360207 seq=1212 op=free ppn=0x805e0 used=183 total=31424
+@EV frame t=360417 seq=1213 op=free ppn=0x805e1 used=182 total=31424
+@EV sys t=360649 seq=1214 pid=2 id=260 phase=return span=1113 ret=4
+@EV sys t=360885 seq=1215 pid=2 id=260 phase=enter
+@EV frame t=361066 seq=1216 op=free ppn=0x805fe used=181 total=31424
+@EV frame t=361279 seq=1217 op=free ppn=0x805ff used=180 total=31424
+@EV frame t=361488 seq=1218 op=free ppn=0x80600 used=179 total=31424
+@EV frame t=361702 seq=1219 op=free ppn=0x80601 used=178 total=31424
+@EV frame t=361912 seq=1220 op=free ppn=0x80602 used=177 total=31424
+@EV frame t=362122 seq=1221 op=free ppn=0x80603 used=176 total=31424
+@EV frame t=362334 seq=1222 op=free ppn=0x80604 used=175 total=31424
+@EV frame t=362548 seq=1223 op=free ppn=0x80605 used=174 total=31424
+@EV frame t=362759 seq=1224 op=free ppn=0x805f1 used=173 total=31424
+@EV frame t=362969 seq=1225 op=free ppn=0x805f2 used=172 total=31424
+@EV frame t=363178 seq=1226 op=free ppn=0x805f3 used=171 total=31424
+@EV frame t=363388 seq=1227 op=free ppn=0x805f5 used=170 total=31424
+@EV frame t=363603 seq=1228 op=free ppn=0x805f6 used=169 total=31424
+@EV sys t=363816 seq=1229 pid=2 id=260 phase=return span=1215 ret=5
+@EV sys t=364051 seq=1230 pid=2 id=260 phase=enter
+@EV frame t=364224 seq=1231 op=free ppn=0x80613 used=168 total=31424
+@EV frame t=364436 seq=1232 op=free ppn=0x80614 used=167 total=31424
+@EV frame t=364651 seq=1233 op=free ppn=0x80615 used=166 total=31424
+@EV frame t=364861 seq=1234 op=free ppn=0x80616 used=165 total=31424
+@EV frame t=365072 seq=1235 op=free ppn=0x80617 used=164 total=31424
+@EV frame t=365282 seq=1236 op=free ppn=0x80618 used=163 total=31424
+@EV frame t=365492 seq=1237 op=free ppn=0x80619 used=162 total=31424
+@EV frame t=365706 seq=1238 op=free ppn=0x8061a used=161 total=31424
+@EV frame t=365917 seq=1239 op=free ppn=0x80606 used=160 total=31424
+@EV frame t=366127 seq=1240 op=free ppn=0x80607 used=159 total=31424
+@EV frame t=366336 seq=1241 op=free ppn=0x80608 used=158 total=31424
+@EV frame t=366550 seq=1242 op=free ppn=0x8060a used=157 total=31424
+@EV frame t=366760 seq=1243 op=free ppn=0x8060b used=156 total=31424
+@EV sys t=366972 seq=1244 pid=2 id=260 phase=return span=1230 ret=6
+@EV sys t=367209 seq=1245 pid=2 id=260 phase=enter
+@EV block t=367380 seq=1246 pid=2 reason=child
+@EV sched t=367534 seq=1247 pid=7
+@EV desched t=367682 seq=1248 pid=7 reason=preempt
+@EV sched t=367850 seq=1249 pid=7
+@EV sys t=367984 seq=1250 pid=7 id=169 phase=enter
+@EV sys t=368149 seq=1251 pid=7 id=169 phase=return span=1250 ret=368
+@EV sys t=368402 seq=1252 pid=7 id=169 phase=enter
+@EV sys t=368573 seq=1253 pid=7 id=169 phase=return span=1252 ret=368
+@EV sys t=368855 seq=1254 pid=7 id=169 phase=enter
+@EV sys t=369013 seq=1255 pid=7 id=169 phase=return span=1254 ret=369
+@EV sys t=369281 seq=1256 pid=7 id=169 phase=enter
+@EV sys t=369439 seq=1257 pid=7 id=169 phase=return span=1256 ret=369
+@EV sys t=369705 seq=1258 pid=7 id=169 phase=enter
+@EV sys t=369862 seq=1259 pid=7 id=169 phase=return span=1258 ret=369
+@EV sys t=370121 seq=1260 pid=7 id=169 phase=enter
+@EV sys t=370278 seq=1261 pid=7 id=169 phase=return span=1260 ret=370
+@EV sys t=370543 seq=1262 pid=7 id=169 phase=enter
+@EV sys t=370700 seq=1263 pid=7 id=169 phase=return span=1262 ret=370
+@EV sys t=370960 seq=1264 pid=7 id=169 phase=enter
+@EV sys t=371116 seq=1265 pid=7 id=169 phase=return span=1264 ret=371
+@EV sys t=371376 seq=1266 pid=7 id=169 phase=enter
+@EV sys t=371539 seq=1267 pid=7 id=169 phase=return span=1266 ret=371
+@EV sys t=371799 seq=1268 pid=7 id=169 phase=enter
+@EV sys t=371956 seq=1269 pid=7 id=169 phase=return span=1268 ret=371
+@EV sys t=372215 seq=1270 pid=7 id=169 phase=enter
+@EV sys t=372372 seq=1271 pid=7 id=169 phase=return span=1270 ret=372
+@EV sys t=372643 seq=1272 pid=7 id=1012 phase=enter
+@EV sys t=372804 seq=1273 pid=7 id=1012 phase=return span=1272 ret=0
+@EV sys t=373070 seq=1274 pid=7 id=1012 phase=enter
+@EV sys t=373231 seq=1275 pid=7 id=1012 phase=return span=1274 ret=0
+@EV sys t=373497 seq=1276 pid=7 id=124 phase=enter
+@EV desched t=373658 seq=1277 pid=7 reason=yield
+@EV sched t=373801 seq=1278 pid=7
+@EV sys t=373902 seq=1279 pid=7 id=124 phase=return span=1276 ret=0
+@EV sys t=374175 seq=1280 pid=7 id=93 phase=enter
+[34m[INFO ] 进程 7 正常退出，退出码 0[0m
+@EV exit t=374484 seq=1281 pid=7 code=0
+@EV frame t=374609 seq=1282 op=free ppn=0x8061e used=155 total=31424
+@EV frame t=374809 seq=1283 op=free ppn=0x80621 used=154 total=31424
+@EV frame t=375008 seq=1284 op=free ppn=0x80622 used=153 total=31424
+@EV frame t=375208 seq=1285 op=free ppn=0x80623 used=152 total=31424
+@EV frame t=375406 seq=1286 op=free ppn=0x80624 used=151 total=31424
+@EV frame t=375609 seq=1287 op=free ppn=0x80625 used=150 total=31424
+@EV frame t=375808 seq=1288 op=free ppn=0x80626 used=149 total=31424
+@EV frame t=376007 seq=1289 op=free ppn=0x80627 used=148 total=31424
+@EV wake t=376207 seq=1290 pid=2
+@EV sched t=376306 seq=1291 pid=2
+@EV frame t=376411 seq=1292 op=free ppn=0x80628 used=147 total=31424
+@EV frame t=376615 seq=1293 op=free ppn=0x80629 used=146 total=31424
+@EV frame t=376814 seq=1294 op=free ppn=0x8062a used=145 total=31424
+@EV frame t=377013 seq=1295 op=free ppn=0x8062b used=144 total=31424
+@EV frame t=377212 seq=1296 op=free ppn=0x8062c used=143 total=31424
+@EV frame t=377411 seq=1297 op=free ppn=0x8062d used=142 total=31424
+@EV frame t=377616 seq=1298 op=free ppn=0x8062e used=141 total=31424
+@EV frame t=377847 seq=1299 op=free ppn=0x8062f used=140 total=31424
+@EV frame t=378082 seq=1300 op=free ppn=0x8061b used=139 total=31424
+@EV frame t=378316 seq=1301 op=free ppn=0x8061c used=138 total=31424
+@EV frame t=378555 seq=1302 op=free ppn=0x8061d used=137 total=31424
+@EV frame t=378789 seq=1303 op=free ppn=0x8061f used=136 total=31424
+@EV frame t=379023 seq=1304 op=free ppn=0x80620 used=135 total=31424
+@EV sys t=379258 seq=1305 pid=2 id=260 phase=return span=1245 ret=7
+@EV desched t=379562 seq=1306 pid=2 reason=preempt
+@EV sched t=379725 seq=1307 pid=2
+@EV sys t=379906 seq=1308 pid=2 id=1040 phase=enter
+@EV sys t=380073 seq=1309 pid=2 id=1040 phase=return span=1308 ret=0
+@EV sys t=381043 seq=1310 pid=2 id=64 phase=enter
+[philosophers] yield=30 preempt=17 block=16 wake=16
+@EV sys t=381362 seq=1311 pid=2 id=64 phase=return span=1310 ret=52
+@EV sys t=381664 seq=1312 pid=2 id=64 phase=enter
+5 位哲学家都吃完了，没有人饿死。
+@EV sys t=381967 seq=1313 pid=2 id=64 phase=return span=1312 ret=48
+@EV sys t=382240 seq=1314 pid=2 id=93 phase=enter
+[34m[INFO ] 进程 2 正常退出，退出码 0[0m
+@EV exit t=382555 seq=1315 pid=2 code=0
+@EV frame t=382676 seq=1316 op=free ppn=0x805cb used=134 total=31424
+@EV frame t=382876 seq=1317 op=free ppn=0x805ce used=133 total=31424
+@EV frame t=383075 seq=1318 op=free ppn=0x805cf used=132 total=31424
+@EV frame t=383275 seq=1319 op=free ppn=0x805d0 used=131 total=31424
+@EV frame t=383474 seq=1320 op=free ppn=0x805d1 used=130 total=31424
+@EV frame t=383677 seq=1321 op=free ppn=0x805d2 used=129 total=31424
+@EV frame t=383877 seq=1322 op=free ppn=0x805d3 used=128 total=31424
+@EV frame t=384076 seq=1323 op=free ppn=0x805d4 used=127 total=31424
+@EV wake t=384277 seq=1324 pid=1
+@EV sched t=384375 seq=1325 pid=1
+@EV frame t=384480 seq=1326 op=free ppn=0x805c0 used=126 total=31424
+@EV frame t=384685 seq=1327 op=free ppn=0x805c1 used=125 total=31424
+@EV frame t=384884 seq=1328 op=free ppn=0x805c2 used=124 total=31424
+@EV frame t=385083 seq=1329 op=free ppn=0x805c3 used=123 total=31424
+@EV frame t=385283 seq=1330 op=free ppn=0x805c4 used=122 total=31424
+@EV frame t=385481 seq=1331 op=free ppn=0x805c5 used=121 total=31424
+@EV frame t=385684 seq=1332 op=free ppn=0x805c6 used=120 total=31424
+@EV frame t=385883 seq=1333 op=free ppn=0x805c7 used=119 total=31424
+@EV frame t=386082 seq=1334 op=free ppn=0x805c8 used=118 total=31424
+@EV frame t=386280 seq=1335 op=free ppn=0x805c9 used=117 total=31424
+@EV frame t=386478 seq=1336 op=free ppn=0x805ca used=116 total=31424
+@EV frame t=386681 seq=1337 op=free ppn=0x805cc used=115 total=31424
+@EV frame t=386880 seq=1338 op=free ppn=0x805cd used=114 total=31424
+@EV sys t=387080 seq=1339 pid=1 id=260 phase=return span=389 ret=2
+@EV sys t=387372 seq=1340 pid=1 id=64 phase=enter
+ccnuos> @EV sys t=387567 seq=1341 pid=1 id=64 phase=return span=1340 ret=8
+@EV sys t=387832 seq=1342 pid=1 id=63 phase=enter
+@EV block t=388005 seq=1343 pid=1 reason=io
+@EV idle t=388148 seq=1344 reason=io
+@EV wake t=393753 seq=1345 pid=1
+@EV sched t=393869 seq=1346 pid=1
+@EV sys t=393983 seq=1347 pid=1 id=63 phase=return span=1342 ret=1
+@EV sys t=394259 seq=1348 pid=1 id=64 phase=enter
+e@EV sys t=394435 seq=1349 pid=1 id=64 phase=return span=1348 ret=1
+@EV sys t=394714 seq=1350 pid=1 id=63 phase=enter
+@EV sys t=394887 seq=1351 pid=1 id=63 phase=return span=1350 ret=1
+@EV sys t=395158 seq=1352 pid=1 id=64 phase=enter
+x@EV sys t=395335 seq=1353 pid=1 id=64 phase=return span=1352 ret=1
+@EV sys t=395614 seq=1354 pid=1 id=63 phase=enter
+@EV sys t=395781 seq=1355 pid=1 id=63 phase=return span=1354 ret=1
+@EV sys t=396052 seq=1356 pid=1 id=64 phase=enter
+i@EV sys t=396223 seq=1357 pid=1 id=64 phase=return span=1356 ret=1
+@EV sys t=396492 seq=1358 pid=1 id=63 phase=enter
+@EV sys t=396672 seq=1359 pid=1 id=63 phase=return span=1358 ret=1
+@EV sys t=396944 seq=1360 pid=1 id=64 phase=enter
+t@EV sys t=397118 seq=1361 pid=1 id=64 phase=return span=1360 ret=1
+@EV sys t=397389 seq=1362 pid=1 id=63 phase=enter
+@EV sys t=397569 seq=1363 pid=1 id=63 phase=return span=1362 ret=1
+@EV sys t=397842 seq=1364 pid=1 id=64 phase=enter
+
+@EV sys t=398020 seq=1365 pid=1 id=64 phase=return span=1364 ret=1
+@EV sys t=398317 seq=1366 pid=1 id=64 phase=enter
+再见。
+@EV sys t=398534 seq=1367 pid=1 id=64 phase=return span=1366 ret=10
+@EV sys t=398831 seq=1368 pid=1 id=93 phase=enter
+[34m[INFO ] 进程 1 正常退出，退出码 0[0m
+@EV exit t=399169 seq=1369 pid=1 code=0
+@EV frame t=399301 seq=1370 op=free ppn=0x805b4 used=113 total=31424
+@EV frame t=399524 seq=1371 op=free ppn=0x805b7 used=112 total=31424
+@EV frame t=399752 seq=1372 op=free ppn=0x805b8 used=111 total=31424
+@EV frame t=399971 seq=1373 op=free ppn=0x805b9 used=110 total=31424
+@EV frame t=400188 seq=1374 op=free ppn=0x805ba used=109 total=31424
+@EV frame t=400408 seq=1375 op=free ppn=0x805bb used=108 total=31424
+@EV frame t=400630 seq=1376 op=free ppn=0x805bc used=107 total=31424
+@EV frame t=400849 seq=1377 op=free ppn=0x805bd used=106 total=31424
+@EV frame t=401067 seq=1378 op=free ppn=0x805be used=105 total=31424
+@EV wake t=401286 seq=1379 pid=0
+@EV sched t=401395 seq=1380 pid=0
+@EV frame t=401509 seq=1381 op=free ppn=0x805a9 used=104 total=31424
+@EV frame t=401734 seq=1382 op=free ppn=0x805aa used=103 total=31424
+@EV frame t=401955 seq=1383 op=free ppn=0x805ab used=102 total=31424
+@EV frame t=402176 seq=1384 op=free ppn=0x805ac used=101 total=31424
+@EV frame t=402399 seq=1385 op=free ppn=0x805ad used=100 total=31424
+@EV frame t=402618 seq=1386 op=free ppn=0x805ae used=99 total=31424
+@EV frame t=402833 seq=1387 op=free ppn=0x805af used=98 total=31424
+@EV frame t=403052 seq=1388 op=free ppn=0x805b0 used=97 total=31424
+@EV frame t=403268 seq=1389 op=free ppn=0x805b1 used=96 total=31424
+@EV frame t=403487 seq=1390 op=free ppn=0x805b2 used=95 total=31424
+@EV frame t=403706 seq=1391 op=free ppn=0x805b3 used=94 total=31424
+@EV frame t=403950 seq=1392 op=free ppn=0x805b5 used=93 total=31424
+@EV frame t=404188 seq=1393 op=free ppn=0x805b6 used=92 total=31424
+@EV sys t=404427 seq=1394 pid=0 id=260 phase=return span=239 ret=1
+@EV desched t=404736 seq=1395 pid=0 reason=preempt
+@EV sched t=404905 seq=1396 pid=0
+@EV sys t=405158 seq=1397 pid=0 id=64 phase=enter
+[initproc] 回收子进程 1，退出码 0
+@EV sys t=405473 seq=1398 pid=0 id=64 phase=return span=1397 ret=43
+@EV sys t=405762 seq=1399 pid=0 id=260 phase=enter
+@EV sys t=405953 seq=1400 pid=0 id=260 phase=return span=1399 ret=-1
+@EV sys t=406291 seq=1401 pid=0 id=64 phase=enter
+[initproc] 共回收 1 个子进程，收工。
+@EV sys t=406619 seq=1402 pid=0 id=64 phase=return span=1401 ret=48
+@EV sys t=406916 seq=1403 pid=0 id=93 phase=enter
+[34m[INFO ] 进程 0 正常退出，退出码 0[0m
+@EV exit t=407244 seq=1404 pid=0 code=0
+[34m[INFO ] initproc 退出，退出码 0[0m
+@EV frame t=407677 seq=1405 op=free ppn=0x8058a used=91 total=31424
+@EV frame t=407899 seq=1406 op=free ppn=0x8058d used=90 total=31424
+@EV frame t=408111 seq=1407 op=free ppn=0x8058e used=89 total=31424
+@EV frame t=408323 seq=1408 op=free ppn=0x8058f used=88 total=31424
+@EV frame t=408543 seq=1409 op=free ppn=0x80590 used=87 total=31424
+@EV frame t=408762 seq=1410 op=free ppn=0x80591 used=86 total=31424
+@EV frame t=408973 seq=1411 op=free ppn=0x80592 used=85 total=31424
+@EV frame t=409192 seq=1412 op=free ppn=0x80593 used=84 total=31424
+[34m[INFO ] 就绪队列已空，全部进程执行完毕[0m
+@EV frame t=409662 seq=1413 op=free ppn=0x80594 used=83 total=31424
+@EV frame t=409874 seq=1414 op=free ppn=0x80595 used=82 total=31424
+@EV frame t=410088 seq=1415 op=free ppn=0x80596 used=81 total=31424
+@EV frame t=410300 seq=1416 op=free ppn=0x80597 used=80 total=31424
+@EV frame t=410514 seq=1417 op=free ppn=0x80598 used=79 total=31424
+@EV frame t=410736 seq=1418 op=free ppn=0x80599 used=78 total=31424
+@EV frame t=410954 seq=1419 op=free ppn=0x8059a used=77 total=31424
+@EV frame t=411170 seq=1420 op=free ppn=0x8059b used=76 total=31424
+@EV frame t=411387 seq=1421 op=free ppn=0x80587 used=75 total=31424
+@EV frame t=411605 seq=1422 op=free ppn=0x80588 used=74 total=31424
+@EV frame t=411817 seq=1423 op=free ppn=0x80589 used=73 total=31424
+@EV frame t=412036 seq=1424 op=free ppn=0x8058b used=72 total=31424
+@EV frame t=412252 seq=1425 op=free ppn=0x8058c used=71 total=31424
+[34m[INFO ] filesystem block_cache_stats=CacheStats { hits: 7962, misses: 291, evictions: 275 }[0m
+@EV memory t=413098 seq=1426 phase=final used=71 baseline=71
+[34m[INFO ] 页帧核对：71 页，与用户态启动前完全一致，无泄漏[0m
+[34m[INFO ] 堆核对：基线 2112 B，现在 2112 B，差值 0 B[0m
+[34m[INFO ] 调度计数：yield=30 preempt=24 block=20 wake=20 idle_wfi=2 external_claim=4 rx=20 dropped=0[0m
+@EV end t=414530 seq=1427 status=ok through_seq=1426 bytes=87029 emit_us=273224

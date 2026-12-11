@@ -1,0 +1,170 @@
+
+OpenSBI v1.8.1
+   ____                    _____ ____ _____
+  / __ \                  / ____|  _ \_   _|
+ | |  | |_ __   ___ _ __ | (___ | |_) || |
+ | |  | | '_ \ / _ \ '_ \ \___ \|  _ < | |
+ | |__| | |_) |  __/ | | |____) | |_) || |_
+  \____/| .__/ \___|_| |_|_____/|____/_____|
+        | |
+        |_|
+
+Platform Name               : riscv-virtio,qemu
+Platform Features           : medeleg
+Platform HART Count         : 1
+Platform HART Protection    : pmp
+Platform IPI Device         : aclint-mswi
+Platform Timer Device       : aclint-mtimer @ 10000000Hz
+Platform Console Device     : uart8250
+Platform HSM Device         : ---
+Platform PMU Device         : ---
+Platform Reboot Device      : syscon-reboot
+Platform Shutdown Device    : syscon-poweroff
+Platform Suspend Device     : ---
+Platform CPPC Device        : ---
+Firmware Base               : 0x80000000
+Firmware Size               : 321 KB
+Firmware RW Offset          : 0x40000
+Firmware RW Size            : 65 KB
+Firmware Heap Offset        : 0x47000
+Firmware Heap Size          : 37 KB (total), 0 KB (reserved), 12 KB (used), 23 KB (free)
+Firmware Scratch Size       : 4096 B (total), 1464 B (used), 2632 B (free)
+Runtime SBI Version         : 3.0
+Standard SBI Extensions     : time,rfnc,ipi,base,hsm,srst,pmu,dbcn,fwft,legacy,dbtr,sse
+Experimental SBI Extensions : none
+
+Domain0 Name                : root
+Domain0 Boot HART           : 0
+Domain0 HARTs               : 0*
+Domain0 Region00            : 0x0000000080040000-0x000000008005ffff M: (F,R,W) S/U: ()
+Domain0 Region01            : 0x0000000080000000-0x000000008003ffff M: (F,R,X) S/U: ()
+Domain0 Region02            : 0x0000000000100000-0x0000000000100fff M: (I,R,W) S/U: (R,W)
+Domain0 Region03            : 0x0000000010000000-0x0000000010000fff M: (I,R,W) S/U: (R,W)
+Domain0 Region04            : 0x0000000002000000-0x000000000200ffff M: (I,R,W) S/U: ()
+Domain0 Region05            : 0x000000000c400000-0x000000000c5fffff M: (I,R,W) S/U: (R,W)
+Domain0 Region06            : 0x000000000c000000-0x000000000c3fffff M: (I,R,W) S/U: (R,W)
+Domain0 Region07            : 0x0000000000000000-0xffffffffffffffff M: () S/U: (R,W,X)
+Domain0 Next Address        : 0x0000000080200000
+Domain0 Next Arg1           : 0x0000000087e00000
+Domain0 Next Mode           : S-mode
+Domain0 SysReset            : yes
+Domain0 SysSuspend          : yes
+
+Boot HART ID                : 0
+Boot HART Domain            : root
+Boot HART Priv Version      : v1.12
+Boot HART Base ISA          : rv64imafdch
+Boot HART ISA Extensions    : sstc,zicntr,zihpm,zicboz,zicbom,sdtrig,svadu
+Boot HART PMP Count         : 16
+Boot HART PMP Granularity   : 2 bits
+Boot HART PMP Address Bits  : 54
+Boot HART MHPM Info         : 16 (0x0007fff8)
+Boot HART Debug Triggers    : 2 triggers
+Boot HART MIDELEG           : 0x0000000000001666
+Boot HART MEDELEG           : 0x0000000000f4b509
+
+   ____   ____  _   _  _   _   ___   ____
+  / ___| / ___|| \ | || | | | / _ \ / ___|
+ | |    | |    |  \| || | | || | | |\___ \
+ | |___ | |___ | |\  || |_| || |_| | ___) |
+  \____| \____||_| \_| \___/  \___/ |____/
+
+       CCNUOS v0.14.0 — RISC-V 64 (SV39) 教学操作系统
+       第十四周：阻塞唤醒 / 同步原语 / 串口中断
+
+[34m[INFO ] 内核已进入 S 态，启动栈可用，.bss 已清零[0m
+[34m[INFO ] 内核内存布局：[0m
+[34m[INFO ]   .text            [0x0080200000, 0x0080243000)   274432 B  ( 268 KiB)[0m
+[34m[INFO ]   .rodata          [0x0080243000, 0x0080251000)    57344 B  (  56 KiB)[0m
+[34m[INFO ]   .data            [0x0080251000, 0x0080256000)    20480 B  (  20 KiB)[0m
+[34m[INFO ]   .bss             [0x0080266000, 0x0080567000)  3149824 B  (3076 KiB)[0m
+[34m[INFO ]   boot_stack       [0x0080256000, 0x0080266000)    65536 B  (  64 KiB)[0m
+[34m[INFO ]   kernel total     [0x0080200000, 0x0080567000)  共 3484 KiB[0m
+[34m[INFO ] 内核堆就绪：[0x0080266250, 0x0080566250)  3072 KiB[0m
+[34m[INFO ] 物理页帧分配器就绪：PPN:0x80567 .. PPN:0x88000，共 31385 页（122 MiB），已用 0[0m
+[34m[INFO ] 堆自检通过：容量 3072 KiB，峰值占用 6680 B，释放后回落至 0 B[0m
+[34m[INFO ] 页帧自检通过：容量 31385 页（122 MiB），分配/复用/清零/回收均正确[0m
+[34m[INFO ] 页表自检通过：SV39 三级映射、权限位、解除映射、RAII 回收均正确（该页表共占 6 页）[0m
+[34m[INFO ] 地址空间自检通过：Framed 映射、跨页拷贝、RAII 整体回收均正确[0m
+[34m[INFO ] 建立内核地址空间（全部恒等映射）：[0m
+[34m[INFO ] 分页已开启：satp = 0x800000000008056a，9 个逻辑段，页表自身占 71 页（SUM 保持关闭）[0m
+[34m[INFO ] virtio-blk：槽位 7（0x10008000），MMIO v1，容量 4096 扇区[0m
+[34m[INFO ] virtio I/O：read=0 write=0；block_cache_stats=CacheStats { hits: 0, misses: 0, evictions: 0 }[0m
+[34m[INFO ] 文件系统已挂载：根目录 44 个文件[0m
+[34m[INFO ] 持久化自检：这是第 2 次启动 —— bootcount 文件已同步[0m
+[34m[INFO ] filesystem block_cache_stats=CacheStats { hits: 10976, misses: 150, evictions: 134 }[0m
+[34m[INFO ] trap 入口已设置：内核态 0x80215b80，用户态 0xfffffffffffff000（跳板页）[0m
+[34m[INFO ] 串口输入已切换为中断驱动：UART IRQ 10，256 字节环形缓冲区[0m
+[34m[INFO ] 时钟中断已开启：时间片 10 ms（内核自身不可抢占）[0m
+[34m[INFO ] 堆基线：2112 B（FS 挂载对象常驻，块缓存已清空）[0m
+[34m[INFO ] initproc 已创建，pid = 0[0m
+[34m[INFO ] 进程上下文 DMA 自检通过：sp=0xffffffffffffd6f0，栈缓冲读写，经静态 bounce buffer[0m
+[34m[INFO ] virtio I/O：read=264 write=3；block_cache_stats=CacheStats { hits: 0, misses: 0, evictions: 0 }[0m
+[initproc] 我是 pid 0，整个用户态世界从我开始。
+[initproc] shell 已启动，pid = 1
+
+CCNUOS shell —— 输入程序名回车执行，输入 help 看有哪些程序，exit 退出
+ccnuos> 16cat
+CCNUOS file system works.
+written at 5975
+cat: 共 42 字节
+[34m[INFO ] 进程 2 正常退出，退出码 0[0m
+ccnuos> 18ls
+  00hello_world
+  01yield_a
+  02yield_b
+  03yield_c
+  04spin_x
+  05spin_y
+  06timer
+  07bad_syscall_arg
+  08bad_instruction
+  09bad_address
+  10bad_kernel_write
+  11forktest
+  12words
+  13upper
+  14wc
+  15pipetest
+  16cat
+  17write
+  18ls
+  19philosophers
+  20semaphore
+  21condvar
+  22deadlock
+  bargcheck
+  fscheck
+  initproc
+  rwcheck
+  synccheck
+  trysem
+  uartcheck
+  user_shell
+  waitargs
+  waitcheck
+  bootcount
+  sync-counter
+  barg-state
+  sem-order
+  cv-state
+  rw-order
+  badelf
+  latebad
+  offset.txt
+  readme.txt
+  ch14-pipe.txt
+共 44 个文件
+[34m[INFO ] 进程 2 正常退出，退出码 0[0m
+ccnuos> exit
+再见。
+[34m[INFO ] 进程 1 正常退出，退出码 0[0m
+[initproc] 回收子进程 1，退出码 0
+[initproc] 共回收 1 个子进程，收工。
+[34m[INFO ] 进程 0 正常退出，退出码 0[0m
+[34m[INFO ] initproc 退出，退出码 0[0m
+[34m[INFO ] 就绪队列已空，全部进程执行完毕[0m
+[34m[INFO ] filesystem block_cache_stats=CacheStats { hits: 23323, misses: 592, evictions: 576 }[0m
+[34m[INFO ] 页帧核对：71 页，与用户态启动前完全一致，无泄漏[0m
+[34m[INFO ] 堆核对：基线 2112 B，现在 2112 B，差值 0 B[0m
+[34m[INFO ] 调度计数：yield=0 preempt=9 block=3 wake=3 idle_wfi=0 external_claim=2 rx=16 dropped=0[0m

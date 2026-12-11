@@ -1,0 +1,20 @@
+test_browser_capture_rejects_stale_report (__main__.TraceTest.test_browser_capture_rejects_stale_report) ... ok
+test_byte_and_sequence_corruption_rejected (__main__.TraceTest.test_byte_and_sequence_corruption_rejected) ... ok
+test_completed_call_in_open_run (__main__.TraceTest.test_completed_call_in_open_run) ... ok
+test_deadlock_has_pending_calls_but_complete_capture (__main__.TraceTest.test_deadlock_has_pending_calls_but_complete_capture) ... ok
+test_detail_off_does_not_invent_call_durations (__main__.TraceTest.test_detail_off_does_not_invent_call_durations) ... ok
+test_folds_only_idle (__main__.TraceTest.test_folds_only_idle) ... ok
+test_html_name_is_data (__main__.TraceTest.test_html_name_is_data) ... ok
+test_midline_reuse_exec_and_idle (__main__.TraceTest.test_midline_reuse_exec_and_idle) ... ok
+test_missing_and_broken_stream (__main__.TraceTest.test_missing_and_broken_stream) ... ok
+test_partial_last_record_is_warned_and_never_counted (__main__.TraceTest.test_partial_last_record_is_warned_and_never_counted) ... ok
+test_renderer_escapes_script_terminator (__main__.TraceTest.test_renderer_escapes_script_terminator) ... ok
+test_sv39 (__main__.TraceTest.test_sv39) ... ok
+test_truncated (__main__.TraceTest.test_truncated) ... ok
+test_unfinished_layout (__main__.TraceTest.test_unfinished_layout) ... ok
+test_zero_threshold_disables_folding (__main__.TraceTest.test_zero_threshold_disables_folding) ... ok
+
+----------------------------------------------------------------------
+Ran 15 tests in 0.009s
+
+OK

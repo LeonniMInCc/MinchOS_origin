@@ -1,0 +1,90 @@
+{
+  "off-default-v2": {
+    "returncode": 0,
+    "host_seconds": 0.20674891100497916,
+    "kernel_sha256": "db36ac42cf1f96db09fc3ddc645d71868167736823d4a2a15e66b8b721b77198",
+    "kernel_bytes": 172224,
+    "command": [
+      "qemu-system-riscv64",
+      "-machine",
+      "virt",
+      "-nographic",
+      "-bios",
+      "default",
+      "-kernel",
+      "/home/dynamit/.hermes/cache/scratch/ch15-y5_ggnx9/os.bin",
+      "-global",
+      "virtio-mmio.force-legacy=false",
+      "-drive",
+      "file=/home/dynamit/.hermes/cache/scratch/ch15-y5_ggnx9/disk.img,if=none,format=raw,id=lab",
+      "-device",
+      "virtio-blk-device,drive=lab"
+    ]
+  },
+  "off-default-v1": {
+    "returncode": 0,
+    "host_seconds": 0.20051988901104778,
+    "kernel_sha256": "db36ac42cf1f96db09fc3ddc645d71868167736823d4a2a15e66b8b721b77198",
+    "kernel_bytes": 172224,
+    "command": [
+      "qemu-system-riscv64",
+      "-machine",
+      "virt",
+      "-nographic",
+      "-bios",
+      "default",
+      "-kernel",
+      "/home/dynamit/.hermes/cache/scratch/ch15-y5_ggnx9/os.bin",
+      "-global",
+      "virtio-mmio.force-legacy=true",
+      "-drive",
+      "file=/home/dynamit/.hermes/cache/scratch/ch15-y5_ggnx9/disk.img,if=none,format=raw,id=lab",
+      "-device",
+      "virtio-blk-device,drive=lab"
+    ]
+  },
+  "off-zero-v2": {
+    "returncode": 0,
+    "host_seconds": 0.20764843095093966,
+    "kernel_sha256": "db36ac42cf1f96db09fc3ddc645d71868167736823d4a2a15e66b8b721b77198",
+    "kernel_bytes": 172224,
+    "command": [
+      "qemu-system-riscv64",
+      "-machine",
+      "virt",
+      "-nographic",
+      "-bios",
+      "default",
+      "-kernel",
+      "/home/dynamit/.hermes/cache/scratch/ch15-twe_b6m1/os.bin",
+      "-global",
+      "virtio-mmio.force-legacy=false",
+      "-drive",
+      "file=/home/dynamit/.hermes/cache/scratch/ch15-twe_b6m1/disk.img,if=none,format=raw,id=lab",
+      "-device",
+      "virtio-blk-device,drive=lab"
+    ]
+  },
+  "off-zero-v1": {
+    "returncode": 0,
+    "host_seconds": 0.197634145966731,
+    "kernel_sha256": "db36ac42cf1f96db09fc3ddc645d71868167736823d4a2a15e66b8b721b77198",
+    "kernel_bytes": 172224,
+    "command": [
+      "qemu-system-riscv64",
+      "-machine",
+      "virt",
+      "-nographic",
+      "-bios",
+      "default",
+      "-kernel",
+      "/home/dynamit/.hermes/cache/scratch/ch15-twe_b6m1/os.bin",
+      "-global",
+      "virtio-mmio.force-legacy=true",
+      "-drive",
+      "file=/home/dynamit/.hermes/cache/scratch/ch15-twe_b6m1/disk.img,if=none,format=raw,id=lab",
+      "-device",
+      "virtio-blk-device,drive=lab"
+    ]
+  }
+}

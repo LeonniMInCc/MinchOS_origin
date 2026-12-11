@@ -1,92 +1,61 @@
-//! 哲学家就餐 —— 互斥锁的经典场景。
-//!
-//! 五个哲学家围坐，每人左右各一只叉子，吃饭需要同时拿到两只。
-//! 天真的做法（每人先拿左手边的）会**死锁**：五个人各拿一只左叉，
-//! 然后一起等右叉，谁也等不到。
-//!
-//! 破解办法是**打破环**：给叉子编号，所有人都先拿编号小的那只。
-//! 于是最后一位哲学家的取用顺序和别人相反，环就断了。
-//!
-//! # 这里的"哲学家"是进程，不是线程
-//!
-//! CCNUOS 没有线程，所以五个哲学家是五个 `fork` 出来的进程。
-//! 它们共用的是**系统级的内核锁**，靠一个整数 ID 引用 ——
-//! `fork` 之后子进程继承这个整数，就指向同一把锁。
-
 #![no_std]
 #![no_main]
-
 #[macro_use]
 extern crate user_lib;
-
-use user_lib::{fork, wait, yield_now, Mutex};
-
-const N: usize = 5;
-const MEALS: usize = 3;
+use user_lib::sync::{mutex_create, mutex_lock, mutex_unlock, scheduler_stats};
+use user_lib::{fork, get_time_ms, waitpid, yield_now};
 
 #[no_mangle]
 pub fn main() -> i32 {
-    // 五只叉子，外加一把"输出锁"
-    let mut forks = [Mutex::create(); N];
-    for f in forks.iter_mut() {
-        *f = Mutex::create();
+    let mut forks = [0; 5];
+    for id in &mut forks {
+        let n = mutex_create();
+        assert!(n >= 0);
+        *id = n as usize;
     }
-    let print_lock = Mutex::create();
-
-    println!("五位哲学家入座，每人要吃 {} 轮。", MEALS);
-
-    for i in 0..N {
-        if fork() == 0 {
-            philosopher(i, &forks, &print_lock);
+    let mut before = [0; 8];
+    assert_eq!(scheduler_stats(&mut before), 0);
+    let mut children = [0; 5];
+    for (i, slot) in children.iter_mut().enumerate() {
+        let pid = fork();
+        assert!(pid >= 0);
+        if pid == 0 {
+            let j = (i + 1) % 5;
+            let (first, second) = (i.min(j), i.max(j));
+            for round in 0..3 {
+                assert_eq!(mutex_lock(forks[first]), 0);
+                yield_now();
+                assert_eq!(mutex_lock(forks[second]), 0);
+                println!(
+                    "哲学家 {} 第 {} 轮：拿到叉子 {} 和 {}，开吃",
+                    i, round, first, second
+                );
+                let deadline = get_time_ms() + 4;
+                while get_time_ms() < deadline {
+                    core::hint::spin_loop();
+                }
+                assert_eq!(mutex_unlock(forks[second]), 0);
+                assert_eq!(mutex_unlock(forks[first]), 0);
+                yield_now();
+            }
             return 0;
         }
+        *slot = pid;
     }
-
-    let mut done = 0;
-    loop {
-        let mut code = 0;
-        if wait(&mut code) < 0 {
-            break;
-        }
-        done += 1;
+    for pid in children {
+        let mut code = -1;
+        assert_eq!(waitpid(pid, &mut code), pid);
+        assert_eq!(code, 0);
     }
-
-    println!("{} 位哲学家都吃完了，没有人饿死。", done);
+    let mut after = [0; 8];
+    assert_eq!(scheduler_stats(&mut after), 0);
+    println!(
+        "[philosophers] yield={} preempt={} block={} wake={}",
+        after[0] - before[0],
+        after[1] - before[1],
+        after[2] - before[2],
+        after[3] - before[3]
+    );
+    println!("5 位哲学家都吃完了，没有人饿死。");
     0
-}
-
-fn philosopher(id: usize, forks: &[Mutex; N], print_lock: &Mutex) {
-    // **关键一步**：总是先拿编号小的叉子。
-    // 这让最后一位哲学家的顺序和其他人相反，打破了循环等待。
-    let left = id;
-    let right = (id + 1) % N;
-    let (first, second) = if left < right { (left, right) } else { (right, left) };
-
-    for round in 0..MEALS {
-        // 思考一会儿，让交错更明显
-        for _ in 0..3 {
-            yield_now();
-        }
-
-        forks[first].lock();
-        forks[second].lock();
-
-        // 输出也要加锁 —— 否则 println! 会被拆成好几次 sys_write，
-        // 中间被抢占就会和别人的输出混在一起。
-        // 第 8 章那个"输出半行交错"的现象，根子就在这里。
-        print_lock.lock();
-        println!("  哲学家 {} 第 {} 轮：拿到叉子 {} 和 {}，开吃", id, round, first, second);
-        print_lock.unlock();
-
-        for _ in 0..2 {
-            yield_now();
-        }
-
-        forks[second].unlock();
-        forks[first].unlock();
-    }
-
-    print_lock.lock();
-    println!("  哲学家 {} 吃饱了，离席", id);
-    print_lock.unlock();
 }

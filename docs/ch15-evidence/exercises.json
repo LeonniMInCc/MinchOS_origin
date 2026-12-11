@@ -1,0 +1,125 @@
+{
+  "blocks": {
+    "child": 16,
+    "io": 6,
+    "lock": 12,
+    "sem": 4,
+    "condvar": 5
+  },
+  "switches": {
+    "10": {
+      "preempt": [
+        18,
+        18,
+        18
+      ],
+      "yield": [
+        30,
+        30,
+        30
+      ],
+      "preempt_share": [
+        0.375,
+        0.375,
+        0.375
+      ]
+    },
+    "1": {
+      "preempt": [
+        119,
+        121,
+        130
+      ],
+      "yield": [
+        30,
+        30,
+        30
+      ],
+      "preempt_share": [
+        0.7986577181208053,
+        0.8013245033112583,
+        0.8125
+      ]
+    }
+  },
+  "folds": {
+    "15000": {
+      "count": 3,
+      "original_us": 179671
+    },
+    "1000": {
+      "count": 6,
+      "original_us": 196896
+    },
+    "0": {
+      "count": 0,
+      "original_us": 0
+    }
+  },
+  "frames": {
+    "baseline": 71,
+    "peak": 246,
+    "final": 71,
+    "events": 1425
+  },
+  "syscalls": {
+    "paired": 692,
+    "exit_terminal": 25,
+    "basic_sys_events": 1076,
+    "detail_sys_events": 2149,
+    "sys_event_ratio": 1.9972118959107807,
+    "all_event_ratio": 2.1954697986577183,
+    "event_byte_ratio": 2.5820944939244446,
+    "emit_us_ratio": 2.5246227017667957
+  },
+  "observer": {
+    "off": {
+      "calls": 1024,
+      "deadline_ms": 30,
+      "elapsed_ms": [
+        11,
+        11,
+        11
+      ],
+      "missed": [
+        false,
+        false,
+        false
+      ],
+      "median_elapsed_ms": 11,
+      "median_host_seconds": 0.1326728620333597
+    },
+    "basic": {
+      "calls": 1024,
+      "deadline_ms": 30,
+      "elapsed_ms": [
+        228,
+        233,
+        224
+      ],
+      "missed": [
+        true,
+        true,
+        true
+      ],
+      "median_elapsed_ms": 228,
+      "median_host_seconds": 0.3838710709824227
+    },
+    "detail": {
+      "calls": 1024,
+      "deadline_ms": 30,
+      "elapsed_ms": [
+        439,
+        437,
+        441
+      ],
+      "missed": [
+        true,
+        true,
+        true
+      ],
+      "median_elapsed_ms": 439,
+      "median_host_seconds": 0.6731005189940333
+    }
+  }
+}

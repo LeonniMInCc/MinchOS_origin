@@ -1,0 +1,31 @@
+{
+  "total": 25,
+  "earned": 25,
+  "failed_checks": 0,
+  "pass": true,
+  "chapters": [
+    {
+      "chapter": 15,
+      "name": "教学可视化",
+      "tag": "v0.15",
+      "points": 25,
+      "earned": 25,
+      "checks": [
+        {
+          "name": "事件输出由编译期开关控制，默认关闭",
+          "type": "source",
+          "points": 10,
+          "earned": 10,
+          "fails": []
+        },
+        {
+          "name": "关闭时零开销：输出里不该有任何事件",
+          "type": "run",
+          "points": 15,
+          "earned": 15,
+          "fails": []
+        }
+      ]
+    }
+  ]
+}

@@ -196,7 +196,7 @@ impl File for Pipe {
                 if eof {
                     return Some(0); // 写端全关了，再也不会有数据
                 }
-                suspend_current_and_run_next();
+                suspend_current_and_run_next("pipe");
                 continue;
             }
 
@@ -240,7 +240,7 @@ impl File for Pipe {
                     error!("往一个没有读端的管道里写");
                     return Some(sent);
                 }
-                suspend_current_and_run_next();
+                suspend_current_and_run_next("pipe");
                 continue;
             }
 

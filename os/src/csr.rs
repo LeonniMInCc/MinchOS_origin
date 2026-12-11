@@ -160,7 +160,7 @@ pub mod sie_bits {
     pub const SSIE: usize = 1 << 1;
     /// Supervisor **Timer** Interrupt Enable —— 第 5 周的主角
     pub const STIE: usize = 1 << 5;
-    /// Supervisor External Interrupt Enable（外设中断，本项目用不到）
+    /// Supervisor External Interrupt Enable（UART / PLIC 外中断）
     #[allow(dead_code)]
     pub const SEIE: usize = 1 << 9;
 }

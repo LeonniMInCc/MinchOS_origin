@@ -1,10 +1,11 @@
 //! 进程相关的系统调用。
 
 use crate::fs::read_file;
-use crate::mm::{translated_refmut, translated_str};
+use crate::mm::page_table::translated_write_buffer;
+use crate::mm::{translated_str, UserBuffer};
 use crate::task::{
     current_pid, current_user_token, exec_current, exit_current_and_run_next, fork_current,
-    suspend_current_and_run_next, wait_child_blocking,
+    suspend_current_and_run_next, wait_child,
 };
 use crate::timer::get_time_ms;
 
@@ -26,7 +27,8 @@ pub fn sys_exit(exit_code: i32) -> ! {
 
 /// `yield()` —— 主动让出 CPU。
 pub fn sys_yield() -> isize {
-    suspend_current_and_run_next();
+    crate::stats::add(0, 1);
+    suspend_current_and_run_next("yield");
     0
 }
 
@@ -74,42 +76,55 @@ pub fn sys_exec(path_ptr: usize) -> isize {
     };
 
     debug!("进程 {} exec 成 \"{}\"", current_pid(), path);
-    exec_current(&data);
+    if !exec_current(&data) {
+        return -1;
+    }
+
+    event!(
+        "exec",
+        "pid={} name={}",
+        current_pid(),
+        crate::trace::Hex(&path)
+    );
+    if crate::trace::ENABLED {
+        let task = crate::task::current_task().unwrap();
+        let inner = task.inner_exclusive_access();
+        inner
+            .memory_set
+            .trace_layout(task.pid(), inner.base_size, "exec");
+    }
 
     // 这个返回值不会被用户程序看到：exec 已经换掉了整个地址空间，
     // 新的 TrapContext 里 a0 是 0。写在这里只是为了让函数签名完整。
     0
 }
 
-/// `waitpid(pid, exit_code_ptr)` —— 回收一个已退出的子进程。
-///
-/// - `pid < 0` 表示"等任意一个子进程"
-/// - 返回被回收的子进程 PID
-/// - 返回 **-1**：根本没有这个子进程
-///
-/// **第 14 周起它会真正阻塞**。之前返回 -2 让用户库循环 `yield` 重试，
-/// 那是没有等待队列时的权宜之计。
+/// 阻塞等候指定子进程；参数必须在回收子进程之前校验。
+/// 0 表示不取状态码，其余地址按字节复制，支持不对齐和跨页。
 pub fn sys_waitpid(pid: isize, exit_code_ptr: usize) -> isize {
-    match wait_child_blocking(pid) {
-        Err(()) => -1,
-        Ok((child_pid, exit_code)) => {
-            // 用户可能传 0 表示"不关心退出码"
-            if exit_code_ptr != 0 {
-                let token = current_user_token();
-                match translated_refmut::<i32>(token, exit_code_ptr) {
-                    Some(slot) => *slot = exit_code,
-                    None => {
-                        error!(
-                            "sys_waitpid：进程 {} 传来了不可写的退出码指针 {:#x}",
-                            current_pid(),
-                            exit_code_ptr
-                        );
-                        return -1;
+    let mut status = if exit_code_ptr == 0 {
+        None
+    } else {
+        let Some(buf) = translated_write_buffer(current_user_token(), exit_code_ptr, 4) else {
+            return -1;
+        };
+        Some(UserBuffer::new(buf))
+    };
+    loop {
+        match wait_child(pid) {
+            Err(()) => return -1,
+            Ok(None) => {
+                let task = crate::task::current_task().expect("没有当前进程");
+                task.child_waiters.wait("child");
+            }
+            Ok(Some((child_pid, exit_code))) => {
+                if let Some(buf) = status.as_mut() {
+                    for (dst, src) in buf.bytes_mut().zip(exit_code.to_ne_bytes()) {
+                        *dst = src;
                     }
                 }
+                return child_pid as isize;
             }
-            debug!("进程 {} 回收了子进程 {}（退出码 {}）", current_pid(), child_pid, exit_code);
-            child_pid as isize
         }
     }
 }

@@ -1,9 +1,8 @@
 help
-18ls
-17write
-16cat
-12words | 13upper | 14wc
-20semaphore
 19philosophers
+20semaphore
 21condvar
+rwcheck
+trysem
+12words | 13upper | 14wc
 exit

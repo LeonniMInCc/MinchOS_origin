@@ -1,0 +1,39 @@
+{
+  "events": 3476,
+  "event_bytes": 219095,
+  "duration_us": 1086468,
+  "scheduled_us": 732379,
+  "idle_us": 196896,
+  "kinds": {
+    "begin": 1,
+    "frame": 1425,
+    "memory": 2,
+    "new": 25,
+    "layout": 66,
+    "area": 200,
+    "sched": 170,
+    "desched": 102,
+    "sys": 1359,
+    "exec": 8,
+    "block": 43,
+    "idle": 6,
+    "wake": 43,
+    "exit": 25,
+    "end": 1
+  },
+  "reasons": {
+    "preempt": 61,
+    "child": 16,
+    "exit": 25,
+    "io": 6,
+    "yield": 37,
+    "lock": 12,
+    "sem": 4,
+    "condvar": 5,
+    "pipe": 4
+  },
+  "area_cost_samples": 167,
+  "area_us_per_byte": 3.303526053531944,
+  "emit_us": 690025
+}
+/home/dynamit/项目/MinchOS1/ccnuos-campus/docs/trace.html

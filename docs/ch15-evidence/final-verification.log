@@ -1,0 +1,148 @@
+test
+fmt-easy-fs PASS
+fmt-easy-fs-fuse PASS
+fmt-os PASS
+fmt-user PASS
+parser-tests PASS
+host-test-easy-fs-release PASS
+host-test-easy-fs-fuse-release PASS
+clippy-easy-fs-release PASS
+clippy-easy-fs-fuse-release PASS
+clippy-os-release PASS
+clippy-user-release PASS
+clippy-trace-0-release PASS
+clippy-trace-1-release PASS
+build-release PASS
+elf-compile-release PASS
+elf-test-release PASS
+host-test-easy-fs-debug PASS
+host-test-easy-fs-fuse-debug PASS
+clippy-easy-fs-debug PASS
+clippy-easy-fs-fuse-debug PASS
+clippy-os-debug PASS
+clippy-user-debug PASS
+clippy-trace-0-debug PASS
+clippy-trace-1-debug PASS
+build-debug PASS
+elf-compile-debug PASS
+elf-test-debug PASS
+runtime
+matrix-release-v2 PASS 2969 events
+matrix-release-v2-deadlock PASS (guest status=deadlock)
+matrix-release-v1 PASS 2962 events
+matrix-release-v1-deadlock PASS (guest status=deadlock)
+matrix-debug-v2 PASS 3135 events
+matrix-debug-v2-deadlock PASS (guest status=deadlock)
+matrix-debug-v1 PASS 3155 events
+matrix-debug-v1-deadlock PASS (guest status=deadlock)
+10ms philosopher switches: [(18, 30), (18, 30), (18, 30)]
+1ms philosopher switches: [(119, 30), (121, 30), (130, 30)]
+off-default-v2 PASS, no marker in binary or output
+off-default-v1 PASS, no marker in binary or output
+off-zero-v2 PASS, no marker in binary or output
+off-zero-v1 PASS, no marker in binary or output
+CH15 runtime verification PASS
+observer
+off [(11, False), (11, False), (11, False)]
+basic [(228, True), (233, True), (224, True)]
+detail [(439, True), (437, True), (441, True)]
+Observer effect verified across three runs per configuration.
+trace
+{
+  "events": 3476,
+  "event_bytes": 219095,
+  "duration_us": 1086468,
+  "scheduled_us": 732379,
+  "idle_us": 196896,
+  "kinds": {
+    "begin": 1,
+    "frame": 1425,
+    "memory": 2,
+    "new": 25,
+    "layout": 66,
+    "area": 200,
+    "sched": 170,
+    "desched": 102,
+    "sys": 1359,
+    "exec": 8,
+    "block": 43,
+    "idle": 6,
+    "wake": 43,
+    "exit": 25,
+    "end": 1
+  },
+  "reasons": {
+    "preempt": 61,
+    "child": 16,
+    "exit": 25,
+    "io": 6,
+    "yield": 37,
+    "lock": 12,
+    "sem": 4,
+    "condvar": 5,
+    "pipe": 4
+  },
+  "area_cost_samples": 167,
+  "area_us_per_byte": 3.303526053531944,
+  "emit_us": 690025
+}
+/home/dynamit/项目/MinchOS1/ccnuos-campus/docs/trace.html
+grade
+成绩单已写入 /home/dynamit/项目/MinchOS1/ccnuos-campus/docs/ch15-evidence/grade.json：25/25，通过
+
+CH15 original grader: 25/25, pass=True
+cdp-stream
+CDP UTF-8 split boundaries PASS: 55
+browser
+{
+  "browser": "Chrome/156.0.8078.79",
+  "checks": 28,
+  "events": 3476,
+  "mobile": true,
+  "exportMatches": true,
+  "offline": true,
+  "report_sha256": "2bee6e413d8a8f8306d6ea172d2347aa0cbeef97c1c4c093f07563b2176a1024"
+}
+{
+  "artifacts": {
+    "release": {
+      "sha256": "db36ac42cf1f96db09fc3ddc645d71868167736823d4a2a15e66b8b721b77198",
+      "bytes": 172224
+    },
+    "debug": {
+      "sha256": "87e0ad00e4c1406b681c06d3c3ecc0a9b112076d0effadb292f894cf18649916",
+      "bytes": 360840
+    }
+  },
+  "host_tests": {
+    "release": {
+      "host-test-easy-fs": [
+        30,
+        1
+      ],
+      "host-test-easy-fs-fuse": [
+        0
+      ],
+      "elf-test": [
+        1
+      ]
+    },
+    "debug": {
+      "host-test-easy-fs": [
+        30,
+        1
+      ],
+      "host-test-easy-fs-fuse": [
+        0
+      ],
+      "elf-test": [
+        1
+      ]
+    }
+  },
+  "test_stages": 27,
+  "runtime_combinations": 8,
+  "trace_off_cases": 4,
+  "demo_processes": 25,
+  "browser_checks": 28
+}

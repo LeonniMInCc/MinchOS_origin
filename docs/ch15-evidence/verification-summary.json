@@ -1,0 +1,237 @@
+{
+  "grade": {
+    "total": 25,
+    "earned": 25,
+    "failed_checks": 0,
+    "pass": true,
+    "chapters": [
+      {
+        "chapter": 15,
+        "name": "教学可视化",
+        "tag": "v0.15",
+        "points": 25,
+        "earned": 25,
+        "checks": [
+          {
+            "name": "事件输出由编译期开关控制，默认关闭",
+            "type": "source",
+            "points": 10,
+            "earned": 10,
+            "fails": []
+          },
+          {
+            "name": "关闭时零开销：输出里不该有任何事件",
+            "type": "run",
+            "points": 15,
+            "earned": 15,
+            "fails": []
+          }
+        ]
+      }
+    ]
+  },
+  "artifacts": {
+    "release": {
+      "sha256": "db36ac42cf1f96db09fc3ddc645d71868167736823d4a2a15e66b8b721b77198",
+      "bytes": 172224
+    },
+    "debug": {
+      "sha256": "87e0ad00e4c1406b681c06d3c3ecc0a9b112076d0effadb292f894cf18649916",
+      "bytes": 360840
+    }
+  },
+  "host_tests": {
+    "release": {
+      "host-test-easy-fs": [
+        30,
+        1
+      ],
+      "host-test-easy-fs-fuse": [
+        0
+      ],
+      "elf-test": [
+        1
+      ]
+    },
+    "debug": {
+      "host-test-easy-fs": [
+        30,
+        1
+      ],
+      "host-test-easy-fs-fuse": [
+        0
+      ],
+      "elf-test": [
+        1
+      ]
+    }
+  },
+  "test_stages": 27,
+  "runtime_combinations": 8,
+  "trace_off_cases": 4,
+  "demo_stats": {
+    "events": 3476,
+    "event_bytes": 219095,
+    "duration_us": 1086468,
+    "scheduled_us": 732379,
+    "idle_us": 196896,
+    "kinds": {
+      "begin": 1,
+      "frame": 1425,
+      "memory": 2,
+      "new": 25,
+      "layout": 66,
+      "area": 200,
+      "sched": 170,
+      "desched": 102,
+      "sys": 1359,
+      "exec": 8,
+      "block": 43,
+      "idle": 6,
+      "wake": 43,
+      "exit": 25,
+      "end": 1
+    },
+    "reasons": {
+      "preempt": 61,
+      "child": 16,
+      "exit": 25,
+      "io": 6,
+      "yield": 37,
+      "lock": 12,
+      "sem": 4,
+      "condvar": 5,
+      "pipe": 4
+    },
+    "area_cost_samples": 167,
+    "area_us_per_byte": 3.303526053531944,
+    "emit_us": 690025
+  },
+  "demo_processes": 25,
+  "browser_checks": 28,
+  "exercises": {
+    "blocks": {
+      "child": 16,
+      "io": 6,
+      "lock": 12,
+      "sem": 4,
+      "condvar": 5
+    },
+    "switches": {
+      "10": {
+        "preempt": [
+          18,
+          18,
+          18
+        ],
+        "yield": [
+          30,
+          30,
+          30
+        ],
+        "preempt_share": [
+          0.375,
+          0.375,
+          0.375
+        ]
+      },
+      "1": {
+        "preempt": [
+          119,
+          121,
+          130
+        ],
+        "yield": [
+          30,
+          30,
+          30
+        ],
+        "preempt_share": [
+          0.7986577181208053,
+          0.8013245033112583,
+          0.8125
+        ]
+      }
+    },
+    "folds": {
+      "15000": {
+        "count": 3,
+        "original_us": 179671
+      },
+      "1000": {
+        "count": 6,
+        "original_us": 196896
+      },
+      "0": {
+        "count": 0,
+        "original_us": 0
+      }
+    },
+    "frames": {
+      "baseline": 71,
+      "peak": 246,
+      "final": 71,
+      "events": 1425
+    },
+    "syscalls": {
+      "paired": 692,
+      "exit_terminal": 25,
+      "basic_sys_events": 1076,
+      "detail_sys_events": 2149,
+      "sys_event_ratio": 1.9972118959107807,
+      "all_event_ratio": 2.1954697986577183,
+      "event_byte_ratio": 2.5820944939244446,
+      "emit_us_ratio": 2.5246227017667957
+    },
+    "observer": {
+      "off": {
+        "calls": 1024,
+        "deadline_ms": 30,
+        "elapsed_ms": [
+          11,
+          11,
+          11
+        ],
+        "missed": [
+          false,
+          false,
+          false
+        ],
+        "median_elapsed_ms": 11,
+        "median_host_seconds": 0.1326728620333597
+      },
+      "basic": {
+        "calls": 1024,
+        "deadline_ms": 30,
+        "elapsed_ms": [
+          228,
+          233,
+          224
+        ],
+        "missed": [
+          true,
+          true,
+          true
+        ],
+        "median_elapsed_ms": 228,
+        "median_host_seconds": 0.3838710709824227
+      },
+      "detail": {
+        "calls": 1024,
+        "deadline_ms": 30,
+        "elapsed_ms": [
+          439,
+          437,
+          441
+        ],
+        "missed": [
+          true,
+          true,
+          true
+        ],
+        "median_elapsed_ms": 439,
+        "median_host_seconds": 0.6731005189940333
+      }
+    }
+  }
+}

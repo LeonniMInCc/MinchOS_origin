@@ -10,19 +10,45 @@ use core::fmt::{self, Write};
 
 const STDOUT: usize = 1;
 
-struct Stdout;
-
+// 一条短格式化输出缓冲后只做一次 write，避免不同进程的 println 片段交错。
+// 超长输出分段，但每段都保持 UTF-8 边界。
+struct Stdout {
+    bytes: [u8; 512],
+    len: usize,
+}
+impl Stdout {
+    fn flush(&mut self) {
+        if self.len != 0 {
+            sys_write(STDOUT, &self.bytes[..self.len]);
+            self.len = 0;
+        }
+    }
+}
 impl Write for Stdout {
-    fn write_str(&mut self, s: &str) -> fmt::Result {
-        // 一次系统调用写完整个字符串，而不是逐字节调用 ——
-        // 每次 ecall 都要陷入内核再返回，代价远高于一次函数调用。
-        sys_write(STDOUT, s.as_bytes());
+    fn write_str(&mut self, mut s: &str) -> fmt::Result {
+        while !s.is_empty() {
+            let mut n = s.len().min(self.bytes.len() - self.len);
+            while !s.is_char_boundary(n) {
+                n -= 1;
+            }
+            if n == 0 {
+                self.flush();
+                continue;
+            }
+            self.bytes[self.len..self.len + n].copy_from_slice(&s.as_bytes()[..n]);
+            self.len += n;
+            s = &s[n..];
+        }
         Ok(())
     }
 }
-
 pub fn print(args: fmt::Arguments) {
-    Stdout.write_fmt(args).unwrap();
+    let mut out = Stdout {
+        bytes: [0; 512],
+        len: 0,
+    };
+    out.write_fmt(args).unwrap();
+    out.flush();
 }
 
 #[macro_export]

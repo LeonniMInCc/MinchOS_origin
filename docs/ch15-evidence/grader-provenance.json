@@ -1,0 +1,35 @@
+{
+  "ref": "269a2b5ae6d11d8ba646ec341f9572e5cdc48375",
+  "sha256": {
+    "tools/grade.py": "d0d3bac6c2f51974086a5b09afcdd4c536cb177b6a6afc2ec2b44606d6177acc",
+    "tools/checker.py": "4e0916e00569f10c2a329b9bc9074b737bcd1b740aae80a9f57785d8ff66dd41",
+    "docs/checkpoints.toml": "3841d32b8f921b3008400c4acd5b7b874922f1a9f538f6d1b36e2fc8d36cd65e",
+    "docs/ch15.md": "331306ef8bcbbcc53c96e26d45ac53021498394a9396d03c426fe26039864b45"
+  },
+  "kernel_sha256": "db36ac42cf1f96db09fc3ddc645d71868167736823d4a2a15e66b8b721b77198",
+  "command": [
+    "python3",
+    "/home/dynamit/.hermes/cache/scratch/ch15-grade-sl43o6zz/tools/grade.py",
+    "--ch",
+    "15",
+    "--json",
+    "--out",
+    "/home/dynamit/项目/MinchOS1/ccnuos-campus/docs/ch15-evidence/grade.json",
+    "--",
+    "qemu-system-riscv64",
+    "-machine",
+    "virt",
+    "-nographic",
+    "-bios",
+    "default",
+    "-kernel",
+    "/home/dynamit/.hermes/cache/scratch/ch15-dv31mgm7/os.bin",
+    "-global",
+    "virtio-mmio.force-legacy=false",
+    "-drive",
+    "file=/home/dynamit/.hermes/cache/scratch/ch15-dv31mgm7/disk.img,if=none,format=raw,id=lab",
+    "-device",
+    "virtio-blk-device,drive=lab"
+  ],
+  "returncode": 0
+}

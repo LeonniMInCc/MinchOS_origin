@@ -1,0 +1,4 @@
+off [(11, False), (11, False), (11, False)]
+basic [(228, True), (233, True), (224, True)]
+detail [(439, True), (437, True), (441, True)]
+Observer effect verified across three runs per configuration.

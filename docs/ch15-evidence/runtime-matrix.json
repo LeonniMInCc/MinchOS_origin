@@ -1,0 +1,654 @@
+{
+  "matrix-release-v2": {
+    "returncode": 0,
+    "host_seconds": 0.8475557540077716,
+    "kernel_sha256": "51805b7ca4289efd97d2385b7a7a8ae01976daadf311ba0d3809d6516343c269",
+    "kernel_bytes": 188584,
+    "command": [
+      "qemu-system-riscv64",
+      "-machine",
+      "virt",
+      "-nographic",
+      "-bios",
+      "default",
+      "-kernel",
+      "/home/dynamit/.hermes/cache/scratch/ch15-aekd8gng/os.bin",
+      "-global",
+      "virtio-mmio.force-legacy=false",
+      "-drive",
+      "file=/home/dynamit/.hermes/cache/scratch/ch15-aekd8gng/disk.img,if=none,format=raw,id=lab",
+      "-device",
+      "virtio-blk-device,drive=lab"
+    ],
+    "stats": {
+      "events": 2969,
+      "event_bytes": 186014,
+      "duration_us": 780368,
+      "scheduled_us": 601594,
+      "idle_us": 28842,
+      "kinds": {
+        "begin": 1,
+        "frame": 1215,
+        "memory": 2,
+        "new": 22,
+        "layout": 54,
+        "area": 164,
+        "sched": 151,
+        "desched": 87,
+        "sys": 1156,
+        "exec": 5,
+        "block": 42,
+        "idle": 5,
+        "wake": 42,
+        "exit": 22,
+        "end": 1
+      },
+      "reasons": {
+        "preempt": 50,
+        "child": 14,
+        "exit": 22,
+        "io": 5,
+        "yield": 37,
+        "lock": 14,
+        "sem": 4,
+        "condvar": 5
+      },
+      "area_cost_samples": 137,
+      "area_us_per_byte": 3.305532860985298,
+      "emit_us": 581441
+    },
+    "process_instances": 22,
+    "pid_reuses": 14,
+    "blocks": {
+      "child": 14,
+      "io": 5,
+      "lock": 14,
+      "sem": 4,
+      "condvar": 5
+    },
+    "memory": {
+      "baseline": {
+        "t": 102474,
+        "used": 71
+      },
+      "final": {
+        "t": 818832,
+        "used": 71
+      }
+    },
+    "frame_peak": 246,
+    "syscall_phases": {
+      "return": 562,
+      "replace": 5,
+      "terminated": 22
+    },
+    "warnings": []
+  },
+  "matrix-release-v2-deadlock": {
+    "returncode": 0,
+    "host_seconds": 0.2727441879687831,
+    "kernel_sha256": "51805b7ca4289efd97d2385b7a7a8ae01976daadf311ba0d3809d6516343c269",
+    "kernel_bytes": 188584,
+    "command": [
+      "qemu-system-riscv64",
+      "-machine",
+      "virt",
+      "-nographic",
+      "-bios",
+      "default",
+      "-kernel",
+      "/home/dynamit/.hermes/cache/scratch/ch15-aekd8gng/os.bin",
+      "-global",
+      "virtio-mmio.force-legacy=false",
+      "-drive",
+      "file=/home/dynamit/.hermes/cache/scratch/ch15-aekd8gng/disk.img,if=none,format=raw,id=lab",
+      "-device",
+      "virtio-blk-device,drive=lab"
+    ],
+    "stats": {
+      "events": 652,
+      "event_bytes": 42142,
+      "duration_us": 208087,
+      "scheduled_us": 127480,
+      "idle_us": 5850,
+      "kinds": {
+        "begin": 1,
+        "frame": 346,
+        "memory": 1,
+        "new": 8,
+        "layout": 20,
+        "area": 60,
+        "sched": 25,
+        "desched": 11,
+        "sys": 156,
+        "exec": 2,
+        "block": 14,
+        "idle": 1,
+        "wake": 6,
+        "end": 1
+      },
+      "reasons": {
+        "preempt": 11,
+        "child": 3,
+        "io": 1,
+        "sem": 5,
+        "lock": 5
+      },
+      "area_cost_samples": 50,
+      "area_us_per_byte": 3.3186524352602786,
+      "emit_us": 138518
+    },
+    "process_instances": 8,
+    "pid_reuses": 0,
+    "blocks": {
+      "child": 3,
+      "io": 1,
+      "sem": 5,
+      "lock": 5
+    },
+    "memory": {
+      "baseline": {
+        "t": 96181,
+        "used": 71
+      }
+    },
+    "frame_peak": 240,
+    "syscall_phases": {
+      "return": 72,
+      "replace": 2,
+      "enter": 8
+    },
+    "warnings": [
+      "8 次系统调用尚无返回或退出事件。"
+    ]
+  },
+  "matrix-release-v1": {
+    "returncode": 0,
+    "host_seconds": 0.838115053018555,
+    "kernel_sha256": "51805b7ca4289efd97d2385b7a7a8ae01976daadf311ba0d3809d6516343c269",
+    "kernel_bytes": 188584,
+    "command": [
+      "qemu-system-riscv64",
+      "-machine",
+      "virt",
+      "-nographic",
+      "-bios",
+      "default",
+      "-kernel",
+      "/home/dynamit/.hermes/cache/scratch/ch15-aekd8gng/os.bin",
+      "-global",
+      "virtio-mmio.force-legacy=true",
+      "-drive",
+      "file=/home/dynamit/.hermes/cache/scratch/ch15-aekd8gng/disk.img,if=none,format=raw,id=lab",
+      "-device",
+      "virtio-blk-device,drive=lab"
+    ],
+    "stats": {
+      "events": 2962,
+      "event_bytes": 185760,
+      "duration_us": 770312,
+      "scheduled_us": 597446,
+      "idle_us": 28739,
+      "kinds": {
+        "begin": 1,
+        "frame": 1215,
+        "memory": 2,
+        "new": 22,
+        "layout": 54,
+        "area": 164,
+        "sched": 149,
+        "desched": 88,
+        "sys": 1156,
+        "exec": 5,
+        "block": 39,
+        "idle": 5,
+        "wake": 39,
+        "exit": 22,
+        "end": 1
+      },
+      "reasons": {
+        "preempt": 51,
+        "child": 15,
+        "exit": 22,
+        "io": 5,
+        "yield": 37,
+        "lock": 10,
+        "sem": 4,
+        "condvar": 5
+      },
+      "area_cost_samples": 137,
+      "area_us_per_byte": 3.3559891536116724,
+      "emit_us": 582390
+    },
+    "process_instances": 22,
+    "pid_reuses": 14,
+    "blocks": {
+      "child": 15,
+      "io": 5,
+      "lock": 10,
+      "sem": 4,
+      "condvar": 5
+    },
+    "memory": {
+      "baseline": {
+        "t": 98607,
+        "used": 71
+      },
+      "final": {
+        "t": 809201,
+        "used": 71
+      }
+    },
+    "frame_peak": 246,
+    "syscall_phases": {
+      "return": 562,
+      "replace": 5,
+      "terminated": 22
+    },
+    "warnings": []
+  },
+  "matrix-release-v1-deadlock": {
+    "returncode": 0,
+    "host_seconds": 0.27112764201592654,
+    "kernel_sha256": "51805b7ca4289efd97d2385b7a7a8ae01976daadf311ba0d3809d6516343c269",
+    "kernel_bytes": 188584,
+    "command": [
+      "qemu-system-riscv64",
+      "-machine",
+      "virt",
+      "-nographic",
+      "-bios",
+      "default",
+      "-kernel",
+      "/home/dynamit/.hermes/cache/scratch/ch15-aekd8gng/os.bin",
+      "-global",
+      "virtio-mmio.force-legacy=true",
+      "-drive",
+      "file=/home/dynamit/.hermes/cache/scratch/ch15-aekd8gng/disk.img,if=none,format=raw,id=lab",
+      "-device",
+      "virtio-blk-device,drive=lab"
+    ],
+    "stats": {
+      "events": 652,
+      "event_bytes": 42142,
+      "duration_us": 207383,
+      "scheduled_us": 127157,
+      "idle_us": 5849,
+      "kinds": {
+        "begin": 1,
+        "frame": 346,
+        "memory": 1,
+        "new": 8,
+        "layout": 20,
+        "area": 60,
+        "sched": 25,
+        "desched": 11,
+        "sys": 156,
+        "exec": 2,
+        "block": 14,
+        "idle": 1,
+        "wake": 6,
+        "end": 1
+      },
+      "reasons": {
+        "preempt": 11,
+        "child": 3,
+        "io": 1,
+        "sem": 5,
+        "lock": 5
+      },
+      "area_cost_samples": 50,
+      "area_us_per_byte": 3.3358725629132344,
+      "emit_us": 138628
+    },
+    "process_instances": 8,
+    "pid_reuses": 0,
+    "blocks": {
+      "child": 3,
+      "io": 1,
+      "sem": 5,
+      "lock": 5
+    },
+    "memory": {
+      "baseline": {
+        "t": 95564,
+        "used": 71
+      }
+    },
+    "frame_peak": 240,
+    "syscall_phases": {
+      "return": 72,
+      "replace": 2,
+      "enter": 8
+    },
+    "warnings": [
+      "8 次系统调用尚无返回或退出事件。"
+    ]
+  },
+  "matrix-debug-v2": {
+    "returncode": 0,
+    "host_seconds": 2.904631578014232,
+    "kernel_sha256": "87e0ad00e4c1406b681c06d3c3ecc0a9b112076d0effadb292f894cf18649916",
+    "kernel_bytes": 360840,
+    "command": [
+      "qemu-system-riscv64",
+      "-machine",
+      "virt",
+      "-nographic",
+      "-bios",
+      "default",
+      "-kernel",
+      "/home/dynamit/.hermes/cache/scratch/ch15-0h3zvupv/os.bin",
+      "-global",
+      "virtio-mmio.force-legacy=false",
+      "-drive",
+      "file=/home/dynamit/.hermes/cache/scratch/ch15-0h3zvupv/disk.img,if=none,format=raw,id=lab",
+      "-device",
+      "virtio-blk-device,drive=lab"
+    ],
+    "stats": {
+      "events": 3135,
+      "event_bytes": 199755,
+      "duration_us": 1863255,
+      "scheduled_us": 1261421,
+      "idle_us": 28513,
+      "kinds": {
+        "begin": 1,
+        "frame": 1365,
+        "memory": 2,
+        "new": 22,
+        "layout": 54,
+        "area": 164,
+        "sched": 175,
+        "desched": 105,
+        "sys": 1118,
+        "exec": 5,
+        "block": 48,
+        "idle": 5,
+        "wake": 48,
+        "exit": 22,
+        "end": 1
+      },
+      "reasons": {
+        "preempt": 68,
+        "child": 19,
+        "exit": 22,
+        "io": 5,
+        "yield": 37,
+        "lock": 15,
+        "sem": 4,
+        "condvar": 5
+      },
+      "area_cost_samples": 137,
+      "area_us_per_byte": 3.684819536713001,
+      "emit_us": 691650
+    },
+    "process_instances": 22,
+    "pid_reuses": 14,
+    "blocks": {
+      "child": 19,
+      "io": 5,
+      "lock": 15,
+      "sem": 4,
+      "condvar": 5
+    },
+    "memory": {
+      "baseline": {
+        "t": 1407863,
+        "used": 71
+      },
+      "final": {
+        "t": 2874032,
+        "used": 71
+      }
+    },
+    "frame_peak": 265,
+    "syscall_phases": {
+      "return": 543,
+      "replace": 5,
+      "terminated": 22
+    },
+    "warnings": []
+  },
+  "matrix-debug-v2-deadlock": {
+    "returncode": 0,
+    "host_seconds": 1.74078135099262,
+    "kernel_sha256": "87e0ad00e4c1406b681c06d3c3ecc0a9b112076d0effadb292f894cf18649916",
+    "kernel_bytes": 360840,
+    "command": [
+      "qemu-system-riscv64",
+      "-machine",
+      "virt",
+      "-nographic",
+      "-bios",
+      "default",
+      "-kernel",
+      "/home/dynamit/.hermes/cache/scratch/ch15-0h3zvupv/os.bin",
+      "-global",
+      "virtio-mmio.force-legacy=false",
+      "-drive",
+      "file=/home/dynamit/.hermes/cache/scratch/ch15-0h3zvupv/disk.img,if=none,format=raw,id=lab",
+      "-device",
+      "virtio-blk-device,drive=lab"
+    ],
+    "stats": {
+      "events": 687,
+      "event_bytes": 45307,
+      "duration_us": 696111,
+      "scheduled_us": 279752,
+      "idle_us": 5879,
+      "kinds": {
+        "begin": 1,
+        "frame": 379,
+        "memory": 1,
+        "new": 8,
+        "layout": 20,
+        "area": 60,
+        "sched": 26,
+        "desched": 12,
+        "sys": 156,
+        "exec": 2,
+        "block": 14,
+        "idle": 1,
+        "wake": 6,
+        "end": 1
+      },
+      "reasons": {
+        "preempt": 12,
+        "child": 3,
+        "io": 1,
+        "sem": 5,
+        "lock": 5
+      },
+      "area_cost_samples": 50,
+      "area_us_per_byte": 3.9344226512543043,
+      "emit_us": 165976
+    },
+    "process_instances": 8,
+    "pid_reuses": 0,
+    "blocks": {
+      "child": 3,
+      "io": 1,
+      "sem": 5,
+      "lock": 5
+    },
+    "memory": {
+      "baseline": {
+        "t": 1352734,
+        "used": 71
+      }
+    },
+    "frame_peak": 259,
+    "syscall_phases": {
+      "return": 72,
+      "replace": 2,
+      "enter": 8
+    },
+    "warnings": [
+      "8 次系统调用尚无返回或退出事件。"
+    ]
+  },
+  "matrix-debug-v1": {
+    "returncode": 0,
+    "host_seconds": 2.738073491025716,
+    "kernel_sha256": "87e0ad00e4c1406b681c06d3c3ecc0a9b112076d0effadb292f894cf18649916",
+    "kernel_bytes": 360840,
+    "command": [
+      "qemu-system-riscv64",
+      "-machine",
+      "virt",
+      "-nographic",
+      "-bios",
+      "default",
+      "-kernel",
+      "/home/dynamit/.hermes/cache/scratch/ch15-0h3zvupv/os.bin",
+      "-global",
+      "virtio-mmio.force-legacy=true",
+      "-drive",
+      "file=/home/dynamit/.hermes/cache/scratch/ch15-0h3zvupv/disk.img,if=none,format=raw,id=lab",
+      "-device",
+      "virtio-blk-device,drive=lab"
+    ],
+    "stats": {
+      "events": 3155,
+      "event_bytes": 200892,
+      "duration_us": 1696585,
+      "scheduled_us": 1166206,
+      "idle_us": 28374,
+      "kinds": {
+        "begin": 1,
+        "frame": 1365,
+        "memory": 2,
+        "new": 22,
+        "layout": 54,
+        "area": 164,
+        "sched": 176,
+        "desched": 104,
+        "sys": 1134,
+        "exec": 5,
+        "block": 50,
+        "idle": 5,
+        "wake": 50,
+        "exit": 22,
+        "end": 1
+      },
+      "reasons": {
+        "preempt": 67,
+        "child": 19,
+        "exit": 22,
+        "io": 5,
+        "yield": 37,
+        "lock": 17,
+        "sem": 4,
+        "condvar": 5
+      },
+      "area_cost_samples": 137,
+      "area_us_per_byte": 3.772466886420481,
+      "emit_us": 700674
+    },
+    "process_instances": 22,
+    "pid_reuses": 14,
+    "blocks": {
+      "child": 19,
+      "io": 5,
+      "lock": 17,
+      "sem": 4,
+      "condvar": 5
+    },
+    "memory": {
+      "baseline": {
+        "t": 1337079,
+        "used": 71
+      },
+      "final": {
+        "t": 2707951,
+        "used": 71
+      }
+    },
+    "frame_peak": 265,
+    "syscall_phases": {
+      "return": 551,
+      "replace": 5,
+      "terminated": 22
+    },
+    "warnings": []
+  },
+  "matrix-debug-v1-deadlock": {
+    "returncode": 0,
+    "host_seconds": 1.7672224070411175,
+    "kernel_sha256": "87e0ad00e4c1406b681c06d3c3ecc0a9b112076d0effadb292f894cf18649916",
+    "kernel_bytes": 360840,
+    "command": [
+      "qemu-system-riscv64",
+      "-machine",
+      "virt",
+      "-nographic",
+      "-bios",
+      "default",
+      "-kernel",
+      "/home/dynamit/.hermes/cache/scratch/ch15-0h3zvupv/os.bin",
+      "-global",
+      "virtio-mmio.force-legacy=true",
+      "-drive",
+      "file=/home/dynamit/.hermes/cache/scratch/ch15-0h3zvupv/disk.img,if=none,format=raw,id=lab",
+      "-device",
+      "virtio-blk-device,drive=lab"
+    ],
+    "stats": {
+      "events": 687,
+      "event_bytes": 45307,
+      "duration_us": 688196,
+      "scheduled_us": 280487,
+      "idle_us": 5925,
+      "kinds": {
+        "begin": 1,
+        "frame": 379,
+        "memory": 1,
+        "new": 8,
+        "layout": 20,
+        "area": 60,
+        "sched": 26,
+        "desched": 12,
+        "sys": 156,
+        "exec": 2,
+        "block": 14,
+        "idle": 1,
+        "wake": 6,
+        "end": 1
+      },
+      "reasons": {
+        "preempt": 12,
+        "child": 3,
+        "io": 1,
+        "sem": 5,
+        "lock": 5
+      },
+      "area_cost_samples": 50,
+      "area_us_per_byte": 3.911080355678917,
+      "emit_us": 165576
+    },
+    "process_instances": 8,
+    "pid_reuses": 0,
+    "blocks": {
+      "child": 3,
+      "io": 1,
+      "sem": 5,
+      "lock": 5
+    },
+    "memory": {
+      "baseline": {
+        "t": 1378475,
+        "used": 71
+      }
+    },
+    "frame_peak": 259,
+    "syscall_phases": {
+      "return": 72,
+      "replace": 2,
+      "enter": 8
+    },
+    "warnings": [
+      "8 次系统调用尚无返回或退出事件。"
+    ]
+  }
+}

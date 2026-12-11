@@ -1,0 +1,8 @@
+{
+  "source": "trace.log",
+  "source_sha256": "de77ea426e03e0087c9a2c8071039e4c45940364358499a7874114abe2b77338",
+  "events": 3476,
+  "checked_completed_calls": 667,
+  "complete_capture_checked": true,
+  "all_prefix_decompositions_match_complete_capture": true
+}

@@ -1,7 +1,6 @@
 //! CCNUOS 的 shell。
 //!
-//! 第 11 周起支持**管道**：`12words | 13upper | 14wc`。
-//! 第 13 周起支持**输出重定向**：`12words > out.txt`。
+//! 第 11 周起它还支持**管道**：`12words | 13upper | 14wc`。
 //!
 //! 一个 shell 本质上只做三件事，而这三件事我们前几周刚好都做完了：
 //!
@@ -27,7 +26,10 @@
 #[macro_use]
 extern crate user_lib;
 
-use user_lib::{close, dup, exec, fork, getchar, open, open_flags, pipe, waitpid, STDIN, STDOUT};
+use user_lib::{
+    close, dup, exec, fork, getchar, lseek, open, pipe, waitpid, CREATE, STDIN, STDOUT, TRUNC,
+    WRONLY,
+};
 
 const LINE_MAX: usize = 255; // 留一个字节给 exec 需要的 \0
 const CR: u8 = 0x0d; // 回车
@@ -106,25 +108,46 @@ fn split_pipeline<'a>(cmd: &'a str, out: &mut [&'a str; MAX_STAGES]) -> Option<u
     }
 }
 
-/// 把一段命令拆成 `(程序名, 输出重定向目标)`。
-///
-/// 只支持最简单的 `cmd > file`。真实 shell 还有 `<`、`>>`、`2>` 等等，
-/// 机制完全相同 —— 都是"在 exec 之前把某个 fd 换掉"。
-fn split_redirect(stage: &str) -> (&str, Option<&str>) {
-    match stage.split_once('>') {
-        Some((cmd, file)) => (cmd.trim(), Some(file.trim())),
-        None => (stage.trim(), None),
-    }
-}
-
 /// 执行一条命令（可能是一条管道）。
 fn run_command(cmd: &str) {
     let mut stages = [""; MAX_STAGES];
     let Some(n) = split_pipeline(cmd, &mut stages) else {
-        println!("ccnuos: 管道语法错误（最多 {} 级，且每段不能为空）", MAX_STAGES);
+        println!(
+            "ccnuos: 管道语法错误（最多 {} 级，且每段不能为空）",
+            MAX_STAGES
+        );
         return;
     };
 
+    // Validate the entire redirect grammar before forking or opening files.
+    let mut programs = [""; MAX_STAGES];
+    let mut targets = [None; MAX_STAGES];
+    for i in 0..n {
+        let mut parts = stages[i].split('>');
+        programs[i] = parts.next().unwrap().trim();
+        if let Some(rest) = parts.next() {
+            let (append, path) = if rest.is_empty() {
+                (true, parts.next().unwrap_or(""))
+            } else {
+                (false, rest)
+            };
+            let path = path.trim();
+            if i + 1 != n
+                || path.is_empty()
+                || path.len() >= 28
+                || path.contains(char::is_whitespace)
+                || parts.next().is_some()
+            {
+                println!("ccnuos: 重定向语法错误");
+                return;
+            }
+            targets[i] = Some((append, path));
+        }
+        if programs[i].is_empty() || programs[i].contains(char::is_whitespace) {
+            println!("ccnuos: 不支持 argv");
+            return;
+        }
+    }
     // n 段需要 n-1 个管道
     let mut pipes = [[0i32; 2]; MAX_STAGES - 1];
     for p in pipes.iter_mut().take(n.saturating_sub(1)) {
@@ -162,26 +185,23 @@ fn run_command(cmd: &str) {
                 close(p[1] as usize);
             }
 
-            // 输出重定向。手法和管道完全一样：关掉 fd 1，
-            // 再打开文件 —— 新 fd 必然落在 1 上（最小空闲号）。
-            // **程序自己完全不知道它的输出去了哪里。**
-            let (program, redirect) = split_redirect(stages[i]);
-            if let Some(path) = redirect {
-                if path.is_empty() {
-                    println!("ccnuos: > 后面要跟文件名");
-                    user_lib::sys_exit(2);
+            if let Some((append, path)) = targets[i] {
+                let flags = WRONLY | CREATE | if append { 0 } else { TRUNC };
+                let fd = open(path, flags);
+                if fd < 0 {
+                    user_lib::sys_exit(126)
+                }
+                if append && lseek(fd as usize, 0, 2) < 0 {
+                    user_lib::sys_exit(126)
                 }
                 close(STDOUT);
-                let flags = open_flags::WRONLY | open_flags::CREATE | open_flags::TRUNC;
-                if open(path, flags) < 0 {
-                    // stdout 已经关了，只能往 stderr 报
-                    user_lib::write(2, b"ccnuos: \xe6\x89\x93\xe4\xb8\x8d\xe5\xbc\x80\xe9\x87\x8d\xe5\xae\x9a\xe5\x90\x91\xe6\x96\x87\xe4\xbb\xb6\n");
-                    user_lib::sys_exit(1);
+                if dup(fd as usize) != STDOUT as isize {
+                    user_lib::sys_exit(126)
                 }
+                close(fd as usize);
             }
-
-            exec(program);
-            println!("ccnuos: 找不到命令 \"{}\"", program);
+            exec(programs[i]);
+            println!("ccnuos: 找不到命令 \"{}\"", stages[i]);
             user_lib::sys_exit(127);
         }
 
@@ -245,11 +265,9 @@ pub fn main() -> i32 {
             }
 
             // 可打印字符
-            0x20..=0x7e => {
-                if line.push(ch) {
-                    // 回显。串口默认不回显，不打出来的话敲什么都看不见。
-                    print!("{}", ch as char);
-                }
+            0x20..=0x7e if line.push(ch) => {
+                // 回显。串口默认不回显，不打出来的话敲什么都看不见。
+                print!("{}", ch as char);
             }
 
             // 其余（方向键之类的转义序列）一律忽略
@@ -272,13 +290,12 @@ fn print_help() {
         "11forktest                          fork 语义演示",
         "12words / 13upper / 14wc            管道演示（过滤器）",
         "15pipetest                          直接用 pipe() 的例子",
-        "16cat                               读磁盘文件 readme.txt",
-        "17write                             写磁盘文件 readme.txt",
-        "18ls                                列出根目录",
-        "19philosophers                      哲学家就餐（互斥锁）",
-        "20semaphore                         信号量强制执行顺序",
-        "21condvar                           条件变量",
-        "22deadlock                          故意死锁（内核会报错）",
+        "16cat / 17write / 18ls              磁盘文件读写与目录",
+        "19philosophers                      有序取锁，不死锁",
+        "20semaphore / 21condvar             信号量与条件变量",
+        "22deadlock                          故意制造死锁，会以错误码关机",
+        "synccheck / waitcheck / waitargs    竞争与 waitpid 校验",
+        "rwcheck / trysem                    读写锁与 try_down 练习",
     ] {
         println!("  {}", name);
     }
@@ -286,6 +303,4 @@ fn print_help() {
     println!("支持管道，最多 {} 级，例如：", MAX_STAGES);
     println!("  12words | 13upper");
     println!("  12words | 13upper | 14wc");
-    println!("支持输出重定向，例如：");
-    println!("  12words > out.txt");
 }

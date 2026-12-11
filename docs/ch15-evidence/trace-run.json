@@ -1,0 +1,38 @@
+{
+  "returncode": 0,
+  "host_seconds": 1.154019498033449,
+  "kernel_sha256": "51805b7ca4289efd97d2385b7a7a8ae01976daadf311ba0d3809d6516343c269",
+  "kernel_bytes": 188584,
+  "command": [
+    "qemu-system-riscv64",
+    "-machine",
+    "virt",
+    "-nographic",
+    "-bios",
+    "default",
+    "-kernel",
+    "/home/dynamit/.hermes/cache/scratch/ch15-b65ahshc/os.bin",
+    "-global",
+    "virtio-mmio.force-legacy=false",
+    "-drive",
+    "file=/home/dynamit/.hermes/cache/scratch/ch15-b65ahshc/disk.img,if=none,format=raw,id=lab",
+    "-device",
+    "virtio-blk-device,drive=lab"
+  ],
+  "commands": [
+    "11forktest",
+    "19philosophers",
+    "20semaphore",
+    "21condvar",
+    "12words | 13upper | 14wc",
+    "exit"
+  ],
+  "input_pauses_seconds": [
+    0.06,
+    0.006,
+    0.06,
+    0.006,
+    0.06,
+    0.006
+  ]
+}

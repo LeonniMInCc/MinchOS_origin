@@ -1,0 +1,15 @@
+matrix-release-v2 PASS 2969 events
+matrix-release-v2-deadlock PASS (guest status=deadlock)
+matrix-release-v1 PASS 2962 events
+matrix-release-v1-deadlock PASS (guest status=deadlock)
+matrix-debug-v2 PASS 3135 events
+matrix-debug-v2-deadlock PASS (guest status=deadlock)
+matrix-debug-v1 PASS 3155 events
+matrix-debug-v1-deadlock PASS (guest status=deadlock)
+10ms philosopher switches: [(18, 30), (18, 30), (18, 30)]
+1ms philosopher switches: [(119, 30), (121, 30), (130, 30)]
+off-default-v2 PASS, no marker in binary or output
+off-default-v1 PASS, no marker in binary or output
+off-zero-v2 PASS, no marker in binary or output
+off-zero-v1 PASS, no marker in binary or output
+CH15 runtime verification PASS

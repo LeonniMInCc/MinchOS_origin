@@ -1,0 +1,8 @@
+make[1]: 进入目录“/home/dynamit/项目/MinchOS1/ccnuos-campus”
+用户程序: 00hello_world 01yield_a 02yield_b 03yield_c 04spin_x 05spin_y 06timer 07bad_syscall_arg 08bad_instruction 09bad_address 10bad_kernel_write 11forktest 12words 13upper 14wc 15pipetest 16cat 17write 18ls 19philosophers 20semaphore 21condvar 22deadlock bargcheck fscheck initproc observer rwcheck synccheck trysem uartcheck user_shell waitargs waitcheck（入口均为 0x0000000000010000）
+formatted /home/dynamit/.hermes/cache/scratch/ch15-b65ahshc/disk.img: 34 real user ELFs, 4096 blocks
+image current; preserved /home/dynamit/.hermes/cache/scratch/ch15-b65ahshc/disk.img
+内核镜像: os/target/riscv64gc-unknown-none-elf/release/os.bin  (188584 字节)
+make[1]: 离开目录“/home/dynamit/项目/MinchOS1/ccnuos-campus”
+    Finished `release` profile [optimized + debuginfo] target(s) in 0.00s
+    Finished `release` profile [optimized + debuginfo] target(s) in 0.00s

@@ -177,15 +177,30 @@ pub fn init() {
 
 /// 分配一个物理页帧。返回的凭证被丢弃时自动归还。
 pub fn frame_alloc() -> Option<FrameTracker> {
-    FRAME_ALLOCATOR
-        .exclusive_access()
-        .alloc()
-        .map(FrameTracker::new)
+    let ppn = FRAME_ALLOCATOR.exclusive_access().alloc()?;
+    let frame = FrameTracker::new(ppn);
+    trace_frame("alloc", ppn.0);
+    Some(frame)
 }
 
 /// 归还一个物理页帧。只由 [`FrameTracker::drop`] 调用。
 fn frame_dealloc(ppn: PhysPageNum) {
     FRAME_ALLOCATOR.exclusive_access().dealloc(ppn);
+    trace_frame("free", ppn.0);
+}
+
+fn trace_frame(op: &str, ppn: usize) {
+    if crate::trace::DETAIL {
+        let (used, total) = stats();
+        event!(
+            "frame",
+            "op={} ppn={:#x} used={} total={}",
+            op,
+            ppn,
+            used,
+            total
+        );
+    }
 }
 
 /// `(已分配页数, 总页数)`。
@@ -200,6 +215,7 @@ static BASELINE: UPSafeCell<usize> = unsafe { UPSafeCell::new(0) };
 /// 在用户态世界启动之前，记下此刻的页帧用量。
 pub fn record_baseline() {
     *BASELINE.exclusive_access() = stats().0;
+    event!("memory", "phase=baseline used={}", stats().0);
 }
 
 /// 全部进程退出之后，核对页帧是否都还回来了。
@@ -211,6 +227,7 @@ pub fn record_baseline() {
 pub fn report_leak() {
     let baseline = *BASELINE.exclusive_access();
     let (now, _) = stats();
+    event!("memory", "phase=final used={} baseline={}", now, baseline);
     if now == baseline {
         info!("页帧核对：{} 页，与用户态启动前完全一致，无泄漏", now);
     } else {
@@ -271,4 +288,12 @@ pub fn frame_test() {
         total,
         total * 4 / 1024
     );
+}
+pub fn compact_metadata() {
+    let mut a = FRAME_ALLOCATOR.exclusive_access();
+    while let Some(i) = a.recycled.iter().position(|p| *p + 1 == a.current) {
+        a.recycled.swap_remove(i);
+        a.current -= 1;
+    }
+    a.recycled.shrink_to_fit();
 }

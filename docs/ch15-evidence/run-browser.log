@@ -1,0 +1,9 @@
+{
+  "browser": "Chrome/156.0.8078.79",
+  "checks": 28,
+  "events": 3476,
+  "mobile": true,
+  "exportMatches": true,
+  "offline": true,
+  "report_sha256": "2bee6e413d8a8f8306d6ea172d2347aa0cbeef97c1c4c093f07563b2176a1024"
+}

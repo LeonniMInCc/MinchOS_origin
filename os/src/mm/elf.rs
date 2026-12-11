@@ -114,6 +114,63 @@ impl<'a> ElfFile<'a> {
         })
     }
 
+    /// Validate every LOAD segment before allocating or replacing any address space.
+    pub fn validate_user(&self) -> Result<(), &'static str> {
+        if self.data[6] != 1
+            || read_u16(self.data, 16) != 2
+            || read_u32(self.data, 20) != 1
+            || read_u16(self.data, 52) != 64
+        {
+            return Err("ELF header version/type");
+        }
+        let mut entry_ok = false;
+        let mut pages = 0;
+        for (index, p) in self
+            .program_headers()
+            .enumerate()
+            .filter(|(_, p)| p.p_type == PT_LOAD && p.memsz != 0)
+        {
+            let end = p.vaddr.checked_add(p.memsz).ok_or("segment overflow")?;
+            if p.vaddr < 0x10000
+                || end > 0x800000
+                || !p.vaddr.is_multiple_of(4096)
+                || p.filesz > p.memsz
+                || self.segment_data(&p).is_none()
+                || p.flags & !7 != 0
+                || p.flags & PF_R == 0
+                || (p.flags & (PF_W | PF_X) == (PF_W | PF_X))
+            {
+                return Err("invalid LOAD segment");
+            }
+            pages += (end - p.vaddr).div_ceil(4096);
+            if pages > 512 {
+                return Err("ELF memory limit");
+            }
+            for other in self
+                .program_headers()
+                .take(index)
+                .filter(|p| p.p_type == PT_LOAD && p.memsz != 0)
+            {
+                let other_end = other
+                    .vaddr
+                    .checked_add(other.memsz)
+                    .ok_or("segment overflow")?
+                    .checked_add(4095)
+                    .ok_or("segment overflow")?
+                    & !4095;
+                if p.vaddr < other_end && other.vaddr < end.div_ceil(4096) * 4096 {
+                    return Err("overlapping LOAD pages");
+                }
+            }
+            if self.entry >= p.vaddr && self.entry < end && p.flags & PF_X != 0 {
+                entry_ok = true;
+            }
+        }
+        if !entry_ok || !self.entry.is_multiple_of(2) {
+            return Err("entry outside executable segment");
+        }
+        Ok(())
+    }
     /// 程序入口地址。
     pub fn entry(&self) -> usize {
         self.entry
@@ -171,4 +228,30 @@ fn read_u32(data: &[u8], off: usize) -> u32 {
 
 fn read_u64(data: &[u8], off: usize) -> u64 {
     u64::from_le_bytes(data[off..off + 8].try_into().unwrap())
+}
+#[cfg(test)]
+mod tests {
+    use super::*;
+    fn elf() -> Vec<u8> {
+        std::fs::read(std::env::var("CH13_ELF").unwrap()).unwrap()
+    }
+    #[test]
+    fn valid_and_corrupt_segments() {
+        let b = elf();
+        let e = ElfFile::parse(&b).unwrap();
+        assert!(e.validate_user().is_ok());
+        let off = e.phoff;
+        let mut bad = b.clone();
+        bad[off + 40..off + 48].copy_from_slice(&u64::MAX.to_le_bytes());
+        assert!(ElfFile::parse(&bad).unwrap().validate_user().is_err());
+        let mut bad = b.clone();
+        bad[24..32].copy_from_slice(&0u64.to_le_bytes());
+        assert!(ElfFile::parse(&bad).unwrap().validate_user().is_err());
+        for n in 0..b.len().min(300) {
+            let slice = &b[..n];
+            if let Ok(e) = ElfFile::parse(slice) {
+                assert!(e.validate_user().is_err());
+            }
+        }
+    }
 }

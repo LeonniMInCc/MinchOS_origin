@@ -1,0 +1,376 @@
+{
+  "browser": "Chrome/156.0.8078.79",
+  "offline": true,
+  "desktop": {
+    "viewport": {
+      "width": 1440,
+      "height": 1000
+    },
+    "checks": [
+      {
+        "name": "complete normal capture",
+        "ok": true
+      },
+      {
+        "name": "idle folds 15000",
+        "ok": true,
+        "detail": {
+          "actual": 3,
+          "expected": 3,
+          "info": "折叠 3 段空闲，共 179.67 ms；每段仅画 32 px，斜纹区内没有线性刻度。运行段不参与压缩。"
+        }
+      },
+      {
+        "name": "idle folds 1000",
+        "ok": true,
+        "detail": {
+          "actual": 6,
+          "expected": 6,
+          "info": "折叠 6 段空闲，共 196.9 ms；每段仅画 32 px，斜纹区内没有线性刻度。运行段不参与压缩。"
+        }
+      },
+      {
+        "name": "idle folds 0",
+        "ok": true,
+        "detail": {
+          "actual": 0,
+          "expected": 0,
+          "info": "未折叠任何区间，横轴按真实时间比例。"
+        }
+      },
+      {
+        "name": "zoom",
+        "ok": true
+      },
+      {
+        "name": "block marker child",
+        "ok": true,
+        "detail": {
+          "expected": 16
+        }
+      },
+      {
+        "name": "block marker io",
+        "ok": true,
+        "detail": {
+          "expected": 6
+        }
+      },
+      {
+        "name": "block marker lock",
+        "ok": true,
+        "detail": {
+          "expected": 12
+        }
+      },
+      {
+        "name": "block marker sem",
+        "ok": true,
+        "detail": {
+          "expected": 4
+        }
+      },
+      {
+        "name": "block marker condvar",
+        "ok": true,
+        "detail": {
+          "expected": 5
+        }
+      },
+      {
+        "name": "snapshot selector",
+        "ok": true
+      },
+      {
+        "name": "snapshot rows 0",
+        "ok": true
+      },
+      {
+        "name": "snapshot rows 1",
+        "ok": true
+      },
+      {
+        "name": "exact SV39 top pages",
+        "ok": true
+      },
+      {
+        "name": "frame recovery",
+        "ok": true
+      },
+      {
+        "name": "next syscall page",
+        "ok": true
+      },
+      {
+        "name": "previous syscall page",
+        "ok": true
+      },
+      {
+        "name": "nonempty syscall filter",
+        "ok": true,
+        "detail": {
+          "uid": "3:676",
+          "expected": 6,
+          "rows": 6
+        }
+      },
+      {
+        "name": "empty syscall filter",
+        "ok": true
+      },
+      {
+        "name": "tree selection",
+        "ok": true
+      },
+      {
+        "name": "keyboard selection",
+        "ok": true
+      },
+      {
+        "name": "axis labels fit",
+        "ok": true
+      },
+      {
+        "name": "axis endpoints labeled",
+        "ok": true,
+        "detail": [
+          {
+            "text": "0 ms",
+            "left": 146,
+            "right": 176.015625
+          },
+          {
+            "text": "241.44 ms",
+            "left": 364.67279052734375,
+            "right": 432.18841552734375
+          },
+          {
+            "text": "362.16 ms",
+            "left": 511.2449951171875,
+            "right": 578.7606201171875
+          },
+          {
+            "text": "603.59 ms",
+            "left": 763.7072143554688,
+            "right": 831.2228393554688
+          },
+          {
+            "text": "724.31 ms",
+            "left": 910.2794189453125,
+            "right": 977.7950439453125
+          },
+          {
+            "text": "845.03 ms",
+            "left": 1056.8516845703125,
+            "right": 1124.3673095703125
+          },
+          {
+            "text": "965.75 ms",
+            "left": 1162.669921875,
+            "right": 1230.185546875
+          },
+          {
+            "text": "1,086.47 ms",
+            "left": 1260.484375,
+            "right": 1343
+          }
+        ]
+      },
+      {
+        "name": "axis labels do not overlap",
+        "ok": true,
+        "detail": [
+          {
+            "text": "0 ms",
+            "left": 146,
+            "right": 176.015625
+          },
+          {
+            "text": "241.44 ms",
+            "left": 364.67279052734375,
+            "right": 432.18841552734375
+          },
+          {
+            "text": "362.16 ms",
+            "left": 511.2449951171875,
+            "right": 578.7606201171875
+          },
+          {
+            "text": "603.59 ms",
+            "left": 763.7072143554688,
+            "right": 831.2228393554688
+          },
+          {
+            "text": "724.31 ms",
+            "left": 910.2794189453125,
+            "right": 977.7950439453125
+          },
+          {
+            "text": "845.03 ms",
+            "left": 1056.8516845703125,
+            "right": 1124.3673095703125
+          },
+          {
+            "text": "965.75 ms",
+            "left": 1162.669921875,
+            "right": 1230.185546875
+          },
+          {
+            "text": "1,086.47 ms",
+            "left": 1260.484375,
+            "right": 1343
+          }
+        ]
+      },
+      {
+        "name": "axis labels avoid clipped chart edges",
+        "ok": true,
+        "detail": {
+          "clipLeft": 0,
+          "clipRight": 1363,
+          "axisLabels": [
+            {
+              "text": "0 ms",
+              "left": 146,
+              "right": 176.015625
+            },
+            {
+              "text": "241.44 ms",
+              "left": 364.67279052734375,
+              "right": 432.18841552734375
+            },
+            {
+              "text": "362.16 ms",
+              "left": 511.2449951171875,
+              "right": 578.7606201171875
+            },
+            {
+              "text": "603.59 ms",
+              "left": 763.7072143554688,
+              "right": 831.2228393554688
+            },
+            {
+              "text": "724.31 ms",
+              "left": 910.2794189453125,
+              "right": 977.7950439453125
+            },
+            {
+              "text": "845.03 ms",
+              "left": 1056.8516845703125,
+              "right": 1124.3673095703125
+            },
+            {
+              "text": "965.75 ms",
+              "left": 1162.669921875,
+              "right": 1230.185546875
+            },
+            {
+              "text": "1,086.47 ms",
+              "left": 1260.484375,
+              "right": 1343
+            }
+          ]
+        }
+      },
+      {
+        "name": "scrolled axis labels avoid clipped edges",
+        "ok": true,
+        "detail": {
+          "scrollLeft": 0,
+          "scrollRight": 1363,
+          "scrolledLabels": [
+            {
+              "left": 146,
+              "right": 176.015625
+            },
+            {
+              "left": 364.67279052734375,
+              "right": 432.18841552734375
+            },
+            {
+              "left": 511.2449951171875,
+              "right": 578.7606201171875
+            },
+            {
+              "left": 763.7072143554688,
+              "right": 831.2228393554688
+            },
+            {
+              "left": 910.2794189453125,
+              "right": 977.7950439453125
+            },
+            {
+              "left": 1056.8516845703125,
+              "right": 1124.3673095703125
+            },
+            {
+              "left": 1162.669921875,
+              "right": 1230.185546875
+            },
+            {
+              "left": 1260.484375,
+              "right": 1343
+            }
+          ]
+        }
+      },
+      {
+        "name": "no page overflow",
+        "ok": true
+      },
+      {
+        "name": "no JS errors",
+        "ok": true,
+        "detail": []
+      }
+    ],
+    "events": 3476,
+    "processes": 25
+  },
+  "desktop_final": {
+    "viewport": {
+      "width": 1440,
+      "height": 1000
+    },
+    "axisLabelsFit": true,
+    "overflow": false,
+    "consoleErrors": []
+  },
+  "export": {
+    "bytes": 431783,
+    "events": 3476,
+    "processes": 25,
+    "complete": true,
+    "status": "ok"
+  },
+  "mobile": {
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "pageWidth": 390,
+    "overflow": false,
+    "timelineWidth": 360,
+    "timelineScrollWidth": 720,
+    "timelineScrolls": true,
+    "moved": {
+      "page": 0,
+      "left": 150
+    },
+    "errors": [],
+    "before": {
+      "page": 0,
+      "left": 0
+    },
+    "independent": true
+  },
+  "report_sha256": "2bee6e413d8a8f8306d6ea172d2347aa0cbeef97c1c4c093f07563b2176a1024",
+  "template_sha256": "6f93f45838dff456eceb3695a6e87aa5d32c778807be3f92088534ac33515dff",
+  "parser_sha256": "5b914fd8ba3f263476b485013edb6c17fe2233e724f7f0f258731b2d65bb8de2",
+  "checks_sha256": "ae20b643d1afa0a54e8d0b6745d244ca43fd2541845ec9606dfb6e2d02637413",
+  "screenshots": {
+    "trace-desktop.png": "e427b4b12283f5d3c2d8d35262dae067df94d9a1f4e535c6acad19d856e54d16",
+    "trace-detail.png": "69ea5ce3380fca765371560801042c134270a81f9a5cfce0d23bca1145fbff2e",
+    "trace-mobile.png": "ab0a09117dd7bf5b493ba911ae7d1123227646f59cef80820bf41aeb5cf4d998"
+  }
+}

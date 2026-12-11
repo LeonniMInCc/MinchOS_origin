@@ -1,6 +1,6 @@
 //! SBI (Supervisor Binary Interface) 调用封装。
 //!
-//! CCNUOS 内核跑在 S 态。关机、操作串口、设置时钟这些需要 M 态权限的动作，
+//! CCNUOS 内核跑在 S 态。关机、SBI 串口输出、设置时钟这些固件服务，
 //! 内核自己干不了，必须通过 `ecall` 指令陷入到下层的 SBI 固件
 //! （这里是 QEMU 自带的 OpenSBI）请它代劳。
 //!
@@ -56,15 +56,6 @@ fn sbi_call(eid: usize, fid: usize, arg0: usize, arg1: usize, arg2: usize) -> (u
 pub fn console_putchar(c: usize) {
     sbi_call(EID_LEGACY_CONSOLE_PUTCHAR, 0, c, 0, 0);
 }
-
-// 第 14 周起输入不再走 SBI。
-//
-// SBI 的 `console_getchar` 是非阻塞的"看一眼"接口，内核只能轮询取字符，
-// 两次轮询之间到达的字符会丢（第 10 章实测过：粘贴长命令会缺字母）。
-// 现在内核直接驱动 16550 串口并打开接收中断，见 `drivers::uart`。
-//
-// 输出仍然走 SBI —— 那边是同步的，没有丢数据的问题，
-// 而且省掉了一个发送驱动。
 
 /// 设定下一次时钟中断的触发时刻（以 `time` 计数器的绝对值表示）。
 ///

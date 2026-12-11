@@ -1,0 +1,95 @@
+{
+  "scratch": "/home/dynamit/.hermes/cache/scratch/ch14-exercises-gl3nsher",
+  "source_before": {
+    "os/src/sync/objects.rs": "f0c9010427ab89d60b3f55b11f2ab8ba5e84dbc54237accde63984a30b65cec6",
+    "os/src/sync/wait.rs": "740f8f2b80d8b020450f5fef606b59c0571936d43e41528bf9cd522e0deb050a",
+    "os/src/timer.rs": "0637b641c4633c7be5a5a75ddca085a812d2bc3c1b4710e417d3b2114d3a9467"
+  },
+  "control": {
+    "exit": 0,
+    "bargcheck": true
+  },
+  "mutex_if": {
+    "philosophers": [
+      {
+        "host_exit": 0,
+        "completed": true,
+        "panic": false
+      },
+      {
+        "host_exit": 0,
+        "completed": true,
+        "panic": false
+      },
+      {
+        "host_exit": 0,
+        "completed": true,
+        "panic": false
+      }
+    ],
+    "bargcheck_detected": true,
+    "host_exit": 0
+  },
+  "late_enqueue": {
+    "lost_notification": true,
+    "deadlock": true,
+    "host_exit": 0
+  },
+  "slices": [
+    {
+      "hz": 100,
+      "slice_ms": 10,
+      "yield": 30,
+      "preempt": 6,
+      "block": 19,
+      "wake": 19,
+      "preempt_fraction": 0.16666666666666666
+    },
+    {
+      "hz": 100,
+      "slice_ms": 10,
+      "yield": 30,
+      "preempt": 6,
+      "block": 18,
+      "wake": 18,
+      "preempt_fraction": 0.16666666666666666
+    },
+    {
+      "hz": 100,
+      "slice_ms": 10,
+      "yield": 30,
+      "preempt": 6,
+      "block": 19,
+      "wake": 19,
+      "preempt_fraction": 0.16666666666666666
+    },
+    {
+      "hz": 1000,
+      "slice_ms": 1,
+      "yield": 30,
+      "preempt": 52,
+      "block": 19,
+      "wake": 19,
+      "preempt_fraction": 0.6341463414634146
+    },
+    {
+      "hz": 1000,
+      "slice_ms": 1,
+      "yield": 30,
+      "preempt": 51,
+      "block": 19,
+      "wake": 19,
+      "preempt_fraction": 0.6296296296296297
+    },
+    {
+      "hz": 1000,
+      "slice_ms": 1,
+      "yield": 30,
+      "preempt": 58,
+      "block": 19,
+      "wake": 19,
+      "preempt_fraction": 0.6590909090909091
+    }
+  ],
+  "primary_sources_unchanged": true
+}

@@ -1,0 +1,15 @@
+test_browser_capture_rejects_stale_report (__main__.TraceTest.test_browser_capture_rejects_stale_report) ... FAIL
+
+======================================================================
+FAIL: test_browser_capture_rejects_stale_report (__main__.TraceTest.test_browser_capture_rejects_stale_report)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/dynamit/项目/MinchOS1/ccnuos-campus/tools/test_trace.py", line 127, in test_browser_capture_rejects_stale_report
+    self.assertTrue(hasattr(audit, "same_capture"), "browser evidence must be bound to the exact report")
+    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: False is not true : browser evidence must be bound to the exact report
+
+----------------------------------------------------------------------
+Ran 1 test in 0.011s
+
+FAILED (failures=1)

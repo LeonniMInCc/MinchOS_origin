@@ -33,7 +33,16 @@ const CLOCK_FREQ: usize = 10_000_000;
 /// 这个值是个权衡：调大了响应更及时，但每次中断都要保存/恢复现场、
 /// 走一遍调度器，开销占比上升；调小了开销低，但一个任务可能霸占
 /// CPU 很久，交互会卡顿。
-const TICKS_PER_SEC: usize = 100;
+const TICKS_PER_SEC: usize = match option_env!("TICK_MS") {
+    Some(v) if matches!(v.as_bytes(), [b'1']) => 1_000,
+    _ => 100,
+};
+pub fn get_time_us() -> usize {
+    get_time() / (CLOCK_FREQ / 1_000_000)
+}
+pub const fn tick_us() -> usize {
+    1_000_000 / TICKS_PER_SEC
+}
 
 const MSEC_PER_SEC: usize = 1_000;
 

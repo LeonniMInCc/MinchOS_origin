@@ -1,0 +1,45 @@
+{
+  "total": 45,
+  "earned": 45,
+  "failed_checks": 0,
+  "pass": true,
+  "chapters": [
+    {
+      "chapter": 14,
+      "name": "阻塞与唤醒",
+      "tag": "v0.14",
+      "points": 45,
+      "earned": 45,
+      "checks": [
+        {
+          "name": "串口输入是中断驱动的，不是轮询",
+          "type": "selfcheck",
+          "points": 10,
+          "earned": 10,
+          "fails": []
+        },
+        {
+          "name": "哲学家就餐不死锁、不饿死",
+          "type": "run",
+          "points": 10,
+          "earned": 10,
+          "fails": []
+        },
+        {
+          "name": "信号量强制顺序、条件变量广播唤醒",
+          "type": "run",
+          "points": 10,
+          "earned": 10,
+          "fails": []
+        },
+        {
+          "name": "死锁必须被报出来，而不是伪装成正常关机",
+          "type": "run",
+          "points": 15,
+          "earned": 15,
+          "fails": []
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,1310 @@
+
+OpenSBI v1.8.1
+   ____                    _____ ____ _____
+  / __ \                  / ____|  _ \_   _|
+ | |  | |_ __   ___ _ __ | (___ | |_) || |
+ | |  | | '_ \ / _ \ '_ \ \___ \|  _ < | |
+ | |__| | |_) |  __/ | | |____) | |_) || |_
+  \____/| .__/ \___|_| |_|_____/|____/_____|
+        | |
+        |_|
+
+Platform Name               : riscv-virtio,qemu
+Platform Features           : medeleg
+Platform HART Count         : 1
+Platform HART Protection    : pmp
+Platform IPI Device         : aclint-mswi
+Platform Timer Device       : aclint-mtimer @ 10000000Hz
+Platform Console Device     : uart8250
+Platform HSM Device         : ---
+Platform PMU Device         : ---
+Platform Reboot Device      : syscon-reboot
+Platform Shutdown Device    : syscon-poweroff
+Platform Suspend Device     : ---
+Platform CPPC Device        : ---
+Firmware Base               : 0x80000000
+Firmware Size               : 321 KB
+Firmware RW Offset          : 0x40000
+Firmware RW Size            : 65 KB
+Firmware Heap Offset        : 0x47000
+Firmware Heap Size          : 37 KB (total), 0 KB (reserved), 12 KB (used), 23 KB (free)
+Firmware Scratch Size       : 4096 B (total), 1464 B (used), 2632 B (free)
+Runtime SBI Version         : 3.0
+Standard SBI Extensions     : time,rfnc,ipi,base,hsm,srst,pmu,dbcn,fwft,legacy,dbtr,sse
+Experimental SBI Extensions : none
+
+Domain0 Name                : root
+Domain0 Boot HART           : 0
+Domain0 HARTs               : 0*
+Domain0 Region00            : 0x0000000080040000-0x000000008005ffff M: (F,R,W) S/U: ()
+Domain0 Region01            : 0x0000000080000000-0x000000008003ffff M: (F,R,X) S/U: ()
+Domain0 Region02            : 0x0000000000100000-0x0000000000100fff M: (I,R,W) S/U: (R,W)
+Domain0 Region03            : 0x0000000010000000-0x0000000010000fff M: (I,R,W) S/U: (R,W)
+Domain0 Region04            : 0x0000000002000000-0x000000000200ffff M: (I,R,W) S/U: ()
+Domain0 Region05            : 0x000000000c400000-0x000000000c5fffff M: (I,R,W) S/U: (R,W)
+Domain0 Region06            : 0x000000000c000000-0x000000000c3fffff M: (I,R,W) S/U: (R,W)
+Domain0 Region07            : 0x0000000000000000-0xffffffffffffffff M: () S/U: (R,W,X)
+Domain0 Next Address        : 0x0000000080200000
+Domain0 Next Arg1           : 0x0000000087e00000
+Domain0 Next Mode           : S-mode
+Domain0 SysReset            : yes
+Domain0 SysSuspend          : yes
+
+Boot HART ID                : 0
+Boot HART Domain            : root
+Boot HART Priv Version      : v1.12
+Boot HART Base ISA          : rv64imafdch
+Boot HART ISA Extensions    : sstc,zicntr,zihpm,zicboz,zicbom,sdtrig,svadu
+Boot HART PMP Count         : 16
+Boot HART PMP Granularity   : 2 bits
+Boot HART PMP Address Bits  : 54
+Boot HART MHPM Info         : 16 (0x0007fff8)
+Boot HART Debug Triggers    : 2 triggers
+Boot HART MIDELEG           : 0x0000000000001666
+Boot HART MEDELEG           : 0x0000000000f4b509
+
+   ____   ____  _   _  _   _   ___   ____
+  / ___| / ___|| \ | || | | | / _ \ / ___|
+ | |    | |    |  \| || | | || | | |\___ \
+ | |___ | |___ | |\  || |_| || |_| | ___) |
+  \____| \____||_| \_| \___/  \___/ |____/
+
+       CCNUOS v0.15.0 — RISC-V 64 (SV39) 教学操作系统
+       第十五周：结构化事件 / 离线教学可视化
+
+[34m[INFO ] 内核已进入 S 态，启动栈可用，.bss 已清零[0m
+[34m[INFO ] 内核内存布局：[0m
+[34m[INFO ]   .text            [0x0080200000, 0x0080222000)   139264 B  ( 136 KiB)[0m
+[34m[INFO ]   .rodata          [0x0080222000, 0x0080229000)    28672 B  (  28 KiB)[0m
+[34m[INFO ]   .data            [0x0080229000, 0x008022e000)    20480 B  (  20 KiB)[0m
+[34m[INFO ]   .bss             [0x008023e000, 0x008053f000)  3149824 B  (3076 KiB)[0m
+[34m[INFO ]   boot_stack       [0x008022e000, 0x008023e000)    65536 B  (  64 KiB)[0m
+[34m[INFO ]   kernel total     [0x0080200000, 0x008053f000)  共 3324 KiB[0m
+@EV begin t=44476 seq=1 version=1 detail=0 tick_us=10000
+[34m[INFO ] 内核堆就绪：[0x008023e250, 0x008053e250)  3072 KiB[0m
+[34m[INFO ] 物理页帧分配器就绪：PPN:0x8053f .. PPN:0x88000，共 31425 页（122 MiB），已用 0[0m
+[34m[INFO ] 堆自检通过：容量 3072 KiB，峰值占用 6680 B，释放后回落至 0 B[0m
+[34m[INFO ] 页帧自检通过：容量 31425 页（122 MiB），分配/复用/清零/回收均正确[0m
+[34m[INFO ] 页表自检通过：SV39 三级映射、权限位、解除映射、RAII 回收均正确（该页表共占 6 页）[0m
+[34m[INFO ] 地址空间自检通过：Framed 映射、跨页拷贝、RAII 整体回收均正确[0m
+[34m[INFO ] 建立内核地址空间（全部恒等映射）：[0m
+[34m[INFO ] 分页已开启：satp = 0x8000000000080542，9 个逻辑段，页表自身占 71 页（SUM 保持关闭）[0m
+[34m[INFO ] virtio-blk：槽位 7（0x10008000），MMIO v2，容量 4096 扇区[0m
+[34m[INFO ] virtio I/O：read=0 write=0；block_cache_stats=CacheStats { hits: 0, misses: 0, evictions: 0 }[0m
+[34m[INFO ] 文件系统已挂载：根目录 35 个文件[0m
+[34m[INFO ] 持久化自检：这是第 3 次启动 —— bootcount 文件已同步[0m
+[34m[INFO ] filesystem block_cache_stats=CacheStats { hits: 7316, misses: 141, evictions: 125 }[0m
+[34m[INFO ] trap 入口已设置：内核态 0x80206fc4，用户态 0xfffffffffffff000（跳板页）[0m
+[34m[INFO ] 串口输入已切换为中断驱动：UART IRQ 10，256 字节环形缓冲区[0m
+[34m[INFO ] 时钟中断已开启：时间片 10 ms（内核自身不可抢占）[0m
+@EV memory t=72820 seq=2 phase=baseline used=71
+[34m[INFO ] 堆基线：2112 B（FS 挂载对象常驻，块缓存已清空）[0m
+[34m[INFO ] initproc 已创建，pid = 0[0m
+@EV new t=79196 seq=3 pid=0 ppid=-1
+@EV layout t=79428 seq=4 pid=0 phase=begin reason=init
+@EV area t=79759 seq=5 pid=0 snapshot=4 vpn=0x10 pages=3 ppn=0x80589 perm=R-XU role=load
+@EV area t=80125 seq=6 pid=0 snapshot=4 vpn=0x13 pages=2 ppn=0x8058e perm=R--U role=load
+@EV area t=80416 seq=7 pid=0 snapshot=4 vpn=0x16 pages=2 ppn=0x80590 perm=RW-U role=stack
+@EV area t=80730 seq=8 pid=0 snapshot=4 vpn=0x7fffffe pages=1 ppn=0x80592 perm=RW-- role=trapcontext
+@EV area t=81070 seq=9 pid=0 snapshot=4 vpn=0x15 pages=1 perm=---- role=guard
+@EV area t=81391 seq=10 pid=0 snapshot=4 vpn=0x7ffffff pages=1 ppn=0x80201 perm=R-X- role=trampoline
+@EV layout t=81748 seq=11 pid=0 snapshot=4 phase=end
+@EV sched t=82140 seq=12 pid=0
+@EV sys t=82666 seq=13 pid=0 id=172 phase=enter
+[34m[INFO ] 进程上下文 DMA 自检通过：sp=0xffffffffffffd710，栈缓冲读写，经静态 bounce buffer[0m
+[34m[INFO ] virtio I/O：read=235 write=3；block_cache_stats=CacheStats { hits: 0, misses: 0, evictions: 0 }[0m
+@EV desched t=84969 seq=14 pid=0 reason=preempt
+@EV sched t=85200 seq=15 pid=0
+@EV sys t=85808 seq=16 pid=0 id=64 phase=enter
+[initproc] 我是 pid 0，整个用户态世界从我开始。
+@EV sys t=86881 seq=17 pid=0 id=220 phase=enter
+@EV new t=87509 seq=18 pid=1 ppid=0
+@EV layout t=87682 seq=19 pid=1 phase=begin reason=fork
+@EV area t=87859 seq=20 pid=1 snapshot=19 vpn=0x10 pages=3 ppn=0x8059e perm=R-XU role=load
+@EV area t=88143 seq=21 pid=1 snapshot=19 vpn=0x13 pages=2 ppn=0x805a3 perm=R--U role=load
+@EV area t=88428 seq=22 pid=1 snapshot=19 vpn=0x16 pages=2 ppn=0x805a5 perm=RW-U role=stack
+@EV area t=88707 seq=23 pid=1 snapshot=19 vpn=0x7fffffe pages=1 ppn=0x805a7 perm=RW-- role=trapcontext
+@EV area t=89026 seq=24 pid=1 snapshot=19 vpn=0x15 pages=1 perm=---- role=guard
+@EV area t=89278 seq=25 pid=1 snapshot=19 vpn=0x7ffffff pages=1 ppn=0x80201 perm=R-X- role=trampoline
+@EV layout t=89591 seq=26 pid=1 snapshot=19 phase=end
+@EV sys t=90060 seq=27 pid=0 id=64 phase=enter
+[initproc] shell 已启动，pid = 1
+@EV sys t=90736 seq=28 pid=0 id=260 phase=enter
+@EV block t=91132 seq=29 pid=0 reason=child
+@EV sched t=91362 seq=30 pid=1
+@EV sys t=92447 seq=31 pid=1 id=221 phase=enter
+@EV exec t=98110 seq=32 pid=1 name=757365725f7368656c6c
+@EV layout t=98531 seq=33 pid=1 phase=begin reason=exec
+@EV area t=98735 seq=34 pid=1 snapshot=33 vpn=0x10 pages=4 ppn=0x805b3 perm=R-XU role=load
+@EV area t=99062 seq=35 pid=1 snapshot=33 vpn=0x14 pages=2 ppn=0x805b9 perm=R--U role=load
+@EV area t=99391 seq=36 pid=1 snapshot=33 vpn=0x17 pages=2 ppn=0x805bb perm=RW-U role=stack
+@EV area t=99752 seq=37 pid=1 snapshot=33 vpn=0x7fffffe pages=1 ppn=0x805bd perm=RW-- role=trapcontext
+@EV area t=100118 seq=38 pid=1 snapshot=33 vpn=0x16 pages=1 perm=---- role=guard
+@EV area t=100415 seq=39 pid=1 snapshot=33 vpn=0x7ffffff pages=1 ppn=0x80201 perm=R-X- role=trampoline
+@EV layout t=100782 seq=40 pid=1 snapshot=33 phase=end
+@EV desched t=101542 seq=41 pid=1 reason=preempt
+@EV sched t=101798 seq=42 pid=1
+@EV sys t=103001 seq=43 pid=1 id=64 phase=enter
+
+@EV sys t=103302 seq=44 pid=1 id=64 phase=enter
+CCNUOS shell —— 输入程序名回车执行，输入 help 看有哪些程序，exit 退出
+@EV sys t=103802 seq=45 pid=1 id=64 phase=enter
+ccnuos> @EV sys t=104350 seq=46 pid=1 id=63 phase=enter
+@EV sys t=104885 seq=47 pid=1 id=64 phase=enter
+o@EV sys t=105115 seq=48 pid=1 id=63 phase=enter
+@EV sys t=105344 seq=49 pid=1 id=64 phase=enter
+b@EV sys t=105559 seq=50 pid=1 id=63 phase=enter
+@EV sys t=105776 seq=51 pid=1 id=64 phase=enter
+s@EV sys t=105996 seq=52 pid=1 id=63 phase=enter
+@EV sys t=106212 seq=53 pid=1 id=64 phase=enter
+e@EV sys t=106433 seq=54 pid=1 id=63 phase=enter
+@EV sys t=106649 seq=55 pid=1 id=64 phase=enter
+r@EV sys t=106868 seq=56 pid=1 id=63 phase=enter
+@EV sys t=107084 seq=57 pid=1 id=64 phase=enter
+v@EV sys t=107309 seq=58 pid=1 id=63 phase=enter
+@EV sys t=107525 seq=59 pid=1 id=64 phase=enter
+e@EV sys t=107743 seq=60 pid=1 id=63 phase=enter
+@EV sys t=107957 seq=61 pid=1 id=64 phase=enter
+r@EV sys t=108175 seq=62 pid=1 id=63 phase=enter
+@EV sys t=108407 seq=63 pid=1 id=64 phase=enter
+
+@EV sys t=109226 seq=64 pid=1 id=220 phase=enter
+@EV new t=109593 seq=65 pid=2 ppid=1
+@EV layout t=109719 seq=66 pid=2 phase=begin reason=fork
+@EV area t=109893 seq=67 pid=2 snapshot=66 vpn=0x10 pages=4 ppn=0x805a4 perm=R-XU role=load
+@EV area t=110172 seq=68 pid=2 snapshot=66 vpn=0x14 pages=2 ppn=0x8059f perm=R--U role=load
+@EV area t=110539 seq=69 pid=2 snapshot=66 vpn=0x17 pages=2 ppn=0x8059c perm=RW-U role=stack
+@EV area t=111021 seq=70 pid=2 snapshot=66 vpn=0x7fffffe pages=1 ppn=0x805be perm=RW-- role=trapcontext
+@EV area t=111394 seq=71 pid=2 snapshot=66 vpn=0x16 pages=1 perm=---- role=guard
+@EV area t=111797 seq=72 pid=2 snapshot=66 vpn=0x7ffffff pages=1 ppn=0x80201 perm=R-X- role=trampoline
+@EV layout t=112174 seq=73 pid=2 snapshot=66 phase=end
+@EV desched t=112537 seq=74 pid=1 reason=preempt
+@EV sched t=112727 seq=75 pid=2
+@EV sys t=113690 seq=76 pid=2 id=221 phase=enter
+@EV exec t=117466 seq=77 pid=2 name=6f62736572766572
+@EV layout t=117639 seq=78 pid=2 phase=begin reason=exec
+@EV area t=117813 seq=79 pid=2 snapshot=78 vpn=0x10 pages=3 ppn=0x805ca perm=R-XU role=load
+@EV area t=118089 seq=80 pid=2 snapshot=78 vpn=0x13 pages=2 ppn=0x805cf perm=R--U role=load
+@EV area t=118367 seq=81 pid=2 snapshot=78 vpn=0x16 pages=2 ppn=0x805d1 perm=RW-U role=stack
+@EV area t=118645 seq=82 pid=2 snapshot=78 vpn=0x7fffffe pages=1 ppn=0x805d3 perm=RW-- role=trapcontext
+@EV area t=119028 seq=83 pid=2 snapshot=78 vpn=0x15 pages=1 perm=---- role=guard
+@EV area t=119406 seq=84 pid=2 snapshot=78 vpn=0x7ffffff pages=1 ppn=0x80201 perm=R-X- role=trampoline
+@EV layout t=119904 seq=85 pid=2 snapshot=78 phase=end
+@EV sys t=120743 seq=86 pid=2 id=172 phase=enter
+@EV sys t=120971 seq=87 pid=2 id=169 phase=enter
+@EV sys t=121197 seq=88 pid=2 id=172 phase=enter
+@EV sys t=121424 seq=89 pid=2 id=172 phase=enter
+@EV sys t=121632 seq=90 pid=2 id=172 phase=enter
+@EV sys t=121839 seq=91 pid=2 id=172 phase=enter
+@EV sys t=122071 seq=92 pid=2 id=172 phase=enter
+@EV sys t=122295 seq=93 pid=2 id=172 phase=enter
+@EV sys t=122503 seq=94 pid=2 id=172 phase=enter
+@EV desched t=122767 seq=95 pid=2 reason=preempt
+@EV sched t=122942 seq=96 pid=1
+@EV sys t=123125 seq=97 pid=1 id=260 phase=enter
+@EV block t=123339 seq=98 pid=1 reason=child
+@EV sched t=123475 seq=99 pid=2
+@EV sys t=123624 seq=100 pid=2 id=172 phase=enter
+@EV sys t=123834 seq=101 pid=2 id=172 phase=enter
+@EV sys t=124041 seq=102 pid=2 id=172 phase=enter
+@EV sys t=124248 seq=103 pid=2 id=172 phase=enter
+@EV sys t=124465 seq=104 pid=2 id=172 phase=enter
+@EV sys t=124673 seq=105 pid=2 id=172 phase=enter
+@EV sys t=124880 seq=106 pid=2 id=172 phase=enter
+@EV sys t=125085 seq=107 pid=2 id=172 phase=enter
+@EV sys t=125298 seq=108 pid=2 id=172 phase=enter
+@EV sys t=125505 seq=109 pid=2 id=172 phase=enter
+@EV sys t=125714 seq=110 pid=2 id=172 phase=enter
+@EV sys t=125922 seq=111 pid=2 id=172 phase=enter
+@EV sys t=126128 seq=112 pid=2 id=172 phase=enter
+@EV sys t=126342 seq=113 pid=2 id=172 phase=enter
+@EV sys t=126547 seq=114 pid=2 id=172 phase=enter
+@EV sys t=126754 seq=115 pid=2 id=172 phase=enter
+@EV sys t=126960 seq=116 pid=2 id=172 phase=enter
+@EV sys t=127168 seq=117 pid=2 id=172 phase=enter
+@EV sys t=127380 seq=118 pid=2 id=172 phase=enter
+@EV sys t=127616 seq=119 pid=2 id=172 phase=enter
+@EV sys t=127827 seq=120 pid=2 id=172 phase=enter
+@EV sys t=128037 seq=121 pid=2 id=172 phase=enter
+@EV sys t=128246 seq=122 pid=2 id=172 phase=enter
+@EV sys t=128462 seq=123 pid=2 id=172 phase=enter
+@EV sys t=128670 seq=124 pid=2 id=172 phase=enter
+@EV sys t=128878 seq=125 pid=2 id=172 phase=enter
+@EV sys t=129085 seq=126 pid=2 id=172 phase=enter
+@EV sys t=129297 seq=127 pid=2 id=172 phase=enter
+@EV sys t=129504 seq=128 pid=2 id=172 phase=enter
+@EV sys t=129710 seq=129 pid=2 id=172 phase=enter
+@EV sys t=129917 seq=130 pid=2 id=172 phase=enter
+@EV sys t=130123 seq=131 pid=2 id=172 phase=enter
+@EV sys t=130336 seq=132 pid=2 id=172 phase=enter
+@EV sys t=130543 seq=133 pid=2 id=172 phase=enter
+@EV sys t=130750 seq=134 pid=2 id=172 phase=enter
+@EV sys t=130957 seq=135 pid=2 id=172 phase=enter
+@EV sys t=131164 seq=136 pid=2 id=172 phase=enter
+@EV sys t=131395 seq=137 pid=2 id=172 phase=enter
+@EV sys t=131605 seq=138 pid=2 id=172 phase=enter
+@EV sys t=131814 seq=139 pid=2 id=172 phase=enter
+@EV sys t=132024 seq=140 pid=2 id=172 phase=enter
+@EV sys t=132231 seq=141 pid=2 id=172 phase=enter
+@EV sys t=132446 seq=142 pid=2 id=172 phase=enter
+@EV sys t=132654 seq=143 pid=2 id=172 phase=enter
+@EV desched t=132899 seq=144 pid=2 reason=preempt
+@EV sched t=133065 seq=145 pid=2
+@EV sys t=133215 seq=146 pid=2 id=172 phase=enter
+@EV sys t=133433 seq=147 pid=2 id=172 phase=enter
+@EV sys t=133636 seq=148 pid=2 id=172 phase=enter
+@EV sys t=133839 seq=149 pid=2 id=172 phase=enter
+@EV sys t=134043 seq=150 pid=2 id=172 phase=enter
+@EV sys t=134247 seq=151 pid=2 id=172 phase=enter
+@EV sys t=134458 seq=152 pid=2 id=172 phase=enter
+@EV sys t=134663 seq=153 pid=2 id=172 phase=enter
+@EV sys t=134869 seq=154 pid=2 id=172 phase=enter
+@EV sys t=135075 seq=155 pid=2 id=172 phase=enter
+@EV sys t=135284 seq=156 pid=2 id=172 phase=enter
+@EV sys t=135488 seq=157 pid=2 id=172 phase=enter
+@EV sys t=135692 seq=158 pid=2 id=172 phase=enter
+@EV sys t=135896 seq=159 pid=2 id=172 phase=enter
+@EV sys t=136100 seq=160 pid=2 id=172 phase=enter
+@EV sys t=136310 seq=161 pid=2 id=172 phase=enter
+@EV sys t=136516 seq=162 pid=2 id=172 phase=enter
+@EV sys t=136740 seq=163 pid=2 id=172 phase=enter
+@EV sys t=136946 seq=164 pid=2 id=172 phase=enter
+@EV sys t=137154 seq=165 pid=2 id=172 phase=enter
+@EV sys t=137368 seq=166 pid=2 id=172 phase=enter
+@EV sys t=137572 seq=167 pid=2 id=172 phase=enter
+@EV sys t=137776 seq=168 pid=2 id=172 phase=enter
+@EV sys t=137982 seq=169 pid=2 id=172 phase=enter
+@EV sys t=138186 seq=170 pid=2 id=172 phase=enter
+@EV sys t=138398 seq=171 pid=2 id=172 phase=enter
+@EV sys t=138602 seq=172 pid=2 id=172 phase=enter
+@EV sys t=138805 seq=173 pid=2 id=172 phase=enter
+@EV sys t=139008 seq=174 pid=2 id=172 phase=enter
+@EV sys t=139211 seq=175 pid=2 id=172 phase=enter
+@EV sys t=139422 seq=176 pid=2 id=172 phase=enter
+@EV sys t=139625 seq=177 pid=2 id=172 phase=enter
+@EV sys t=139828 seq=178 pid=2 id=172 phase=enter
+@EV sys t=140032 seq=179 pid=2 id=172 phase=enter
+@EV sys t=140235 seq=180 pid=2 id=172 phase=enter
+@EV sys t=140443 seq=181 pid=2 id=172 phase=enter
+@EV sys t=140646 seq=182 pid=2 id=172 phase=enter
+@EV sys t=140850 seq=183 pid=2 id=172 phase=enter
+@EV sys t=141055 seq=184 pid=2 id=172 phase=enter
+@EV sys t=141265 seq=185 pid=2 id=172 phase=enter
+@EV sys t=141469 seq=186 pid=2 id=172 phase=enter
+@EV sys t=141673 seq=187 pid=2 id=172 phase=enter
+@EV sys t=141876 seq=188 pid=2 id=172 phase=enter
+@EV sys t=142080 seq=189 pid=2 id=172 phase=enter
+@EV sys t=142288 seq=190 pid=2 id=172 phase=enter
+@EV sys t=142491 seq=191 pid=2 id=172 phase=enter
+@EV sys t=142696 seq=192 pid=2 id=172 phase=enter
+@EV sys t=142899 seq=193 pid=2 id=172 phase=enter
+@EV desched t=143157 seq=194 pid=2 reason=preempt
+@EV sched t=143330 seq=195 pid=2
+@EV sys t=143480 seq=196 pid=2 id=172 phase=enter
+@EV sys t=143685 seq=197 pid=2 id=172 phase=enter
+@EV sys t=143890 seq=198 pid=2 id=172 phase=enter
+@EV sys t=144107 seq=199 pid=2 id=172 phase=enter
+@EV sys t=144360 seq=200 pid=2 id=172 phase=enter
+@EV sys t=144567 seq=201 pid=2 id=172 phase=enter
+@EV sys t=144772 seq=202 pid=2 id=172 phase=enter
+@EV sys t=144975 seq=203 pid=2 id=172 phase=enter
+@EV sys t=145180 seq=204 pid=2 id=172 phase=enter
+@EV sys t=145390 seq=205 pid=2 id=172 phase=enter
+@EV sys t=145593 seq=206 pid=2 id=172 phase=enter
+@EV sys t=145796 seq=207 pid=2 id=172 phase=enter
+@EV sys t=145999 seq=208 pid=2 id=172 phase=enter
+@EV sys t=146204 seq=209 pid=2 id=172 phase=enter
+@EV sys t=146413 seq=210 pid=2 id=172 phase=enter
+@EV sys t=146616 seq=211 pid=2 id=172 phase=enter
+@EV sys t=146817 seq=212 pid=2 id=172 phase=enter
+@EV sys t=147020 seq=213 pid=2 id=172 phase=enter
+@EV sys t=147223 seq=214 pid=2 id=172 phase=enter
+@EV sys t=147434 seq=215 pid=2 id=172 phase=enter
+@EV sys t=147638 seq=216 pid=2 id=172 phase=enter
+@EV sys t=147841 seq=217 pid=2 id=172 phase=enter
+@EV sys t=148044 seq=218 pid=2 id=172 phase=enter
+@EV sys t=148248 seq=219 pid=2 id=172 phase=enter
+@EV sys t=148455 seq=220 pid=2 id=172 phase=enter
+@EV sys t=148660 seq=221 pid=2 id=172 phase=enter
+@EV sys t=148865 seq=222 pid=2 id=172 phase=enter
+@EV sys t=149071 seq=223 pid=2 id=172 phase=enter
+@EV sys t=149283 seq=224 pid=2 id=172 phase=enter
+@EV sys t=149489 seq=225 pid=2 id=172 phase=enter
+@EV sys t=149695 seq=226 pid=2 id=172 phase=enter
+@EV sys t=149900 seq=227 pid=2 id=172 phase=enter
+@EV sys t=150104 seq=228 pid=2 id=172 phase=enter
+@EV sys t=150313 seq=229 pid=2 id=172 phase=enter
+@EV sys t=150518 seq=230 pid=2 id=172 phase=enter
+@EV sys t=150723 seq=231 pid=2 id=172 phase=enter
+@EV sys t=150929 seq=232 pid=2 id=172 phase=enter
+@EV sys t=151134 seq=233 pid=2 id=172 phase=enter
+@EV sys t=151342 seq=234 pid=2 id=172 phase=enter
+@EV sys t=151548 seq=235 pid=2 id=172 phase=enter
+@EV sys t=151753 seq=236 pid=2 id=172 phase=enter
+@EV sys t=151957 seq=237 pid=2 id=172 phase=enter
+@EV sys t=152162 seq=238 pid=2 id=172 phase=enter
+@EV sys t=152371 seq=239 pid=2 id=172 phase=enter
+@EV sys t=152577 seq=240 pid=2 id=172 phase=enter
+@EV sys t=152784 seq=241 pid=2 id=172 phase=enter
+@EV sys t=152990 seq=242 pid=2 id=172 phase=enter
+@EV desched t=153207 seq=243 pid=2 reason=preempt
+@EV sched t=153384 seq=244 pid=2
+@EV sys t=153536 seq=245 pid=2 id=172 phase=enter
+@EV sys t=153745 seq=246 pid=2 id=172 phase=enter
+@EV sys t=153965 seq=247 pid=2 id=172 phase=enter
+@EV sys t=154171 seq=248 pid=2 id=172 phase=enter
+@EV sys t=154382 seq=249 pid=2 id=172 phase=enter
+@EV sys t=154588 seq=250 pid=2 id=172 phase=enter
+@EV sys t=154794 seq=251 pid=2 id=172 phase=enter
+@EV sys t=154999 seq=252 pid=2 id=172 phase=enter
+@EV sys t=155205 seq=253 pid=2 id=172 phase=enter
+@EV sys t=155416 seq=254 pid=2 id=172 phase=enter
+@EV sys t=155621 seq=255 pid=2 id=172 phase=enter
+@EV sys t=155827 seq=256 pid=2 id=172 phase=enter
+@EV sys t=156034 seq=257 pid=2 id=172 phase=enter
+@EV sys t=156240 seq=258 pid=2 id=172 phase=enter
+@EV sys t=156453 seq=259 pid=2 id=172 phase=enter
+@EV sys t=156659 seq=260 pid=2 id=172 phase=enter
+@EV sys t=156866 seq=261 pid=2 id=172 phase=enter
+@EV sys t=157071 seq=262 pid=2 id=172 phase=enter
+@EV sys t=157281 seq=263 pid=2 id=172 phase=enter
+@EV sys t=157488 seq=264 pid=2 id=172 phase=enter
+@EV sys t=157694 seq=265 pid=2 id=172 phase=enter
+@EV sys t=157899 seq=266 pid=2 id=172 phase=enter
+@EV sys t=158105 seq=267 pid=2 id=172 phase=enter
+@EV sys t=158314 seq=268 pid=2 id=172 phase=enter
+@EV sys t=158519 seq=269 pid=2 id=172 phase=enter
+@EV sys t=158724 seq=270 pid=2 id=172 phase=enter
+@EV sys t=158929 seq=271 pid=2 id=172 phase=enter
+@EV sys t=159135 seq=272 pid=2 id=172 phase=enter
+@EV sys t=159345 seq=273 pid=2 id=172 phase=enter
+@EV sys t=159550 seq=274 pid=2 id=172 phase=enter
+@EV sys t=159755 seq=275 pid=2 id=172 phase=enter
+@EV sys t=159959 seq=276 pid=2 id=172 phase=enter
+@EV sys t=160164 seq=277 pid=2 id=172 phase=enter
+@EV sys t=160391 seq=278 pid=2 id=172 phase=enter
+@EV sys t=160601 seq=279 pid=2 id=172 phase=enter
+@EV sys t=160826 seq=280 pid=2 id=172 phase=enter
+@EV sys t=161035 seq=281 pid=2 id=172 phase=enter
+@EV sys t=161242 seq=282 pid=2 id=172 phase=enter
+@EV sys t=161457 seq=283 pid=2 id=172 phase=enter
+@EV sys t=161664 seq=284 pid=2 id=172 phase=enter
+@EV sys t=161870 seq=285 pid=2 id=172 phase=enter
+@EV sys t=162076 seq=286 pid=2 id=172 phase=enter
+@EV sys t=162287 seq=287 pid=2 id=172 phase=enter
+@EV sys t=162494 seq=288 pid=2 id=172 phase=enter
+@EV sys t=162700 seq=289 pid=2 id=172 phase=enter
+@EV sys t=162906 seq=290 pid=2 id=172 phase=enter
+@EV sys t=163115 seq=291 pid=2 id=172 phase=enter
+@EV desched t=163358 seq=292 pid=2 reason=preempt
+@EV sched t=163525 seq=293 pid=2
+@EV sys t=163677 seq=294 pid=2 id=172 phase=enter
+@EV sys t=163883 seq=295 pid=2 id=172 phase=enter
+@EV sys t=164090 seq=296 pid=2 id=172 phase=enter
+@EV sys t=164301 seq=297 pid=2 id=172 phase=enter
+@EV sys t=164506 seq=298 pid=2 id=172 phase=enter
+@EV sys t=164711 seq=299 pid=2 id=172 phase=enter
+@EV sys t=164917 seq=300 pid=2 id=172 phase=enter
+@EV sys t=165120 seq=301 pid=2 id=172 phase=enter
+@EV sys t=165331 seq=302 pid=2 id=172 phase=enter
+@EV sys t=165540 seq=303 pid=2 id=172 phase=enter
+@EV sys t=165780 seq=304 pid=2 id=172 phase=enter
+@EV sys t=165990 seq=305 pid=2 id=172 phase=enter
+@EV sys t=166196 seq=306 pid=2 id=172 phase=enter
+@EV sys t=166410 seq=307 pid=2 id=172 phase=enter
+@EV sys t=166615 seq=308 pid=2 id=172 phase=enter
+@EV sys t=166822 seq=309 pid=2 id=172 phase=enter
+@EV sys t=167029 seq=310 pid=2 id=172 phase=enter
+@EV sys t=167233 seq=311 pid=2 id=172 phase=enter
+@EV sys t=167446 seq=312 pid=2 id=172 phase=enter
+@EV sys t=167652 seq=313 pid=2 id=172 phase=enter
+@EV sys t=167858 seq=314 pid=2 id=172 phase=enter
+@EV sys t=168063 seq=315 pid=2 id=172 phase=enter
+@EV sys t=168274 seq=316 pid=2 id=172 phase=enter
+@EV sys t=168480 seq=317 pid=2 id=172 phase=enter
+@EV sys t=168687 seq=318 pid=2 id=172 phase=enter
+@EV sys t=168893 seq=319 pid=2 id=172 phase=enter
+@EV sys t=169100 seq=320 pid=2 id=172 phase=enter
+@EV sys t=169314 seq=321 pid=2 id=172 phase=enter
+@EV sys t=169520 seq=322 pid=2 id=172 phase=enter
+@EV sys t=169726 seq=323 pid=2 id=172 phase=enter
+@EV sys t=169931 seq=324 pid=2 id=172 phase=enter
+@EV sys t=170147 seq=325 pid=2 id=172 phase=enter
+@EV sys t=170363 seq=326 pid=2 id=172 phase=enter
+@EV sys t=170568 seq=327 pid=2 id=172 phase=enter
+@EV sys t=170775 seq=328 pid=2 id=172 phase=enter
+@EV sys t=170980 seq=329 pid=2 id=172 phase=enter
+@EV sys t=171185 seq=330 pid=2 id=172 phase=enter
+@EV sys t=171396 seq=331 pid=2 id=172 phase=enter
+@EV sys t=171602 seq=332 pid=2 id=172 phase=enter
+@EV sys t=171807 seq=333 pid=2 id=172 phase=enter
+@EV sys t=172014 seq=334 pid=2 id=172 phase=enter
+@EV sys t=172220 seq=335 pid=2 id=172 phase=enter
+@EV sys t=172431 seq=336 pid=2 id=172 phase=enter
+@EV sys t=172637 seq=337 pid=2 id=172 phase=enter
+@EV sys t=172843 seq=338 pid=2 id=172 phase=enter
+@EV sys t=173050 seq=339 pid=2 id=172 phase=enter
+@EV sys t=173263 seq=340 pid=2 id=172 phase=enter
+@EV desched t=173498 seq=341 pid=2 reason=preempt
+@EV sched t=173665 seq=342 pid=2
+@EV sys t=173816 seq=343 pid=2 id=172 phase=enter
+@EV sys t=174023 seq=344 pid=2 id=172 phase=enter
+@EV sys t=174230 seq=345 pid=2 id=172 phase=enter
+@EV sys t=174443 seq=346 pid=2 id=172 phase=enter
+@EV sys t=174651 seq=347 pid=2 id=172 phase=enter
+@EV sys t=174858 seq=348 pid=2 id=172 phase=enter
+@EV sys t=175065 seq=349 pid=2 id=172 phase=enter
+@EV sys t=175278 seq=350 pid=2 id=172 phase=enter
+@EV sys t=175484 seq=351 pid=2 id=172 phase=enter
+@EV sys t=175691 seq=352 pid=2 id=172 phase=enter
+@EV sys t=175896 seq=353 pid=2 id=172 phase=enter
+@EV sys t=176102 seq=354 pid=2 id=172 phase=enter
+@EV sys t=176314 seq=355 pid=2 id=172 phase=enter
+@EV sys t=176521 seq=356 pid=2 id=172 phase=enter
+@EV sys t=176728 seq=357 pid=2 id=172 phase=enter
+@EV sys t=176935 seq=358 pid=2 id=172 phase=enter
+@EV sys t=177143 seq=359 pid=2 id=172 phase=enter
+@EV sys t=177402 seq=360 pid=2 id=172 phase=enter
+@EV sys t=177734 seq=361 pid=2 id=172 phase=enter
+@EV sys t=177941 seq=362 pid=2 id=172 phase=enter
+@EV sys t=178145 seq=363 pid=2 id=172 phase=enter
+@EV sys t=178356 seq=364 pid=2 id=172 phase=enter
+@EV sys t=178560 seq=365 pid=2 id=172 phase=enter
+@EV sys t=178764 seq=366 pid=2 id=172 phase=enter
+@EV sys t=178966 seq=367 pid=2 id=172 phase=enter
+@EV sys t=179168 seq=368 pid=2 id=172 phase=enter
+@EV sys t=179380 seq=369 pid=2 id=172 phase=enter
+@EV sys t=179583 seq=370 pid=2 id=172 phase=enter
+@EV sys t=179787 seq=371 pid=2 id=172 phase=enter
+@EV sys t=179989 seq=372 pid=2 id=172 phase=enter
+@EV sys t=180191 seq=373 pid=2 id=172 phase=enter
+@EV sys t=180398 seq=374 pid=2 id=172 phase=enter
+@EV sys t=180598 seq=375 pid=2 id=172 phase=enter
+@EV sys t=180801 seq=376 pid=2 id=172 phase=enter
+@EV sys t=181003 seq=377 pid=2 id=172 phase=enter
+@EV sys t=181205 seq=378 pid=2 id=172 phase=enter
+@EV sys t=181415 seq=379 pid=2 id=172 phase=enter
+@EV sys t=181617 seq=380 pid=2 id=172 phase=enter
+@EV sys t=181818 seq=381 pid=2 id=172 phase=enter
+@EV sys t=182020 seq=382 pid=2 id=172 phase=enter
+@EV sys t=182222 seq=383 pid=2 id=172 phase=enter
+@EV sys t=182430 seq=384 pid=2 id=172 phase=enter
+@EV sys t=182632 seq=385 pid=2 id=172 phase=enter
+@EV sys t=182834 seq=386 pid=2 id=172 phase=enter
+@EV sys t=183039 seq=387 pid=2 id=172 phase=enter
+@EV sys t=183241 seq=388 pid=2 id=172 phase=enter
+@EV sys t=183450 seq=389 pid=2 id=172 phase=enter
+@EV desched t=183694 seq=390 pid=2 reason=preempt
+@EV sched t=183859 seq=391 pid=2
+@EV sys t=184008 seq=392 pid=2 id=172 phase=enter
+@EV sys t=184212 seq=393 pid=2 id=172 phase=enter
+@EV sys t=184420 seq=394 pid=2 id=172 phase=enter
+@EV sys t=184623 seq=395 pid=2 id=172 phase=enter
+@EV sys t=184826 seq=396 pid=2 id=172 phase=enter
+@EV sys t=185029 seq=397 pid=2 id=172 phase=enter
+@EV sys t=185230 seq=398 pid=2 id=172 phase=enter
+@EV sys t=185436 seq=399 pid=2 id=172 phase=enter
+@EV sys t=185639 seq=400 pid=2 id=172 phase=enter
+@EV sys t=185844 seq=401 pid=2 id=172 phase=enter
+@EV sys t=186047 seq=402 pid=2 id=172 phase=enter
+@EV sys t=186251 seq=403 pid=2 id=172 phase=enter
+@EV sys t=186461 seq=404 pid=2 id=172 phase=enter
+@EV sys t=186665 seq=405 pid=2 id=172 phase=enter
+@EV sys t=186867 seq=406 pid=2 id=172 phase=enter
+@EV sys t=187069 seq=407 pid=2 id=172 phase=enter
+@EV sys t=187276 seq=408 pid=2 id=172 phase=enter
+@EV sys t=187479 seq=409 pid=2 id=172 phase=enter
+@EV sys t=187683 seq=410 pid=2 id=172 phase=enter
+@EV sys t=187885 seq=411 pid=2 id=172 phase=enter
+@EV sys t=188087 seq=412 pid=2 id=172 phase=enter
+@EV sys t=188295 seq=413 pid=2 id=172 phase=enter
+@EV sys t=188498 seq=414 pid=2 id=172 phase=enter
+@EV sys t=188700 seq=415 pid=2 id=172 phase=enter
+@EV sys t=188903 seq=416 pid=2 id=172 phase=enter
+@EV sys t=189105 seq=417 pid=2 id=172 phase=enter
+@EV sys t=189313 seq=418 pid=2 id=172 phase=enter
+@EV sys t=189517 seq=419 pid=2 id=172 phase=enter
+@EV sys t=189721 seq=420 pid=2 id=172 phase=enter
+@EV sys t=189923 seq=421 pid=2 id=172 phase=enter
+@EV sys t=190127 seq=422 pid=2 id=172 phase=enter
+@EV sys t=190334 seq=423 pid=2 id=172 phase=enter
+@EV sys t=190538 seq=424 pid=2 id=172 phase=enter
+@EV sys t=190740 seq=425 pid=2 id=172 phase=enter
+@EV sys t=190943 seq=426 pid=2 id=172 phase=enter
+@EV sys t=191146 seq=427 pid=2 id=172 phase=enter
+@EV sys t=191352 seq=428 pid=2 id=172 phase=enter
+@EV sys t=191554 seq=429 pid=2 id=172 phase=enter
+@EV sys t=191756 seq=430 pid=2 id=172 phase=enter
+@EV sys t=191959 seq=431 pid=2 id=172 phase=enter
+@EV sys t=192161 seq=432 pid=2 id=172 phase=enter
+@EV sys t=192368 seq=433 pid=2 id=172 phase=enter
+@EV sys t=192570 seq=434 pid=2 id=172 phase=enter
+@EV sys t=192772 seq=435 pid=2 id=172 phase=enter
+@EV sys t=192975 seq=436 pid=2 id=172 phase=enter
+@EV sys t=193178 seq=437 pid=2 id=172 phase=enter
+@EV sys t=193388 seq=438 pid=2 id=172 phase=enter
+@EV sys t=193592 seq=439 pid=2 id=172 phase=enter
+@EV desched t=193820 seq=440 pid=2 reason=preempt
+@EV sched t=193994 seq=441 pid=2
+@EV sys t=194149 seq=442 pid=2 id=172 phase=enter
+@EV sys t=194363 seq=443 pid=2 id=172 phase=enter
+@EV sys t=194567 seq=444 pid=2 id=172 phase=enter
+@EV sys t=194770 seq=445 pid=2 id=172 phase=enter
+@EV sys t=194972 seq=446 pid=2 id=172 phase=enter
+@EV sys t=195176 seq=447 pid=2 id=172 phase=enter
+@EV sys t=195383 seq=448 pid=2 id=172 phase=enter
+@EV sys t=195585 seq=449 pid=2 id=172 phase=enter
+@EV sys t=195788 seq=450 pid=2 id=172 phase=enter
+@EV sys t=195990 seq=451 pid=2 id=172 phase=enter
+@EV sys t=196191 seq=452 pid=2 id=172 phase=enter
+@EV sys t=196398 seq=453 pid=2 id=172 phase=enter
+@EV sys t=196602 seq=454 pid=2 id=172 phase=enter
+@EV sys t=196804 seq=455 pid=2 id=172 phase=enter
+@EV sys t=197007 seq=456 pid=2 id=172 phase=enter
+@EV sys t=197210 seq=457 pid=2 id=172 phase=enter
+@EV sys t=197415 seq=458 pid=2 id=172 phase=enter
+@EV sys t=197617 seq=459 pid=2 id=172 phase=enter
+@EV sys t=197819 seq=460 pid=2 id=172 phase=enter
+@EV sys t=198021 seq=461 pid=2 id=172 phase=enter
+@EV sys t=198223 seq=462 pid=2 id=172 phase=enter
+@EV sys t=198431 seq=463 pid=2 id=172 phase=enter
+@EV sys t=198632 seq=464 pid=2 id=172 phase=enter
+@EV sys t=198833 seq=465 pid=2 id=172 phase=enter
+@EV sys t=199035 seq=466 pid=2 id=172 phase=enter
+@EV sys t=199237 seq=467 pid=2 id=172 phase=enter
+@EV sys t=199444 seq=468 pid=2 id=172 phase=enter
+@EV sys t=199645 seq=469 pid=2 id=172 phase=enter
+@EV sys t=199847 seq=470 pid=2 id=172 phase=enter
+@EV sys t=200049 seq=471 pid=2 id=172 phase=enter
+@EV sys t=200251 seq=472 pid=2 id=172 phase=enter
+@EV sys t=200459 seq=473 pid=2 id=172 phase=enter
+@EV sys t=200661 seq=474 pid=2 id=172 phase=enter
+@EV sys t=200864 seq=475 pid=2 id=172 phase=enter
+@EV sys t=201065 seq=476 pid=2 id=172 phase=enter
+@EV sys t=201276 seq=477 pid=2 id=172 phase=enter
+@EV sys t=201451 seq=478 pid=2 id=172 phase=enter
+@EV sys t=201618 seq=479 pid=2 id=172 phase=enter
+@EV sys t=201790 seq=480 pid=2 id=172 phase=enter
+@EV sys t=201960 seq=481 pid=2 id=172 phase=enter
+@EV sys t=202132 seq=482 pid=2 id=172 phase=enter
+@EV sys t=202316 seq=483 pid=2 id=172 phase=enter
+@EV sys t=202533 seq=484 pid=2 id=172 phase=enter
+@EV sys t=202798 seq=485 pid=2 id=172 phase=enter
+@EV sys t=203158 seq=486 pid=2 id=172 phase=enter
+@EV sys t=203711 seq=487 pid=2 id=172 phase=enter
+@EV desched t=204664 seq=488 pid=2 reason=preempt
+@EV sched t=204909 seq=489 pid=2
+@EV sys t=205078 seq=490 pid=2 id=172 phase=enter
+@EV sys t=205297 seq=491 pid=2 id=172 phase=enter
+@EV sys t=205507 seq=492 pid=2 id=172 phase=enter
+@EV sys t=205718 seq=493 pid=2 id=172 phase=enter
+@EV sys t=205926 seq=494 pid=2 id=172 phase=enter
+@EV sys t=206136 seq=495 pid=2 id=172 phase=enter
+@EV sys t=206350 seq=496 pid=2 id=172 phase=enter
+@EV sys t=206560 seq=497 pid=2 id=172 phase=enter
+@EV sys t=206769 seq=498 pid=2 id=172 phase=enter
+@EV sys t=206978 seq=499 pid=2 id=172 phase=enter
+@EV sys t=207188 seq=500 pid=2 id=172 phase=enter
+@EV sys t=207402 seq=501 pid=2 id=172 phase=enter
+@EV sys t=207612 seq=502 pid=2 id=172 phase=enter
+@EV sys t=207821 seq=503 pid=2 id=172 phase=enter
+@EV sys t=208029 seq=504 pid=2 id=172 phase=enter
+@EV sys t=208238 seq=505 pid=2 id=172 phase=enter
+@EV sys t=208453 seq=506 pid=2 id=172 phase=enter
+@EV sys t=208662 seq=507 pid=2 id=172 phase=enter
+@EV sys t=208872 seq=508 pid=2 id=172 phase=enter
+@EV sys t=209081 seq=509 pid=2 id=172 phase=enter
+@EV sys t=209296 seq=510 pid=2 id=172 phase=enter
+@EV sys t=209506 seq=511 pid=2 id=172 phase=enter
+@EV sys t=209733 seq=512 pid=2 id=172 phase=enter
+@EV sys t=209946 seq=513 pid=2 id=172 phase=enter
+@EV sys t=210157 seq=514 pid=2 id=172 phase=enter
+@EV sys t=210374 seq=515 pid=2 id=172 phase=enter
+@EV sys t=210585 seq=516 pid=2 id=172 phase=enter
+@EV sys t=210796 seq=517 pid=2 id=172 phase=enter
+@EV sys t=211007 seq=518 pid=2 id=172 phase=enter
+@EV sys t=211216 seq=519 pid=2 id=172 phase=enter
+@EV sys t=211431 seq=520 pid=2 id=172 phase=enter
+@EV sys t=211640 seq=521 pid=2 id=172 phase=enter
+@EV sys t=211849 seq=522 pid=2 id=172 phase=enter
+@EV sys t=212057 seq=523 pid=2 id=172 phase=enter
+@EV sys t=212271 seq=524 pid=2 id=172 phase=enter
+@EV sys t=212480 seq=525 pid=2 id=172 phase=enter
+@EV sys t=212688 seq=526 pid=2 id=172 phase=enter
+@EV sys t=212897 seq=527 pid=2 id=172 phase=enter
+@EV sys t=213106 seq=528 pid=2 id=172 phase=enter
+@EV sys t=213322 seq=529 pid=2 id=172 phase=enter
+@EV sys t=213531 seq=530 pid=2 id=172 phase=enter
+@EV sys t=213739 seq=531 pid=2 id=172 phase=enter
+@EV sys t=213948 seq=532 pid=2 id=172 phase=enter
+@EV sys t=214157 seq=533 pid=2 id=172 phase=enter
+@EV sys t=214371 seq=534 pid=2 id=172 phase=enter
+@EV sys t=214579 seq=535 pid=2 id=172 phase=enter
+@EV desched t=214818 seq=536 pid=2 reason=preempt
+@EV sched t=214978 seq=537 pid=2
+@EV sys t=215134 seq=538 pid=2 id=172 phase=enter
+@EV sys t=215352 seq=539 pid=2 id=172 phase=enter
+@EV sys t=215561 seq=540 pid=2 id=172 phase=enter
+@EV sys t=215771 seq=541 pid=2 id=172 phase=enter
+@EV sys t=215981 seq=542 pid=2 id=172 phase=enter
+@EV sys t=216191 seq=543 pid=2 id=172 phase=enter
+@EV sys t=216405 seq=544 pid=2 id=172 phase=enter
+@EV sys t=216615 seq=545 pid=2 id=172 phase=enter
+@EV sys t=216824 seq=546 pid=2 id=172 phase=enter
+@EV sys t=217034 seq=547 pid=2 id=172 phase=enter
+@EV sys t=217244 seq=548 pid=2 id=172 phase=enter
+@EV sys t=217457 seq=549 pid=2 id=172 phase=enter
+@EV sys t=217667 seq=550 pid=2 id=172 phase=enter
+@EV sys t=217876 seq=551 pid=2 id=172 phase=enter
+@EV sys t=218086 seq=552 pid=2 id=172 phase=enter
+@EV sys t=218301 seq=553 pid=2 id=172 phase=enter
+@EV sys t=218511 seq=554 pid=2 id=172 phase=enter
+@EV sys t=218721 seq=555 pid=2 id=172 phase=enter
+@EV sys t=218930 seq=556 pid=2 id=172 phase=enter
+@EV sys t=219139 seq=557 pid=2 id=172 phase=enter
+@EV sys t=219354 seq=558 pid=2 id=172 phase=enter
+@EV sys t=219563 seq=559 pid=2 id=172 phase=enter
+@EV sys t=219773 seq=560 pid=2 id=172 phase=enter
+@EV sys t=219982 seq=561 pid=2 id=172 phase=enter
+@EV sys t=220192 seq=562 pid=2 id=172 phase=enter
+@EV sys t=220406 seq=563 pid=2 id=172 phase=enter
+@EV sys t=220616 seq=564 pid=2 id=172 phase=enter
+@EV sys t=220825 seq=565 pid=2 id=172 phase=enter
+@EV sys t=221036 seq=566 pid=2 id=172 phase=enter
+@EV sys t=221244 seq=567 pid=2 id=172 phase=enter
+@EV sys t=221459 seq=568 pid=2 id=172 phase=enter
+@EV sys t=221668 seq=569 pid=2 id=172 phase=enter
+@EV sys t=221878 seq=570 pid=2 id=172 phase=enter
+@EV sys t=222098 seq=571 pid=2 id=172 phase=enter
+@EV sys t=222334 seq=572 pid=2 id=172 phase=enter
+@EV sys t=222546 seq=573 pid=2 id=172 phase=enter
+@EV sys t=222756 seq=574 pid=2 id=172 phase=enter
+@EV sys t=222965 seq=575 pid=2 id=172 phase=enter
+@EV sys t=223175 seq=576 pid=2 id=172 phase=enter
+@EV sys t=223392 seq=577 pid=2 id=172 phase=enter
+@EV sys t=223601 seq=578 pid=2 id=172 phase=enter
+@EV sys t=223809 seq=579 pid=2 id=172 phase=enter
+@EV sys t=224018 seq=580 pid=2 id=172 phase=enter
+@EV sys t=224227 seq=581 pid=2 id=172 phase=enter
+@EV sys t=224438 seq=582 pid=2 id=172 phase=enter
+@EV sys t=224646 seq=583 pid=2 id=172 phase=enter
+@EV desched t=224864 seq=584 pid=2 reason=preempt
+@EV sched t=225025 seq=585 pid=2
+@EV sys t=225181 seq=586 pid=2 id=172 phase=enter
+@EV sys t=225398 seq=587 pid=2 id=172 phase=enter
+@EV sys t=225608 seq=588 pid=2 id=172 phase=enter
+@EV sys t=225816 seq=589 pid=2 id=172 phase=enter
+@EV sys t=226026 seq=590 pid=2 id=172 phase=enter
+@EV sys t=226236 seq=591 pid=2 id=172 phase=enter
+@EV sys t=226450 seq=592 pid=2 id=172 phase=enter
+@EV sys t=226660 seq=593 pid=2 id=172 phase=enter
+@EV sys t=226869 seq=594 pid=2 id=172 phase=enter
+@EV sys t=227078 seq=595 pid=2 id=172 phase=enter
+@EV sys t=227293 seq=596 pid=2 id=172 phase=enter
+@EV sys t=227505 seq=597 pid=2 id=172 phase=enter
+@EV sys t=227715 seq=598 pid=2 id=172 phase=enter
+@EV sys t=227924 seq=599 pid=2 id=172 phase=enter
+@EV sys t=228134 seq=600 pid=2 id=172 phase=enter
+@EV sys t=228349 seq=601 pid=2 id=172 phase=enter
+@EV sys t=228558 seq=602 pid=2 id=172 phase=enter
+@EV sys t=228768 seq=603 pid=2 id=172 phase=enter
+@EV sys t=228976 seq=604 pid=2 id=172 phase=enter
+@EV sys t=229185 seq=605 pid=2 id=172 phase=enter
+@EV sys t=229398 seq=606 pid=2 id=172 phase=enter
+@EV sys t=229607 seq=607 pid=2 id=172 phase=enter
+@EV sys t=229816 seq=608 pid=2 id=172 phase=enter
+@EV sys t=230025 seq=609 pid=2 id=172 phase=enter
+@EV sys t=230235 seq=610 pid=2 id=172 phase=enter
+@EV sys t=230452 seq=611 pid=2 id=172 phase=enter
+@EV sys t=230661 seq=612 pid=2 id=172 phase=enter
+@EV sys t=230871 seq=613 pid=2 id=172 phase=enter
+@EV sys t=231081 seq=614 pid=2 id=172 phase=enter
+@EV sys t=231296 seq=615 pid=2 id=172 phase=enter
+@EV sys t=231527 seq=616 pid=2 id=172 phase=enter
+@EV sys t=231768 seq=617 pid=2 id=172 phase=enter
+@EV sys t=231979 seq=618 pid=2 id=172 phase=enter
+@EV sys t=232189 seq=619 pid=2 id=172 phase=enter
+@EV sys t=232404 seq=620 pid=2 id=172 phase=enter
+@EV sys t=232614 seq=621 pid=2 id=172 phase=enter
+@EV sys t=232823 seq=622 pid=2 id=172 phase=enter
+@EV sys t=233033 seq=623 pid=2 id=172 phase=enter
+@EV sys t=233243 seq=624 pid=2 id=172 phase=enter
+@EV sys t=233461 seq=625 pid=2 id=172 phase=enter
+@EV sys t=233672 seq=626 pid=2 id=172 phase=enter
+@EV sys t=233881 seq=627 pid=2 id=172 phase=enter
+@EV sys t=234090 seq=628 pid=2 id=172 phase=enter
+@EV sys t=234303 seq=629 pid=2 id=172 phase=enter
+@EV sys t=234512 seq=630 pid=2 id=172 phase=enter
+@EV sys t=234721 seq=631 pid=2 id=172 phase=enter
+@EV desched t=234940 seq=632 pid=2 reason=preempt
+@EV sched t=235101 seq=633 pid=2
+@EV sys t=235262 seq=634 pid=2 id=172 phase=enter
+@EV sys t=235473 seq=635 pid=2 id=172 phase=enter
+@EV sys t=235682 seq=636 pid=2 id=172 phase=enter
+@EV sys t=235892 seq=637 pid=2 id=172 phase=enter
+@EV sys t=236102 seq=638 pid=2 id=172 phase=enter
+@EV sys t=236316 seq=639 pid=2 id=172 phase=enter
+@EV sys t=236525 seq=640 pid=2 id=172 phase=enter
+@EV sys t=236735 seq=641 pid=2 id=172 phase=enter
+@EV sys t=236945 seq=642 pid=2 id=172 phase=enter
+@EV sys t=237154 seq=643 pid=2 id=172 phase=enter
+@EV sys t=237370 seq=644 pid=2 id=172 phase=enter
+@EV sys t=237580 seq=645 pid=2 id=172 phase=enter
+@EV sys t=237789 seq=646 pid=2 id=172 phase=enter
+@EV sys t=237998 seq=647 pid=2 id=172 phase=enter
+@EV sys t=238207 seq=648 pid=2 id=172 phase=enter
+@EV sys t=238422 seq=649 pid=2 id=172 phase=enter
+@EV sys t=238632 seq=650 pid=2 id=172 phase=enter
+@EV sys t=238841 seq=651 pid=2 id=172 phase=enter
+@EV sys t=239051 seq=652 pid=2 id=172 phase=enter
+@EV sys t=239267 seq=653 pid=2 id=172 phase=enter
+@EV sys t=239476 seq=654 pid=2 id=172 phase=enter
+@EV sys t=239685 seq=655 pid=2 id=172 phase=enter
+@EV sys t=239897 seq=656 pid=2 id=172 phase=enter
+@EV sys t=240107 seq=657 pid=2 id=172 phase=enter
+@EV sys t=240323 seq=658 pid=2 id=172 phase=enter
+@EV sys t=240533 seq=659 pid=2 id=172 phase=enter
+@EV sys t=240742 seq=660 pid=2 id=172 phase=enter
+@EV sys t=240952 seq=661 pid=2 id=172 phase=enter
+@EV sys t=241162 seq=662 pid=2 id=172 phase=enter
+@EV sys t=241376 seq=663 pid=2 id=172 phase=enter
+@EV sys t=241584 seq=664 pid=2 id=172 phase=enter
+@EV sys t=241792 seq=665 pid=2 id=172 phase=enter
+@EV sys t=242000 seq=666 pid=2 id=172 phase=enter
+@EV sys t=242209 seq=667 pid=2 id=172 phase=enter
+@EV sys t=242425 seq=668 pid=2 id=172 phase=enter
+@EV sys t=242634 seq=669 pid=2 id=172 phase=enter
+@EV sys t=242842 seq=670 pid=2 id=172 phase=enter
+@EV sys t=243051 seq=671 pid=2 id=172 phase=enter
+@EV sys t=243267 seq=672 pid=2 id=172 phase=enter
+@EV sys t=243475 seq=673 pid=2 id=172 phase=enter
+@EV sys t=243684 seq=674 pid=2 id=172 phase=enter
+@EV sys t=243893 seq=675 pid=2 id=172 phase=enter
+@EV sys t=244105 seq=676 pid=2 id=172 phase=enter
+@EV sys t=244321 seq=677 pid=2 id=172 phase=enter
+@EV sys t=244531 seq=678 pid=2 id=172 phase=enter
+@EV sys t=244739 seq=679 pid=2 id=172 phase=enter
+@EV sys t=244948 seq=680 pid=2 id=172 phase=enter
+@EV desched t=245198 seq=681 pid=2 reason=preempt
+@EV sched t=245362 seq=682 pid=2
+@EV sys t=245519 seq=683 pid=2 id=172 phase=enter
+@EV sys t=245731 seq=684 pid=2 id=172 phase=enter
+@EV sys t=245943 seq=685 pid=2 id=172 phase=enter
+@EV sys t=246155 seq=686 pid=2 id=172 phase=enter
+@EV sys t=246372 seq=687 pid=2 id=172 phase=enter
+@EV sys t=246582 seq=688 pid=2 id=172 phase=enter
+@EV sys t=246794 seq=689 pid=2 id=172 phase=enter
+@EV sys t=247005 seq=690 pid=2 id=172 phase=enter
+@EV sys t=247216 seq=691 pid=2 id=172 phase=enter
+@EV sys t=247434 seq=692 pid=2 id=172 phase=enter
+@EV sys t=247645 seq=693 pid=2 id=172 phase=enter
+@EV sys t=247857 seq=694 pid=2 id=172 phase=enter
+@EV sys t=248069 seq=695 pid=2 id=172 phase=enter
+@EV sys t=248286 seq=696 pid=2 id=172 phase=enter
+@EV sys t=248497 seq=697 pid=2 id=172 phase=enter
+@EV sys t=248709 seq=698 pid=2 id=172 phase=enter
+@EV sys t=248921 seq=699 pid=2 id=172 phase=enter
+@EV sys t=249132 seq=700 pid=2 id=172 phase=enter
+@EV sys t=249347 seq=701 pid=2 id=172 phase=enter
+@EV sys t=249559 seq=702 pid=2 id=172 phase=enter
+@EV sys t=249770 seq=703 pid=2 id=172 phase=enter
+@EV sys t=249982 seq=704 pid=2 id=172 phase=enter
+@EV sys t=250193 seq=705 pid=2 id=172 phase=enter
+@EV sys t=250409 seq=706 pid=2 id=172 phase=enter
+@EV sys t=250621 seq=707 pid=2 id=172 phase=enter
+@EV sys t=250831 seq=708 pid=2 id=172 phase=enter
+@EV sys t=251042 seq=709 pid=2 id=172 phase=enter
+@EV sys t=251253 seq=710 pid=2 id=172 phase=enter
+@EV sys t=251471 seq=711 pid=2 id=172 phase=enter
+@EV sys t=251682 seq=712 pid=2 id=172 phase=enter
+@EV sys t=251893 seq=713 pid=2 id=172 phase=enter
+@EV sys t=252104 seq=714 pid=2 id=172 phase=enter
+@EV sys t=252320 seq=715 pid=2 id=172 phase=enter
+@EV sys t=252531 seq=716 pid=2 id=172 phase=enter
+@EV sys t=252742 seq=717 pid=2 id=172 phase=enter
+@EV sys t=252953 seq=718 pid=2 id=172 phase=enter
+@EV sys t=253165 seq=719 pid=2 id=172 phase=enter
+@EV sys t=253383 seq=720 pid=2 id=172 phase=enter
+@EV sys t=253594 seq=721 pid=2 id=172 phase=enter
+@EV sys t=253805 seq=722 pid=2 id=172 phase=enter
+@EV sys t=254017 seq=723 pid=2 id=172 phase=enter
+@EV sys t=254228 seq=724 pid=2 id=172 phase=enter
+@EV sys t=254443 seq=725 pid=2 id=172 phase=enter
+@EV sys t=254653 seq=726 pid=2 id=172 phase=enter
+@EV sys t=254864 seq=727 pid=2 id=172 phase=enter
+@EV sys t=255076 seq=728 pid=2 id=172 phase=enter
+@EV desched t=255313 seq=729 pid=2 reason=preempt
+@EV sched t=255471 seq=730 pid=2
+@EV sys t=255626 seq=731 pid=2 id=172 phase=enter
+@EV sys t=255838 seq=732 pid=2 id=172 phase=enter
+@EV sys t=256049 seq=733 pid=2 id=172 phase=enter
+@EV sys t=256266 seq=734 pid=2 id=172 phase=enter
+@EV sys t=256477 seq=735 pid=2 id=172 phase=enter
+@EV sys t=256688 seq=736 pid=2 id=172 phase=enter
+@EV sys t=256899 seq=737 pid=2 id=172 phase=enter
+@EV sys t=257110 seq=738 pid=2 id=172 phase=enter
+@EV sys t=257326 seq=739 pid=2 id=172 phase=enter
+@EV sys t=257537 seq=740 pid=2 id=172 phase=enter
+@EV sys t=257747 seq=741 pid=2 id=172 phase=enter
+@EV sys t=257958 seq=742 pid=2 id=172 phase=enter
+@EV sys t=258168 seq=743 pid=2 id=172 phase=enter
+@EV sys t=258384 seq=744 pid=2 id=172 phase=enter
+@EV sys t=258594 seq=745 pid=2 id=172 phase=enter
+@EV sys t=258806 seq=746 pid=2 id=172 phase=enter
+@EV sys t=259018 seq=747 pid=2 id=172 phase=enter
+@EV sys t=259229 seq=748 pid=2 id=172 phase=enter
+@EV sys t=259446 seq=749 pid=2 id=172 phase=enter
+@EV sys t=259658 seq=750 pid=2 id=172 phase=enter
+@EV sys t=259870 seq=751 pid=2 id=172 phase=enter
+@EV sys t=260083 seq=752 pid=2 id=172 phase=enter
+@EV sys t=260307 seq=753 pid=2 id=172 phase=enter
+@EV sys t=260524 seq=754 pid=2 id=172 phase=enter
+@EV sys t=260738 seq=755 pid=2 id=172 phase=enter
+@EV sys t=260949 seq=756 pid=2 id=172 phase=enter
+@EV sys t=261158 seq=757 pid=2 id=172 phase=enter
+@EV sys t=261375 seq=758 pid=2 id=172 phase=enter
+@EV sys t=261586 seq=759 pid=2 id=172 phase=enter
+@EV sys t=261794 seq=760 pid=2 id=172 phase=enter
+@EV sys t=262003 seq=761 pid=2 id=172 phase=enter
+@EV sys t=262211 seq=762 pid=2 id=172 phase=enter
+@EV sys t=262425 seq=763 pid=2 id=172 phase=enter
+@EV sys t=262634 seq=764 pid=2 id=172 phase=enter
+@EV sys t=262843 seq=765 pid=2 id=172 phase=enter
+@EV sys t=263052 seq=766 pid=2 id=172 phase=enter
+@EV sys t=263268 seq=767 pid=2 id=172 phase=enter
+@EV sys t=263477 seq=768 pid=2 id=172 phase=enter
+@EV sys t=263686 seq=769 pid=2 id=172 phase=enter
+@EV sys t=263893 seq=770 pid=2 id=172 phase=enter
+@EV sys t=264102 seq=771 pid=2 id=172 phase=enter
+@EV sys t=264314 seq=772 pid=2 id=172 phase=enter
+@EV sys t=264523 seq=773 pid=2 id=172 phase=enter
+@EV sys t=264732 seq=774 pid=2 id=172 phase=enter
+@EV sys t=264940 seq=775 pid=2 id=172 phase=enter
+@EV sys t=265149 seq=776 pid=2 id=172 phase=enter
+@EV desched t=265372 seq=777 pid=2 reason=preempt
+@EV sched t=265530 seq=778 pid=2
+@EV sys t=265686 seq=779 pid=2 id=172 phase=enter
+@EV sys t=265897 seq=780 pid=2 id=172 phase=enter
+@EV sys t=266107 seq=781 pid=2 id=172 phase=enter
+@EV sys t=266322 seq=782 pid=2 id=172 phase=enter
+@EV sys t=266532 seq=783 pid=2 id=172 phase=enter
+@EV sys t=266742 seq=784 pid=2 id=172 phase=enter
+@EV sys t=266951 seq=785 pid=2 id=172 phase=enter
+@EV sys t=267162 seq=786 pid=2 id=172 phase=enter
+@EV sys t=267376 seq=787 pid=2 id=172 phase=enter
+@EV sys t=267587 seq=788 pid=2 id=172 phase=enter
+@EV sys t=267798 seq=789 pid=2 id=172 phase=enter
+@EV sys t=268007 seq=790 pid=2 id=172 phase=enter
+@EV sys t=268218 seq=791 pid=2 id=172 phase=enter
+@EV sys t=268431 seq=792 pid=2 id=172 phase=enter
+@EV sys t=268641 seq=793 pid=2 id=172 phase=enter
+@EV sys t=268852 seq=794 pid=2 id=172 phase=enter
+@EV sys t=269062 seq=795 pid=2 id=172 phase=enter
+@EV sys t=269277 seq=796 pid=2 id=172 phase=enter
+@EV sys t=269487 seq=797 pid=2 id=172 phase=enter
+@EV sys t=269697 seq=798 pid=2 id=172 phase=enter
+@EV sys t=269908 seq=799 pid=2 id=172 phase=enter
+@EV sys t=270117 seq=800 pid=2 id=172 phase=enter
+@EV sys t=270331 seq=801 pid=2 id=172 phase=enter
+@EV sys t=270542 seq=802 pid=2 id=172 phase=enter
+@EV sys t=270752 seq=803 pid=2 id=172 phase=enter
+@EV sys t=270962 seq=804 pid=2 id=172 phase=enter
+@EV sys t=271171 seq=805 pid=2 id=172 phase=enter
+@EV sys t=271386 seq=806 pid=2 id=172 phase=enter
+@EV sys t=271597 seq=807 pid=2 id=172 phase=enter
+@EV sys t=271807 seq=808 pid=2 id=172 phase=enter
+@EV sys t=272017 seq=809 pid=2 id=172 phase=enter
+@EV sys t=272227 seq=810 pid=2 id=172 phase=enter
+@EV sys t=272442 seq=811 pid=2 id=172 phase=enter
+@EV sys t=272652 seq=812 pid=2 id=172 phase=enter
+@EV sys t=272862 seq=813 pid=2 id=172 phase=enter
+@EV sys t=273071 seq=814 pid=2 id=172 phase=enter
+@EV sys t=273290 seq=815 pid=2 id=172 phase=enter
+@EV sys t=273500 seq=816 pid=2 id=172 phase=enter
+@EV sys t=273710 seq=817 pid=2 id=172 phase=enter
+@EV sys t=273921 seq=818 pid=2 id=172 phase=enter
+@EV sys t=274132 seq=819 pid=2 id=172 phase=enter
+@EV sys t=274346 seq=820 pid=2 id=172 phase=enter
+@EV sys t=274557 seq=821 pid=2 id=172 phase=enter
+@EV sys t=274767 seq=822 pid=2 id=172 phase=enter
+@EV sys t=274978 seq=823 pid=2 id=172 phase=enter
+@EV sys t=275188 seq=824 pid=2 id=172 phase=enter
+@EV desched t=275411 seq=825 pid=2 reason=preempt
+@EV sched t=275567 seq=826 pid=2
+@EV sys t=275721 seq=827 pid=2 id=172 phase=enter
+@EV sys t=275932 seq=828 pid=2 id=172 phase=enter
+@EV sys t=276143 seq=829 pid=2 id=172 phase=enter
+@EV sys t=276359 seq=830 pid=2 id=172 phase=enter
+@EV sys t=276569 seq=831 pid=2 id=172 phase=enter
+@EV sys t=276780 seq=832 pid=2 id=172 phase=enter
+@EV sys t=276989 seq=833 pid=2 id=172 phase=enter
+@EV sys t=277200 seq=834 pid=2 id=172 phase=enter
+@EV sys t=277415 seq=835 pid=2 id=172 phase=enter
+@EV sys t=277627 seq=836 pid=2 id=172 phase=enter
+@EV sys t=277837 seq=837 pid=2 id=172 phase=enter
+@EV sys t=278048 seq=838 pid=2 id=172 phase=enter
+@EV sys t=278262 seq=839 pid=2 id=172 phase=enter
+@EV sys t=278472 seq=840 pid=2 id=172 phase=enter
+@EV sys t=278682 seq=841 pid=2 id=172 phase=enter
+@EV sys t=278893 seq=842 pid=2 id=172 phase=enter
+@EV sys t=279102 seq=843 pid=2 id=172 phase=enter
+@EV sys t=279315 seq=844 pid=2 id=172 phase=enter
+@EV sys t=279526 seq=845 pid=2 id=172 phase=enter
+@EV sys t=279736 seq=846 pid=2 id=172 phase=enter
+@EV sys t=279945 seq=847 pid=2 id=172 phase=enter
+@EV sys t=280155 seq=848 pid=2 id=172 phase=enter
+@EV sys t=280368 seq=849 pid=2 id=172 phase=enter
+@EV sys t=280578 seq=850 pid=2 id=172 phase=enter
+@EV sys t=280787 seq=851 pid=2 id=172 phase=enter
+@EV sys t=280998 seq=852 pid=2 id=172 phase=enter
+@EV sys t=281208 seq=853 pid=2 id=172 phase=enter
+@EV sys t=281422 seq=854 pid=2 id=172 phase=enter
+@EV sys t=281631 seq=855 pid=2 id=172 phase=enter
+@EV sys t=281842 seq=856 pid=2 id=172 phase=enter
+@EV sys t=282052 seq=857 pid=2 id=172 phase=enter
+@EV sys t=282266 seq=858 pid=2 id=172 phase=enter
+@EV sys t=282476 seq=859 pid=2 id=172 phase=enter
+@EV sys t=282686 seq=860 pid=2 id=172 phase=enter
+@EV sys t=282895 seq=861 pid=2 id=172 phase=enter
+@EV sys t=283105 seq=862 pid=2 id=172 phase=enter
+@EV sys t=283320 seq=863 pid=2 id=172 phase=enter
+@EV sys t=283531 seq=864 pid=2 id=172 phase=enter
+@EV sys t=283742 seq=865 pid=2 id=172 phase=enter
+@EV sys t=283951 seq=866 pid=2 id=172 phase=enter
+@EV sys t=284161 seq=867 pid=2 id=172 phase=enter
+@EV sys t=284375 seq=868 pid=2 id=172 phase=enter
+@EV sys t=284584 seq=869 pid=2 id=172 phase=enter
+@EV sys t=284794 seq=870 pid=2 id=172 phase=enter
+@EV sys t=285004 seq=871 pid=2 id=172 phase=enter
+@EV sys t=285214 seq=872 pid=2 id=172 phase=enter
+@EV sys t=285435 seq=873 pid=2 id=172 phase=enter
+@EV desched t=285681 seq=874 pid=2 reason=preempt
+@EV sched t=285836 seq=875 pid=2
+@EV sys t=285991 seq=876 pid=2 id=172 phase=enter
+@EV sys t=286202 seq=877 pid=2 id=172 phase=enter
+@EV sys t=286416 seq=878 pid=2 id=172 phase=enter
+@EV sys t=286626 seq=879 pid=2 id=172 phase=enter
+@EV sys t=286835 seq=880 pid=2 id=172 phase=enter
+@EV sys t=287045 seq=881 pid=2 id=172 phase=enter
+@EV sys t=287259 seq=882 pid=2 id=172 phase=enter
+@EV sys t=287470 seq=883 pid=2 id=172 phase=enter
+@EV sys t=287680 seq=884 pid=2 id=172 phase=enter
+@EV sys t=287890 seq=885 pid=2 id=172 phase=enter
+@EV sys t=288099 seq=886 pid=2 id=172 phase=enter
+@EV sys t=288315 seq=887 pid=2 id=172 phase=enter
+@EV sys t=288526 seq=888 pid=2 id=172 phase=enter
+@EV sys t=288735 seq=889 pid=2 id=172 phase=enter
+@EV sys t=288945 seq=890 pid=2 id=172 phase=enter
+@EV sys t=289156 seq=891 pid=2 id=172 phase=enter
+@EV sys t=289369 seq=892 pid=2 id=172 phase=enter
+@EV sys t=289579 seq=893 pid=2 id=172 phase=enter
+@EV sys t=289789 seq=894 pid=2 id=172 phase=enter
+@EV sys t=289999 seq=895 pid=2 id=172 phase=enter
+@EV sys t=290208 seq=896 pid=2 id=172 phase=enter
+@EV sys t=290423 seq=897 pid=2 id=172 phase=enter
+@EV sys t=290634 seq=898 pid=2 id=172 phase=enter
+@EV sys t=290844 seq=899 pid=2 id=172 phase=enter
+@EV sys t=291053 seq=900 pid=2 id=172 phase=enter
+@EV sys t=291269 seq=901 pid=2 id=172 phase=enter
+@EV sys t=291478 seq=902 pid=2 id=172 phase=enter
+@EV sys t=291687 seq=903 pid=2 id=172 phase=enter
+@EV sys t=291897 seq=904 pid=2 id=172 phase=enter
+@EV sys t=292107 seq=905 pid=2 id=172 phase=enter
+@EV sys t=292320 seq=906 pid=2 id=172 phase=enter
+@EV sys t=292531 seq=907 pid=2 id=172 phase=enter
+@EV sys t=292740 seq=908 pid=2 id=172 phase=enter
+@EV sys t=292950 seq=909 pid=2 id=172 phase=enter
+@EV sys t=293159 seq=910 pid=2 id=172 phase=enter
+@EV sys t=293377 seq=911 pid=2 id=172 phase=enter
+@EV sys t=293587 seq=912 pid=2 id=172 phase=enter
+@EV sys t=293804 seq=913 pid=2 id=172 phase=enter
+@EV sys t=294021 seq=914 pid=2 id=172 phase=enter
+@EV sys t=294232 seq=915 pid=2 id=172 phase=enter
+@EV sys t=294447 seq=916 pid=2 id=172 phase=enter
+@EV sys t=294658 seq=917 pid=2 id=172 phase=enter
+@EV sys t=294869 seq=918 pid=2 id=172 phase=enter
+@EV sys t=295079 seq=919 pid=2 id=172 phase=enter
+@EV sys t=295295 seq=920 pid=2 id=172 phase=enter
+@EV sys t=295505 seq=921 pid=2 id=172 phase=enter
+@EV desched t=295724 seq=922 pid=2 reason=preempt
+@EV sched t=295883 seq=923 pid=2
+@EV sys t=296039 seq=924 pid=2 id=172 phase=enter
+@EV sys t=296248 seq=925 pid=2 id=172 phase=enter
+@EV sys t=296466 seq=926 pid=2 id=172 phase=enter
+@EV sys t=296677 seq=927 pid=2 id=172 phase=enter
+@EV sys t=296888 seq=928 pid=2 id=172 phase=enter
+@EV sys t=297099 seq=929 pid=2 id=172 phase=enter
+@EV sys t=297315 seq=930 pid=2 id=172 phase=enter
+@EV sys t=297529 seq=931 pid=2 id=172 phase=enter
+@EV sys t=297775 seq=932 pid=2 id=172 phase=enter
+@EV sys t=297987 seq=933 pid=2 id=172 phase=enter
+@EV sys t=298198 seq=934 pid=2 id=172 phase=enter
+@EV sys t=298414 seq=935 pid=2 id=172 phase=enter
+@EV sys t=298622 seq=936 pid=2 id=172 phase=enter
+@EV sys t=298832 seq=937 pid=2 id=172 phase=enter
+@EV sys t=299041 seq=938 pid=2 id=172 phase=enter
+@EV sys t=299250 seq=939 pid=2 id=172 phase=enter
+@EV sys t=299464 seq=940 pid=2 id=172 phase=enter
+@EV sys t=299672 seq=941 pid=2 id=172 phase=enter
+@EV sys t=299881 seq=942 pid=2 id=172 phase=enter
+@EV sys t=300089 seq=943 pid=2 id=172 phase=enter
+@EV sys t=300301 seq=944 pid=2 id=172 phase=enter
+@EV sys t=300508 seq=945 pid=2 id=172 phase=enter
+@EV sys t=300716 seq=946 pid=2 id=172 phase=enter
+@EV sys t=300924 seq=947 pid=2 id=172 phase=enter
+@EV sys t=301132 seq=948 pid=2 id=172 phase=enter
+@EV sys t=301343 seq=949 pid=2 id=172 phase=enter
+@EV sys t=301551 seq=950 pid=2 id=172 phase=enter
+@EV sys t=301759 seq=951 pid=2 id=172 phase=enter
+@EV sys t=301967 seq=952 pid=2 id=172 phase=enter
+@EV sys t=302176 seq=953 pid=2 id=172 phase=enter
+@EV sys t=302387 seq=954 pid=2 id=172 phase=enter
+@EV sys t=302595 seq=955 pid=2 id=172 phase=enter
+@EV sys t=302802 seq=956 pid=2 id=172 phase=enter
+@EV sys t=303010 seq=957 pid=2 id=172 phase=enter
+@EV sys t=303217 seq=958 pid=2 id=172 phase=enter
+@EV sys t=303432 seq=959 pid=2 id=172 phase=enter
+@EV sys t=303641 seq=960 pid=2 id=172 phase=enter
+@EV sys t=303848 seq=961 pid=2 id=172 phase=enter
+@EV sys t=304008 seq=962 pid=2 id=172 phase=enter
+@EV sys t=304181 seq=963 pid=2 id=172 phase=enter
+@EV sys t=304353 seq=964 pid=2 id=172 phase=enter
+@EV sys t=304519 seq=965 pid=2 id=172 phase=enter
+@EV sys t=304685 seq=966 pid=2 id=172 phase=enter
+@EV sys t=304851 seq=967 pid=2 id=172 phase=enter
+@EV sys t=305017 seq=968 pid=2 id=172 phase=enter
+@EV sys t=305186 seq=969 pid=2 id=172 phase=enter
+@EV sys t=305363 seq=970 pid=2 id=172 phase=enter
+@EV sys t=305543 seq=971 pid=2 id=172 phase=enter
+@EV sys t=305735 seq=972 pid=2 id=172 phase=enter
+@EV desched t=305994 seq=973 pid=2 reason=preempt
+@EV sched t=306152 seq=974 pid=2
+@EV sys t=306311 seq=975 pid=2 id=172 phase=enter
+@EV sys t=306522 seq=976 pid=2 id=172 phase=enter
+@EV sys t=306732 seq=977 pid=2 id=172 phase=enter
+@EV sys t=306941 seq=978 pid=2 id=172 phase=enter
+@EV sys t=307149 seq=979 pid=2 id=172 phase=enter
+@EV sys t=307362 seq=980 pid=2 id=172 phase=enter
+@EV sys t=307571 seq=981 pid=2 id=172 phase=enter
+@EV sys t=307785 seq=982 pid=2 id=172 phase=enter
+@EV sys t=307998 seq=983 pid=2 id=172 phase=enter
+@EV sys t=308210 seq=984 pid=2 id=172 phase=enter
+@EV sys t=308427 seq=985 pid=2 id=172 phase=enter
+@EV sys t=308639 seq=986 pid=2 id=172 phase=enter
+@EV sys t=308851 seq=987 pid=2 id=172 phase=enter
+@EV sys t=309063 seq=988 pid=2 id=172 phase=enter
+@EV sys t=309280 seq=989 pid=2 id=172 phase=enter
+@EV sys t=309491 seq=990 pid=2 id=172 phase=enter
+@EV sys t=309703 seq=991 pid=2 id=172 phase=enter
+@EV sys t=309915 seq=992 pid=2 id=172 phase=enter
+@EV sys t=310128 seq=993 pid=2 id=172 phase=enter
+@EV sys t=310346 seq=994 pid=2 id=172 phase=enter
+@EV sys t=310559 seq=995 pid=2 id=172 phase=enter
+@EV sys t=310772 seq=996 pid=2 id=172 phase=enter
+@EV sys t=310986 seq=997 pid=2 id=172 phase=enter
+@EV sys t=311199 seq=998 pid=2 id=172 phase=enter
+@EV sys t=311415 seq=999 pid=2 id=172 phase=enter
+@EV sys t=311627 seq=1000 pid=2 id=172 phase=enter
+@EV sys t=311842 seq=1001 pid=2 id=172 phase=enter
+@EV sys t=312057 seq=1002 pid=2 id=172 phase=enter
+@EV sys t=312277 seq=1003 pid=2 id=172 phase=enter
+@EV sys t=312492 seq=1004 pid=2 id=172 phase=enter
+@EV sys t=312706 seq=1005 pid=2 id=172 phase=enter
+@EV sys t=312920 seq=1006 pid=2 id=172 phase=enter
+@EV sys t=313135 seq=1007 pid=2 id=172 phase=enter
+@EV sys t=313358 seq=1008 pid=2 id=172 phase=enter
+@EV sys t=313573 seq=1009 pid=2 id=172 phase=enter
+@EV sys t=313788 seq=1010 pid=2 id=172 phase=enter
+@EV sys t=314002 seq=1011 pid=2 id=172 phase=enter
+@EV sys t=314217 seq=1012 pid=2 id=172 phase=enter
+@EV sys t=314436 seq=1013 pid=2 id=172 phase=enter
+@EV sys t=314651 seq=1014 pid=2 id=172 phase=enter
+@EV sys t=314865 seq=1015 pid=2 id=172 phase=enter
+@EV sys t=315080 seq=1016 pid=2 id=172 phase=enter
+@EV sys t=315299 seq=1017 pid=2 id=172 phase=enter
+@EV sys t=315513 seq=1018 pid=2 id=172 phase=enter
+@EV sys t=315727 seq=1019 pid=2 id=172 phase=enter
+@EV sys t=315942 seq=1020 pid=2 id=172 phase=enter
+@EV desched t=316190 seq=1021 pid=2 reason=preempt
+@EV sched t=316357 seq=1022 pid=2
+@EV sys t=316515 seq=1023 pid=2 id=172 phase=enter
+@EV sys t=316731 seq=1024 pid=2 id=172 phase=enter
+@EV sys t=316947 seq=1025 pid=2 id=172 phase=enter
+@EV sys t=317162 seq=1026 pid=2 id=172 phase=enter
+@EV sys t=317381 seq=1027 pid=2 id=172 phase=enter
+@EV sys t=317595 seq=1028 pid=2 id=172 phase=enter
+@EV sys t=317810 seq=1029 pid=2 id=172 phase=enter
+@EV sys t=318025 seq=1030 pid=2 id=172 phase=enter
+@EV sys t=318240 seq=1031 pid=2 id=172 phase=enter
+@EV sys t=318460 seq=1032 pid=2 id=172 phase=enter
+@EV sys t=318675 seq=1033 pid=2 id=172 phase=enter
+@EV sys t=318889 seq=1034 pid=2 id=172 phase=enter
+@EV sys t=319104 seq=1035 pid=2 id=172 phase=enter
+@EV sys t=319323 seq=1036 pid=2 id=172 phase=enter
+@EV sys t=319538 seq=1037 pid=2 id=172 phase=enter
+@EV sys t=319753 seq=1038 pid=2 id=172 phase=enter
+@EV sys t=319967 seq=1039 pid=2 id=172 phase=enter
+@EV sys t=320181 seq=1040 pid=2 id=172 phase=enter
+@EV sys t=320401 seq=1041 pid=2 id=172 phase=enter
+@EV sys t=320616 seq=1042 pid=2 id=172 phase=enter
+@EV sys t=320830 seq=1043 pid=2 id=172 phase=enter
+@EV sys t=321045 seq=1044 pid=2 id=172 phase=enter
+@EV sys t=321265 seq=1045 pid=2 id=172 phase=enter
+@EV sys t=321480 seq=1046 pid=2 id=172 phase=enter
+@EV sys t=321695 seq=1047 pid=2 id=172 phase=enter
+@EV sys t=321910 seq=1048 pid=2 id=172 phase=enter
+@EV sys t=322125 seq=1049 pid=2 id=172 phase=enter
+@EV sys t=322393 seq=1050 pid=2 id=172 phase=enter
+@EV sys t=322612 seq=1051 pid=2 id=172 phase=enter
+@EV sys t=322829 seq=1052 pid=2 id=172 phase=enter
+@EV sys t=323047 seq=1053 pid=2 id=172 phase=enter
+@EV sys t=323269 seq=1054 pid=2 id=172 phase=enter
+@EV sys t=323484 seq=1055 pid=2 id=172 phase=enter
+@EV sys t=323698 seq=1056 pid=2 id=172 phase=enter
+@EV sys t=323915 seq=1057 pid=2 id=172 phase=enter
+@EV sys t=324129 seq=1058 pid=2 id=172 phase=enter
+@EV sys t=324348 seq=1059 pid=2 id=172 phase=enter
+@EV sys t=324563 seq=1060 pid=2 id=172 phase=enter
+@EV sys t=324777 seq=1061 pid=2 id=172 phase=enter
+@EV sys t=324990 seq=1062 pid=2 id=172 phase=enter
+@EV sys t=325206 seq=1063 pid=2 id=172 phase=enter
+@EV sys t=325423 seq=1064 pid=2 id=172 phase=enter
+@EV sys t=325639 seq=1065 pid=2 id=172 phase=enter
+@EV sys t=325852 seq=1066 pid=2 id=172 phase=enter
+@EV sys t=326067 seq=1067 pid=2 id=172 phase=enter
+@EV desched t=326308 seq=1068 pid=2 reason=preempt
+@EV sched t=326469 seq=1069 pid=2
+@EV sys t=326628 seq=1070 pid=2 id=172 phase=enter
+@EV sys t=326843 seq=1071 pid=2 id=172 phase=enter
+@EV sys t=327060 seq=1072 pid=2 id=172 phase=enter
+@EV sys t=327281 seq=1073 pid=2 id=172 phase=enter
+@EV sys t=327496 seq=1074 pid=2 id=172 phase=enter
+@EV sys t=327711 seq=1075 pid=2 id=172 phase=enter
+@EV sys t=327925 seq=1076 pid=2 id=172 phase=enter
+@EV sys t=328139 seq=1077 pid=2 id=172 phase=enter
+@EV sys t=328359 seq=1078 pid=2 id=172 phase=enter
+@EV sys t=328573 seq=1079 pid=2 id=172 phase=enter
+@EV sys t=328786 seq=1080 pid=2 id=172 phase=enter
+@EV sys t=329000 seq=1081 pid=2 id=172 phase=enter
+@EV sys t=329214 seq=1082 pid=2 id=172 phase=enter
+@EV sys t=329432 seq=1083 pid=2 id=172 phase=enter
+@EV sys t=329647 seq=1084 pid=2 id=172 phase=enter
+@EV sys t=329862 seq=1085 pid=2 id=172 phase=enter
+@EV sys t=330076 seq=1086 pid=2 id=172 phase=enter
+@EV sys t=330293 seq=1087 pid=2 id=172 phase=enter
+@EV sys t=330508 seq=1088 pid=2 id=172 phase=enter
+@EV sys t=330721 seq=1089 pid=2 id=172 phase=enter
+@EV sys t=330938 seq=1090 pid=2 id=172 phase=enter
+@EV sys t=331151 seq=1091 pid=2 id=172 phase=enter
+@EV sys t=331370 seq=1092 pid=2 id=172 phase=enter
+@EV sys t=331616 seq=1093 pid=2 id=172 phase=enter
+@EV sys t=331836 seq=1094 pid=2 id=172 phase=enter
+@EV sys t=332052 seq=1095 pid=2 id=172 phase=enter
+@EV sys t=332271 seq=1096 pid=2 id=172 phase=enter
+@EV sys t=332485 seq=1097 pid=2 id=172 phase=enter
+@EV sys t=332698 seq=1098 pid=2 id=172 phase=enter
+@EV sys t=332911 seq=1099 pid=2 id=172 phase=enter
+@EV sys t=333129 seq=1100 pid=2 id=172 phase=enter
+@EV sys t=333376 seq=1101 pid=2 id=172 phase=enter
+@EV sys t=333594 seq=1102 pid=2 id=172 phase=enter
+@EV sys t=333809 seq=1103 pid=2 id=172 phase=enter
+@EV sys t=334023 seq=1104 pid=2 id=172 phase=enter
+@EV sys t=334237 seq=1105 pid=2 id=172 phase=enter
+@EV sys t=334455 seq=1106 pid=2 id=172 phase=enter
+@EV sys t=334669 seq=1107 pid=2 id=172 phase=enter
+@EV sys t=334880 seq=1108 pid=2 id=172 phase=enter
+@EV sys t=335094 seq=1109 pid=2 id=172 phase=enter
+@EV sys t=335310 seq=1110 pid=2 id=172 phase=enter
+@EV sys t=335522 seq=1111 pid=2 id=172 phase=enter
+@EV sys t=335734 seq=1112 pid=2 id=172 phase=enter
+@EV sys t=335946 seq=1113 pid=2 id=172 phase=enter
+@EV sys t=336157 seq=1114 pid=2 id=172 phase=enter
+@EV desched t=336399 seq=1115 pid=2 reason=preempt
+@EV sched t=336573 seq=1116 pid=2
+@EV sys t=336735 seq=1117 pid=2 id=172 phase=enter
+@EV sys t=336954 seq=1118 pid=2 id=172 phase=enter
+@EV sys t=337170 seq=1119 pid=2 id=172 phase=enter
+@EV sys t=337391 seq=1120 pid=2 id=172 phase=enter
+@EV sys t=337607 seq=1121 pid=2 id=172 phase=enter
+@EV sys t=337823 seq=1122 pid=2 id=172 phase=enter
+@EV sys t=338037 seq=1123 pid=2 id=172 phase=enter
+@EV sys t=338251 seq=1124 pid=2 id=172 phase=enter
+@EV sys t=338472 seq=1125 pid=2 id=172 phase=enter
+@EV sys t=338686 seq=1126 pid=2 id=172 phase=enter
+@EV sys t=338900 seq=1127 pid=2 id=172 phase=enter
+@EV sys t=339114 seq=1128 pid=2 id=172 phase=enter
+@EV sys t=339332 seq=1129 pid=2 id=172 phase=enter
+@EV sys t=339546 seq=1130 pid=2 id=172 phase=enter
+@EV sys t=339761 seq=1131 pid=2 id=172 phase=enter
+@EV sys t=339974 seq=1132 pid=2 id=172 phase=enter
+@EV sys t=340190 seq=1133 pid=2 id=172 phase=enter
+@EV sys t=340408 seq=1134 pid=2 id=172 phase=enter
+@EV sys t=340622 seq=1135 pid=2 id=172 phase=enter
+@EV sys t=340837 seq=1136 pid=2 id=172 phase=enter
+@EV sys t=341052 seq=1137 pid=2 id=172 phase=enter
+@EV sys t=341270 seq=1138 pid=2 id=172 phase=enter
+@EV sys t=341483 seq=1139 pid=2 id=172 phase=enter
+@EV sys t=341697 seq=1140 pid=2 id=172 phase=enter
+@EV sys t=341911 seq=1141 pid=2 id=172 phase=enter
+@EV sys t=342125 seq=1142 pid=2 id=172 phase=enter
+@EV sys t=342343 seq=1143 pid=2 id=172 phase=enter
+@EV sys t=342556 seq=1144 pid=2 id=172 phase=enter
+@EV sys t=342771 seq=1145 pid=2 id=172 phase=enter
+@EV sys t=342984 seq=1146 pid=2 id=172 phase=enter
+@EV sys t=343199 seq=1147 pid=2 id=172 phase=enter
+@EV sys t=343419 seq=1148 pid=2 id=172 phase=enter
+@EV sys t=343635 seq=1149 pid=2 id=172 phase=enter
+@EV sys t=343849 seq=1150 pid=2 id=172 phase=enter
+@EV sys t=344066 seq=1151 pid=2 id=172 phase=enter
+@EV sys t=344284 seq=1152 pid=2 id=172 phase=enter
+@EV sys t=344498 seq=1153 pid=2 id=172 phase=enter
+@EV sys t=344713 seq=1154 pid=2 id=172 phase=enter
+@EV sys t=344927 seq=1155 pid=2 id=172 phase=enter
+@EV sys t=345143 seq=1156 pid=2 id=172 phase=enter
+@EV sys t=345385 seq=1157 pid=2 id=172 phase=enter
+@EV sys t=345603 seq=1158 pid=2 id=172 phase=enter
+@EV sys t=345839 seq=1159 pid=2 id=169 phase=enter
+@EV desched t=346721 seq=1160 pid=2 reason=preempt
+@EV sched t=346888 seq=1161 pid=2
+@EV sys t=347621 seq=1162 pid=2 id=64 phase=enter
+[observer] calls=1024 elapsed_ms=224 deadline_ms=30 missed=1
+@EV sys t=348048 seq=1163 pid=2 id=93 phase=enter
+[34m[INFO ] 进程 2 正常退出，退出码 0[0m
+@EV exit t=348510 seq=1164 pid=2 code=0
+@EV wake t=348959 seq=1165 pid=1
+@EV sched t=349184 seq=1166 pid=1
+@EV sys t=349956 seq=1167 pid=1 id=64 phase=enter
+ccnuos> @EV sys t=350283 seq=1168 pid=1 id=63 phase=enter
+@EV sys t=350515 seq=1169 pid=1 id=64 phase=enter
+e@EV sys t=350745 seq=1170 pid=1 id=63 phase=enter
+@EV sys t=350969 seq=1171 pid=1 id=64 phase=enter
+x@EV sys t=351196 seq=1172 pid=1 id=63 phase=enter
+@EV sys t=351425 seq=1173 pid=1 id=64 phase=enter
+i@EV sys t=351652 seq=1174 pid=1 id=63 phase=enter
+@EV sys t=351878 seq=1175 pid=1 id=64 phase=enter
+t@EV sys t=352106 seq=1176 pid=1 id=63 phase=enter
+@EV sys t=352341 seq=1177 pid=1 id=64 phase=enter
+
+@EV sys t=352596 seq=1178 pid=1 id=64 phase=enter
+再见。
+@EV sys t=352876 seq=1179 pid=1 id=93 phase=enter
+[34m[INFO ] 进程 1 正常退出，退出码 0[0m
+@EV exit t=353197 seq=1180 pid=1 code=0
+@EV wake t=353334 seq=1181 pid=0
+@EV sched t=353436 seq=1182 pid=0
+@EV sys t=353730 seq=1183 pid=0 id=64 phase=enter
+[initproc] 回收子进程 1，退出码 0
+@EV sys t=354098 seq=1184 pid=0 id=260 phase=enter
+@EV sys t=354389 seq=1185 pid=0 id=64 phase=enter
+[initproc] 共回收 1 个子进程，收工。
+@EV sys t=354784 seq=1186 pid=0 id=93 phase=enter
+[34m[INFO ] 进程 0 正常退出，退出码 0[0m
+@EV exit t=355108 seq=1187 pid=0 code=0
+[34m[INFO ] initproc 退出，退出码 0[0m
+[34m[INFO ] 就绪队列已空，全部进程执行完毕[0m
+[34m[INFO ] filesystem block_cache_stats=CacheStats { hits: 7920, misses: 284, evictions: 268 }[0m
+@EV memory t=356402 seq=1188 phase=final used=71 baseline=71
+[34m[INFO ] 页帧核对：71 页，与用户态启动前完全一致，无泄漏[0m
+[34m[INFO ] 堆核对：基线 2112 B，现在 2112 B，差值 0 B[0m
+[34m[INFO ] 调度计数：yield=0 preempt=26 block=2 wake=2 idle_wfi=0 external_claim=4 rx=14 dropped=0[0m
+@EV end t=357902 seq=1189 status=ok through_seq=1188 bytes=60215 emit_us=187622
