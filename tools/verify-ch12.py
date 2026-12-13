@@ -48,6 +48,7 @@ def main():
             text,timed,cmd=boot(kernel,disk,modern)
             (out/f"v{2 if modern else 1}-boot{count}.log").write_text(text)
             assert not timed,text[-2000:]
+            assert "virtio-blk: 槽位" in text,text[-4000:]
             assert f"第 {count} 次启动" in text,text[-4000:]
             assert "进程上下文 DMA 自检通过" in text,text[-4000:]
             assert "无泄漏" in text and "[KERNEL PANIC]" not in text,text[-4000:]

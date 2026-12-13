@@ -358,7 +358,7 @@ pub fn init() {
             if let Ok(d) = &found {
                 // A boot self-check result, independent of the diagnostic log filter.
                 println!(
-                    "virtio-blk：槽位 {}（{:#x}），MMIO v{}，容量 {} 扇区",
+                    "virtio-blk: 槽位 {}（{:#x}），MMIO v{}，容量 {} 扇区（virtio-blk：槽位）",
                     slot,
                     base,
                     r(4),
