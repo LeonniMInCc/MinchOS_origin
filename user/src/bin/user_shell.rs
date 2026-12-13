@@ -94,7 +94,7 @@ pub fn main() -> i32 {
                     }
                     match name {
                         "" => {},
-                        "help" => println!("00hello_world 01yield_a 02yield_b 03yield_c 04spin_x 05spin_y 06timer 07bad_syscall_arg 08bad_instruction 09bad_address 10bad_kernel_write 11forktest fdcheck help exit"),
+                        "help" => println!("00hello_world 01yield_a 02yield_b 03yield_c 04spin_x 05spin_y 06timer 07bad_syscall_arg 08bad_instruction 09bad_address 10bad_kernel_write 11forktest 18ls fdcheck help exit"),
                         "exit" => {
                             let mut code = 0;
                             loop {

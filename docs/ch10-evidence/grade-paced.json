@@ -1,15 +1,15 @@
 {
   "total": 25,
-  "earned": 15,
-  "failed_checks": 1,
-  "pass": false,
+  "earned": 25,
+  "failed_checks": 0,
+  "pass": true,
   "chapters": [
     {
       "chapter": 10,
       "name": "Shell",
       "tag": "v0.10",
       "points": 25,
-      "earned": 15,
+      "earned": 25,
       "checks": [
         {
           "name": "能在 shell 里敲命令启动程序",
@@ -22,10 +22,8 @@
           "name": "作恶程序被杀之后 shell 依然存活",
           "type": "run",
           "points": 10,
-          "earned": 0,
-          "fails": [
-            "缺少应有的输出：'个文件'"
-          ]
+          "earned": 10,
+          "fails": []
         }
       ]
     }

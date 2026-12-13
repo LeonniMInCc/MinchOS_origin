@@ -50,6 +50,11 @@ def main():
         for fault in ['08bad_instruction','09bad_address','10bad_kernel_write']:
             assert 'code=-1' in g.command(fault)
             assert 'U 态' in g.command('00hello_world')
+        listing = g.command('18ls')
+        names = sorted(p.stem for p in (ROOT / 'user/src/bin').glob('*.rs'))
+        assert [line for line in listing.splitlines()[1:] if line in names] == names
+        assert f'共 {len(names)} 个文件（内嵌用户程序）' in listing
+        assert '退出码 0' in listing
         assert '退出码 127' in g.command('nosuchprogram')
         assert 'U 态' in g.command('00hello_world')
         assert '00hello_world' in g.command('helx\x08p')
