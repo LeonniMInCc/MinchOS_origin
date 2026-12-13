@@ -212,7 +212,7 @@ pub fn report_leak() {
     let baseline = *BASELINE.exclusive_access();
     let (now, _) = stats();
     if now == baseline {
-        info!("页帧核对：{} 页，与用户态启动前完全一致，无泄漏", now);
+        println!("页帧核对：{} 页，与用户态启动前完全一致，无泄漏", now);
     } else {
         error!(
             "页帧泄漏：用户态启动前 {} 页，现在 {} 页，多出 {} 页没有归还",

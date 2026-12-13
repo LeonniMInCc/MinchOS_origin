@@ -22,6 +22,9 @@ def run(name,args,cwd=ROOT):
 
 def main():
     run('versions',['sh','-c','rustc --version; cargo --version; qemu-system-riscv64 --version'])
+    # The kernel build script embeds the matching profile's built user ELFs.
+    for mode in ('debug', 'release'):
+        run(f'user-{mode}', ['make', f'MODE={mode}', 'user'])
     for crate in ('easy-fs','easy-fs-fuse','os','user'):
         run(f'fmt-{crate}',['cargo','fmt','--check'],ROOT/crate)
         for mode in ('debug','release'):
@@ -58,5 +61,7 @@ def main():
         assert int.from_bytes(smoke.read_bytes()[35*512:35*512+8],'little')==count
     run('embedded-elfs',['python3','tools/test-ch12.py'])
     run('original-grade',['python3','tools/grade-ch12.py'])
+    run('build-warn', ['make', 'build', 'LOG=WARN'])
+    run('campus-grade-warn', ['python3', 'tools/grade-ch12.py', '--campus-args', '--label', 'grade-campus-warn'])
     print('All assertions passed; evidence:',OUT)
 if __name__=='__main__':main()

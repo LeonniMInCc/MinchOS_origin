@@ -356,7 +356,8 @@ pub fn init() {
         if r(0) == 0x74726976 && r(8) == 2 {
             found = VirtioBlock::setup(base);
             if let Ok(d) = &found {
-                info!(
+                // A boot self-check result, independent of the diagnostic log filter.
+                println!(
                     "virtio-blk：槽位 {}（{:#x}），MMIO v{}，容量 {} 扇区",
                     slot,
                     base,
