@@ -116,7 +116,7 @@ build: env user image
 
 image: user
 	@mkdir -p "$(dir $(FS_IMG))"
-	@python3 tools/ensure-ch13-image.py "$(FS_IMG)" "$(USER_OUT)" $(FS_BLOCKS)
+	@CARGO="$(CARGO)" python3 tools/ensure-ch13-image.py "$(FS_IMG)" "$(USER_OUT)" $(FS_BLOCKS)
 
 run: build image
 	@echo "启动 QEMU（Ctrl-A 然后按 X 可强制退出）"
