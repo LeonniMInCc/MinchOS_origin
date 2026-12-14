@@ -76,6 +76,9 @@ pub fn main() -> i32 {
     println!("  [管道·父] 回收了子进程 {}，退出码 {}", child, exit_code);
 
     assert_eq!(written, MESSAGE.len() as isize, "写出的字节数不对");
-    println!("  [管道] 测试通过：跨进程传输 {} 字节，跨越了缓冲区容量", written);
+    println!(
+        "  [管道] 测试通过：跨进程传输 {} 字节，跨越了缓冲区容量",
+        written
+    );
     0
 }

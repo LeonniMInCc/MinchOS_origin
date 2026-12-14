@@ -18,6 +18,8 @@ use core::arch::asm;
 pub fn main() -> i32 {
     println!("我要执行一条 S 态特权指令 sret，试图提权。");
 
+    // SAFETY: Intentional privilege-fault probe, not normal safe control flow: U-mode sret must trap before changing privilege.
+    // Inline assembly avoids inventing a Rust reference; the kernel must terminate this process.
     unsafe {
         asm!("sret");
     }

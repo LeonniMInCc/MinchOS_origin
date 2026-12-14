@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CCNUOS · 内核运行记录</title>
+<style>
+:root{color-scheme:dark;--bg:#101417;--surface:#171d21;--ink:#e7edf0;--muted:#a9b5bc;--line:#303c43;--accent:#72d5bc;--amber:#e9bc71;--blue:#78b7e9;--pink:#d898b9}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 "Noto Sans CJK SC","Microsoft YaHei",sans-serif}
+main{padding:26px 30px 64px;max-width:1800px}
+header{border-bottom:1px solid var(--line);padding-bottom:20px}
+.eyebrow{color:var(--accent);font:12px/1.5 ui-monospace,monospace;letter-spacing:.12em}
+h1{font-size:28px;margin:8px 0;font-weight:600}h2{font-size:20px;margin:0 0 6px;font-weight:500}
+h3{font-size:16px;font-weight:500;margin:16px 0 8px}p{margin:4px 0 12px}
+.muted,.note{color:var(--muted)}.note{font-size:13px;max-width:100ch}
+section{padding-top:26px;margin-top:24px;border-top:1px solid var(--line)}
+section:first-of-type{border-top:0;margin-top:0}
+.metrics{display:flex;flex-wrap:wrap;gap:14px 40px;padding-top:14px}
+.metrics span{display:block;font-size:12px;color:var(--muted)}.metrics strong{font:500 20px/1.7 ui-monospace,monospace}
+.controls{display:flex;align-items:center;flex-wrap:wrap;gap:12px;margin:14px 0}
+button,select{font:inherit;background:var(--surface);color:var(--ink);border:1px solid var(--line);padding:7px 12px;min-height:44px;border-radius:4px}
+button{cursor:pointer}button:hover{border-color:var(--accent)}:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+label{display:flex;align-items:center;gap:8px}input[type=range]{width:130px;accent-color:var(--accent)}
+.chart{overflow:auto;border:1px solid var(--line);border-radius:4px;background:var(--surface)}
+svg{display:block}svg text{fill:var(--muted);font:12px ui-monospace,monospace}.lane{fill:var(--line);opacity:.5}
+.run{fill:var(--accent)}.blocked{stroke:var(--muted);stroke-dasharray:3 3;opacity:.6}.block-dot{stroke:var(--surface);stroke-width:1.5}
+.legend{display:flex;gap:16px;flex-wrap:wrap;margin:8px 0;font-size:13px;color:var(--muted)}.dot{width:10px;height:10px;display:inline-block;border-radius:50%;margin-right:6px}
+#selection{min-height:28px;color:var(--accent);font-size:13px}
+.details{display:grid;grid-template-columns:minmax(240px,1fr) minmax(360px,2fr);gap:24px}
+.tree{overflow:auto;max-height:560px;padding:4px 0}.tree ul{list-style:none;margin:0;padding-left:20px}.tree>ul{padding-left:0}
+.tree button{text-align:left;border:0;background:none;white-space:nowrap;font-size:13px;padding:4px 8px}.tree button[aria-pressed=true]{background:#273a35;color:var(--accent)}.tree small{color:var(--muted)}
+.table-scroll{overflow:auto;max-height:440px}table{border-collapse:collapse;width:100%;font-size:13px;white-space:nowrap}
+th,td{text-align:left;padding:9px 11px;border-bottom:1px solid var(--line)}th{background:var(--surface);position:sticky;top:0;color:var(--muted);font-weight:500;z-index:1}
+code{font-family:ui-monospace,monospace}.guard{color:var(--amber)}
+#callStats{display:flex;gap:24px;flex-wrap:wrap;color:var(--muted);font-size:13px}
+.warning{color:var(--amber)}.bars{display:flex;gap:20px;flex-wrap:wrap;font-size:13px}
+footer{margin-top:32px;color:var(--muted);font-size:12px}
+@media(max-width:760px){main{padding:18px 14px 32px}.details{display:block}.metrics{gap:12px 25px}h1{font-size:23px}.tree{max-height:260px}select{max-width:100%}}
+@media print{body{background:white;color:black}.controls{display:none}.chart,.table-scroll{overflow:visible}section{break-inside:avoid}}
+</style>
+<main>
+<header>
+<div class="eyebrow">CCNUOS / CHAPTER 15 / TRACE</div>
+<h1>把一次内核运行展开来看</h1>
+<p class="muted" id="source"></p>
+<div class="metrics" id="metrics"></div>
+<p class="warning" id="warnings"></p>
+</header>
+<section aria-labelledby="timeline-title">
+<h2 id="timeline-title">调度时间线</h2>
+<p class="note">实心段表示进程占用 CPU 的观测区间，包含内核执行和事件输出。圆点表示开始阻塞，虚线延续到唤醒；空闲只取内核报告的 idle 区间。</p>
+<div class="controls">
+<label>折叠空闲 <select id="fold"><option value="15000">长于 15 ms</option><option value="1000">长于 1 ms</option><option value="0">关闭，真实比例</option></select></label>
+<label>横向缩放 <input id="zoom" aria-label="横向缩放" type="range" min="1" max="6" step=".5" value="1"></label>
+<button id="export">导出 JSON</button>
+</div>
+<div class="legend" id="legend"></div>
+<div class="chart" id="timeline"></div>
+<p id="selection" role="status">悬停运行段查看精确时间；点击进程名查看地址空间。</p>
+<p class="note" id="foldInfo"></p>
+<div class="bars" id="switches"></div>
+</section>
+<section class="details">
+<div>
+<h2>进程的来处</h2>
+<p class="note">每次 new 都是独立节点。父节点取创建时的进程；此树保留出生关系。# 标记该 PID 第几次分配。</p>
+<div class="tree" id="tree"></div>
+</div>
+<div>
+<h2>地址空间快照</h2>
+<p class="note">可选择 fork / exec 前后的不同快照。首页 PPN 只说明首个物理页，后续页不保证连续。</p>
+<div class="controls"><label>进程 <select id="process"></select></label><label>快照 <select id="layout"></select></label></div>
+<p class="note" id="layoutInfo"></p>
+<div class="table-scroll"><table><thead><tr><th>虚拟地址</th><th>页数</th><th>权限</th><th>用途</th><th>首页 PPN</th></tr></thead><tbody id="areas"></tbody></table></div>
+</div>
+</section>
+<section>
+<h2>物理页帧占用</h2>
+<p class="note">横轴保持真实比例。涵盖页表、用户页、内核栈和驱动页；不是单个进程的内存。关机后的常驻页与用户态启动前基线对照。</p>
+<div class="chart" id="frames"></div>
+<p class="note" id="frameInfo"></p>
+</section>
+<section>
+<h2>系统调用耗时</h2>
+<p class="note">总耗时从进入事件到返回事件；运行时间为该区间与本进程调度区间的交集，含串口观测开销。其余时间包含阻塞、等待调度和切换间隙。exit 无返回，成功 exec 标为“换装”。fork 子进程的 0 来自伪造现场，不是一次新的内核调用。</p>
+<div class="controls"><label>进程 <select id="callsProcess"><option value="">全部</option></select></label><label>调用 <select id="callsType"><option value="">全部</option></select></label><button id="prev">上一页</button><button id="next">下一页</button><span id="pageInfo"></span></div>
+<div id="callStats"></div>
+<div class="table-scroll"><table><thead><tr><th>进程</th><th>调用</th><th>开始 ms</th><th>总耗时 µs</th><th>运行 µs</th><th>未运行 µs</th><th>结果</th></tr></thead><tbody id="calls"></tbody></table></div>
+</section>
+<section>
+<h2>观测本身花了多少时间</h2>
+<p id="cost"></p>
+<p class="note">emit_us 是内核在每次事件格式化及串口发送前后直接计时的总和，不含最后一条 end。相邻 area 的间隔提供另一种近似测量。两者都属于本次被观测运行，不能直接当作关闭 TRACE 后的性能预测。调度区间与输出耗时口径不同，不作相除。</p>
+</section>
+<footer>单文件离线报告 · 无远程字体、脚本或网络请求 · 所有图表来自本次 QEMU 串口记录</footer>
+</main>
+<script id="trace-data" type="application/json">__TRACE_DATA__</script>
+<script>
+"use strict";
+const D=JSON.parse(document.getElementById("trace-data").textContent);
+const $=id=>document.getElementById(id), ns="http://www.w3.org/2000/svg";
+const fmt=n=>Number(n).toLocaleString("zh-CN",{maximumFractionDigits:2});
+const ms=t=>fmt((t-D.start)/1000), duration=n=>fmt(n/1000)+" ms";
+const COLORS={io:"#78b7e9",child:"#e9bc71",lock:"#d898b9",sem:"#cc9f70",condvar:"#b6b1e8",rwread:"#72d5bc",rwwrite:"#f09286"};
+const LABELS={io:"等 I/O",child:"等子进程",lock:"等互斥锁",sem:"等信号量",condvar:"等条件变量",rwread:"等读锁",rwwrite:"等写锁"};
+function node(tag,attrs={},text){const e=document.createElementNS(ns,tag);for(const[k,v]of Object.entries(attrs))e.setAttribute(k,v);if(text!==undefined)e.textContent=text;return e;}
+function title(e,text){e.append(node("title",{},text));return e;}
+function option(select,value,text){const o=document.createElement("option");o.value=value;o.textContent=text;select.append(o);}
+function textCell(row,text,cls){const c=document.createElement("td");c.textContent=text;if(cls)c.className=cls;row.append(c);}
+const procMap=new Map(D.processes.map(p=>[p.uid,p]));
+$("source").textContent=D.source+" · "+(D.complete?"记录已结束":"记录不完整")+" · "+D.status+" · 时间片 "+duration(D.tick_us);
+for(const[label,value] of [["事件",fmt(D.stats.events)],["进程实例",fmt(D.processes.length)],["记录时长",duration(D.stats.duration_us)],["进程运行区间",duration(D.stats.scheduled_us)],["报告的空闲",duration(D.stats.idle_us)]]){
+ const c=document.createElement("div"),s=document.createElement("span"),v=document.createElement("strong");s.textContent=label;v.textContent=value;c.append(s,v);$("metrics").append(c);
+}
+$("warnings").textContent=D.warnings.join(" ");
+const usedReasons=[...new Set(D.processes.flatMap(p=>p.blocks.map(b=>b.reason)))];
+for(const k of usedReasons){const s=document.createElement("span"),i=document.createElement("i");i.className="dot";i.style.background=COLORS[k]||"#a9b5bc";s.append(i,document.createTextNode(LABELS[k]||k));$("legend").append(s);}
+$("switches").textContent=Object.entries(D.stats.reasons).map(([k,v])=>(LABELS[k]||({preempt:"时间片抢占",yield:"主动让出",pipe:"管道轮询让出",exit:"退出"}[k])||k)+": "+v).join("　 /　 ");
+
+function drawTimeline(){
+ const box=$("timeline"),width=Math.max(720,box.clientWidth)*Number($("zoom").value),left=146,right=20,row=28,top=60;
+ const threshold=Number($("fold").value),gaps=threshold?D.idle.filter(([a,b])=>b-a>threshold):[];
+ const removed=gaps.reduce((s,[a,b])=>s+b-a,0),bar=32,plot=Math.max(width-left-right,gaps.length*bar+100);
+ const scale=(plot-gaps.length*bar)/Math.max(1,D.end-D.start-removed);
+ function x(t){let offset=0;for(const[a,b]of gaps){if(t>=b)offset+=(b-a)*scale-bar;else if(t>a)return left+a*scale-D.start*scale-offset+(t-a)/(b-a)*bar;else break;}return left+(t-D.start)*scale-offset;}
+ const height=top+D.processes.length*row+24,s=node("svg",{width:left+plot+right,height,role:"img","aria-label":"进程调度甘特图"});
+ const defs=node("defs"),pat=node("pattern",{id:"fold-pattern",width:6,height:6,patternUnits:"userSpaceOnUse"});pat.append(node("path",{d:"M-1,1 l2,-2 M0,6 l6,-6 M5,7 l2,-2",stroke:"#59646b","stroke-width":1}));defs.append(pat);s.append(defs);
+ const tickStep=Math.max(1,(D.end-D.start)/9),axisMeasure=document.createElement("canvas").getContext("2d"),ticks=[];
+ axisMeasure.font="12px ui-monospace,monospace";
+ for(let t=D.start;t<=D.end;t+=tickStep){
+  if(gaps.some(([a,b])=>t>a&&t<b))continue;
+  const xx=x(t),text=ms(t)+" ms",anchor=xx>left+plot-80?"end":t===D.start?"start":"middle",labelWidth=axisMeasure.measureText(text).width;
+  const labelLeft=xx-(anchor==="end"?labelWidth:anchor==="middle"?labelWidth/2:0);
+  ticks.push({t,xx,text,anchor,left:labelLeft,right:labelLeft+labelWidth});
+ }
+ const visibleTicks=[];
+ if(ticks.length){
+  const last=ticks[ticks.length-1];visibleTicks.push(ticks[0]);
+  for(const tick of ticks.slice(1,-1)){
+   const previous=visibleTicks[visibleTicks.length-1];
+   if(tick.left>=previous.right+4&&tick.right<=last.left-4)visibleTicks.push(tick);
+  }
+  if(last!==ticks[0]){
+   while(visibleTicks.length>1&&visibleTicks[visibleTicks.length-1].right+4>last.left)visibleTicks.pop();
+   visibleTicks.push(last);
+  }
+ }
+ for(const tick of ticks)s.append(node("line",{x1:tick.xx,x2:tick.xx,y1:top-5,y2:height,stroke:"#303c43"}));
+ const clipLeft=box.scrollLeft,clipRight=clipLeft+box.clientWidth,lastTick=ticks[ticks.length-1];
+ for(const tick of visibleTicks){
+  const previous=visibleTicks[visibleTicks.indexOf(tick)-1],overRight=tick.right-clipRight;
+  const freeBefore=tick.left-(previous?previous.right+4:clipLeft);
+  const shift=tick===lastTick&&tick.left<clipRight&&tick.right>clipRight&&tick.left>=clipLeft&&overRight<=freeBefore?overRight:0;
+  const shownLeft=tick.left-shift,shownRight=tick.right-shift;
+  if(shownRight<=clipLeft||shownLeft>=clipRight||(shownLeft>=clipLeft&&shownRight<=clipRight))s.append(node("text",{x:tick.xx-shift,y:18,"text-anchor":tick.anchor},tick.text));
+ }
+ for(const[a,b]of gaps){const xx=x(a);s.append(title(node("rect",{x:xx,y:top-25,width:bar,height:height-top+25,fill:"url(#fold-pattern)"}),"空闲折叠 "+duration(b-a)));s.append(node("text",{x:xx,y:34,"font-size":10},duration(b-a)));}
+ D.processes.forEach((p,i)=>{
+  const y=top+i*row,label=node("text",{x:8,y:y+13,tabindex:0,role:"button","data-uid":p.uid}, "pid "+p.pid+" #"+p.generation);
+  label.style.cursor="pointer";label.onclick=()=>choose(p.uid);label.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();choose(p.uid);}};title(label,p.name);s.append(label);
+  s.append(node("line",{x1:left,x2:left+plot,y1:y+10,y2:y+10,class:"lane"}));
+  for(const b of p.blocks){if(b.end!==null)s.append(node("line",{x1:x(b.start),x2:x(b.end),y1:y+10,y2:y+10,class:"blocked"}));}
+  for(const r of p.runs){const text="pid "+p.pid+" · "+p.name+" · "+ms(r.start)+" → "+ms(r.end)+" ms · "+duration(r.end-r.start)+" · "+r.reason;
+   const rect=title(node("rect",{x:x(r.start),y,width:Math.max(.5,x(r.end)-x(r.start)),height:19,rx:2,class:"run","data-uid":p.uid}),text);rect.onmouseenter=()=>$("selection").textContent=text;rect.onclick=()=>choose(p.uid);s.append(rect);}
+  for(const b of p.blocks)s.append(title(node("circle",{cx:x(b.start),cy:y+10,r:4,fill:COLORS[b.reason]||"#aaa",class:"block-dot","data-reason":b.reason}), (LABELS[b.reason]||b.reason)+" "+ms(b.start)+" ms"));
+ });
+ box.onscroll=drawTimeline;box.replaceChildren(s);
+ $("foldInfo").textContent=gaps.length?"折叠 "+gaps.length+" 段空闲，共 "+duration(removed)+"；每段仅画 32 px，斜纹区内没有线性刻度。运行段不参与压缩。":"未折叠任何区间，横轴按真实时间比例。";
+}
+for(const p of D.processes){const label="pid "+p.pid+" #"+p.generation+" · "+p.name;option($("process"),p.uid,label);option($("callsProcess"),p.uid,label);}
+function buildTree(parent){const ul=document.createElement("ul");for(const p of D.processes.filter(p=>p.parent===parent)){const li=document.createElement("li"),b=document.createElement("button");b.textContent="pid "+p.pid+" #"+p.generation+" · "+p.name+" · "+(p.code===null?"存活":"exit "+p.code);b.dataset.uid=p.uid;b.onclick=()=>choose(p.uid);li.append(b);const children=buildTree(p.uid);if(children.childElementCount)li.append(children);ul.append(li);}return ul;}
+$("tree").append(buildTree(null));
+function choose(uid){$("process").value=uid;for(const b of $("tree").querySelectorAll("button"))b.setAttribute("aria-pressed",String(b.dataset.uid===uid));const p=procMap.get(uid);$("layout").replaceChildren();p.layouts.forEach((l,i)=>option($("layout"),String(i),l.reason+" · "+ms(l.t)+" ms"+(l.complete?"":" · 未完成")));$("layout").value=String(p.layouts.length-1);drawAreas();}
+function drawAreas(){const p=procMap.get($("process").value),l=p.layouts[Number($("layout").value)];$("areas").replaceChildren();$("layoutInfo").textContent=l?(p.name+" · "+(l.complete?"完整快照":"快照未完成")):"该进程没有地址空间快照";if(!l)return;
+ for(const a of l.areas){const tr=document.createElement("tr");let role=({load:a.perm.includes("X")?"代码":a.perm.includes("W")?"可写数据":"只读数据",stack:"用户栈",guard:"guard · 未映射",trapcontext:"TrapContext",trampoline:"跳板页"}[a.role])||a.role;for(const val of[a.va,a.pages,a.perm,role,a.ppn||"—"])textCell(tr,val,a.role==="guard"?"guard":"");$("areas").append(tr);}}
+$("process").onchange=()=>choose($("process").value);$("layout").onchange=drawAreas;
+if(D.processes.length)choose(D.processes.find(p=>p.name==="19philosophers")?.uid||D.processes[0].uid);
+
+function drawFrames(){
+ const box=$("frames"),w=Math.max(600,box.clientWidth),h=230,l=60,r=20,t=20,b=40,s=node("svg",{width:w,height:h,role:"img","aria-label":"物理页帧占用曲线"});
+ if(!D.frames.length){box.textContent="本次未启用 TRACE_DETAIL，没有逐页帧事件。";$("frameInfo").textContent="开启 TRACE_DETAIL=1 可记录分配 / 回收。";return;}
+ const maximum=Math.max(1,...D.frames.map(f=>f.used)),x=t0=>l+(t0-D.start)/Math.max(1,D.end-D.start)*(w-l-r),y=n=>h-b-n/maximum*(h-t-b);
+ for(let i=0;i<=4;i++){const value=maximum*i/4,yy=y(value);s.append(node("line",{x1:l,x2:w-r,y1:yy,y2:yy,stroke:"#303c43"}));s.append(node("text",{x:5,y:yy+4},fmt(value)+" 页"));}
+ let d="M"+x(D.frames[0].t)+","+y(D.frames[0].used);for(const f of D.frames.slice(1))d+="H"+x(f.t)+"V"+y(f.used);
+ s.append(node("path",{d,fill:"none",stroke:"#78b7e9","stroke-width":1.5}));
+ if(D.memory.baseline){const yy=y(D.memory.baseline.used);s.append(node("line",{x1:l,x2:w-r,y1:yy,y2:yy,stroke:"#e9bc71","stroke-dasharray":"5 4"}));}
+ for(let i=0;i<=5;i++){const stamp=D.start+(D.end-D.start)*i/5;s.append(node("text",{x:x(stamp),y:h-12,"text-anchor":i===5?"end":"start"},ms(stamp)+" ms"));}
+ box.replaceChildren(s);$("frameInfo").textContent="峰值 "+maximum+" 页；用户态前 "+(D.memory.baseline?.used??"未知")+" 页；结束时 "+(D.memory.final?.used??"未知")+" 页。";
+}
+let page=0;const pageSize=50;
+const types=[...new Set(D.calls.map(c=>c.id))].sort((a,b)=>a-b);for(const id of types)option($("callsType"),String(id),D.calls.find(c=>c.id===id).name+" ("+id+")");
+function drawCalls(){
+ const list=D.calls.filter(c=>(!$("callsProcess").value||c.uid===$("callsProcess").value)&&(!$("callsType").value||c.id===Number($("callsType").value)));
+ const pages=Math.max(1,Math.ceil(list.length/pageSize));page=Math.min(page,pages-1);$("calls").replaceChildren();
+ for(const c of list.slice(page*pageSize,(page+1)*pageSize)){const tr=document.createElement("tr"),p=procMap.get(c.uid);const result=c.phase==="terminated"?"退出（无返回）":c.phase==="replace"?"换装":c.ret===null?"未记录返回":c.ret;
+ for(const v of["pid "+p.pid+" #"+p.generation,c.name,ms(c.start),c.wall_us??"—",c.scheduled_us??"—",c.offcpu_us??"—",result])textCell(tr,v);$("calls").append(tr);}
+ $("pageInfo").textContent=(page+1)+" / "+pages+" 页 · "+list.length+" 次";$("prev").disabled=page===0;$("next").disabled=page===pages-1;
+ const completed=list.filter(c=>c.phase==="return"||c.phase==="replace");$("callStats").textContent="有成对事件 "+completed.length+" 次　｜　总耗时合计 "+duration(completed.reduce((s,c)=>s+c.wall_us,0))+"（并发调用会重叠，不等于整机运行时长）";
+}
+$("prev").onclick=()=>{page--;drawCalls();};$("next").onclick=()=>{page++;drawCalls();};
+$("callsProcess").onchange=$("callsType").onchange=()=>{page=0;drawCalls();};
+$("cost").textContent="事件文本 "+fmt(D.stats.event_bytes)+" 字节。内核直接测得发送耗时 "+(D.stats.emit_us===null?"未记录":duration(D.stats.emit_us))+"；连续 area "+D.stats.area_cost_samples+" 个样本，平均约 "+fmt(D.stats.area_us_per_byte||0)+" µs / 字节。";
+$("export").onclick=()=>{const url=URL.createObjectURL(new Blob([JSON.stringify(D,null,2)],{type:"application/json"}));const a=document.createElement("a");a.href=url;a.download="ccnuos-trace.json";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);};
+$("fold").onchange=$("zoom").oninput=drawTimeline;
+new ResizeObserver(()=>{drawTimeline();drawFrames();}).observe($("timeline"));
+drawTimeline();drawFrames();drawCalls();
+window.traceReport={data:D,drawTimeline,drawFrames};
+</script>
+</html>

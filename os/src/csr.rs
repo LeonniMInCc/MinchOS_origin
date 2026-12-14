@@ -43,7 +43,10 @@ macro_rules! define_csr {
             /// # Safety
             ///
             /// 写 CSR 会直接改变 CPU 的行为（trap 往哪跳、返回到哪个特权级）。
-            /// 调用方必须清楚自己在做什么。
+            /// SAFETY: Caller runs in S mode and must choose a writable CSR and valid value.
+            /// stvec/sepc must name executable aligned entries; sscratch must match trap ABI;
+            /// satp must retain current code/stack mappings and be followed by sfence.vma;
+            /// sstatus/sie must preserve the single-hart SIE=0 kernel invariant.
             #[inline(always)]
             #[allow(dead_code)]
             pub unsafe fn write(value: usize) {
@@ -160,7 +163,7 @@ pub mod sie_bits {
     pub const SSIE: usize = 1 << 1;
     /// Supervisor **Timer** Interrupt Enable —— 第 5 周的主角
     pub const STIE: usize = 1 << 5;
-    /// Supervisor External Interrupt Enable（外设中断，本项目用不到）
+    /// Supervisor External Interrupt Enable（UART / PLIC 外中断）
     #[allow(dead_code)]
     pub const SEIE: usize = 1 << 9;
 }

@@ -1,130 +1,99 @@
-//! 在宿主机上制作 CCNUOS 的文件系统镜像。
-//!
-//! 用法：`easy-fs-fuse <输出镜像> <用户程序目录> [块数]`
-//!
-//! 它把目录下所有 `*.elf` 打包进一个 easy-fs 镜像。内核启动后挂载这块盘，
-//! `initproc` 和所有命令都从这里加载 —— 第 13 周之前它们是被
-//! `.incbin` 嵌进内核镜像里的。
-//!
-//! 这个工具和内核**共用同一份 `easy-fs` crate**，所以不可能出现
-//! "制作工具和内核对磁盘布局的理解不一致"这种问题。
-
-use easy_fs::{clear_block_cache, sync_all_blocks, BlockDevice, EasyFileSystem, BLOCK_SZ};
-use std::fs::{read_dir, OpenOptions};
-use std::io::{Read, Seek, SeekFrom, Write};
-use std::sync::{Arc, Mutex};
-
-/// 用一个普通文件当块设备。
-struct FileDisk(Mutex<std::fs::File>);
-
+//! Host-only formatter and read-only inspection. Existing images are never overwritten.
+use easy_fs::{BlockDevice, EasyFileSystem};
+use std::{
+    fs::{File, OpenOptions},
+    os::unix::fs::FileExt,
+    path::Path,
+    sync::Arc,
+};
+struct FileDisk(File);
 impl BlockDevice for FileDisk {
-    fn read_block(&self, block_id: usize, buf: &mut [u8]) {
-        let mut f = self.0.lock().unwrap();
-        f.seek(SeekFrom::Start((block_id * BLOCK_SZ) as u64))
-            .unwrap();
-        assert_eq!(f.read(buf).unwrap(), BLOCK_SZ, "读块 {block_id} 不完整");
+    fn read_block(&self, id: usize, b: &mut [u8]) {
+        self.0.read_exact_at(b, id as u64 * 512).unwrap();
     }
-
-    fn write_block(&self, block_id: usize, buf: &[u8]) {
-        let mut f = self.0.lock().unwrap();
-        f.seek(SeekFrom::Start((block_id * BLOCK_SZ) as u64))
-            .unwrap();
-        assert_eq!(f.write(buf).unwrap(), BLOCK_SZ, "写块 {block_id} 不完整");
+    fn write_block(&self, id: usize, b: &[u8]) {
+        self.0.write_all_at(b, id as u64 * 512).unwrap();
     }
 }
-
-fn main() {
-    let args: Vec<String> = std::env::args().collect();
+fn main() -> Result<(), Box<dyn std::error::Error>> {
+    let args: Vec<_> = std::env::args().collect();
     if args.len() < 3 {
-        eprintln!(
-            "用法: {} <输出镜像> <用户程序目录> [块数，默认 4096]",
-            args[0]
+        return Err(
+            "usage: easy-fs-fuse NEW_IMAGE ELF_DIRECTORY [BLOCKS] | --inspect IMAGE [NAME]".into(),
         );
-        std::process::exit(2);
     }
-    let (image, src_dir) = (&args[1], &args[2]);
-    let total_blocks: u32 = args
-        .get(3)
-        .map(|s| s.parse().expect("块数必须是数字"))
-        .unwrap_or(4096);
-
-    // 先把文件撑到目标大小 —— 位图和 inode 区必须从全零开始
-    let file = OpenOptions::new()
-        .read(true)
-        .write(true)
-        .create(true)
-        .truncate(true)
-        .open(image)
-        .unwrap_or_else(|e| panic!("打不开 {image}：{e}"));
-    file.set_len((total_blocks as usize * BLOCK_SZ) as u64)
-        .unwrap();
-
-    let device: Arc<dyn BlockDevice> = Arc::new(FileDisk(Mutex::new(file)));
-    let fs = EasyFileSystem::format(Arc::clone(&device), total_blocks, 1, 32);
-    let root = EasyFileSystem::root_inode(&fs);
-
-    // 收集要打包的程序，按名字排序让镜像内容可复现
-    let mut programs: Vec<(String, std::path::PathBuf)> = read_dir(src_dir)
-        .unwrap_or_else(|e| panic!("读不了目录 {src_dir}：{e}"))
-        .filter_map(|entry| {
-            let path = entry.ok()?.path();
-            if path.extension()? != "elf" {
-                return None;
+    if args[1] == "--inspect" {
+        let d = Arc::new(FileDisk(OpenOptions::new().read(true).open(&args[2])?));
+        let n = d.0.metadata()?.len() / 512;
+        let fs = EasyFileSystem::open(d, n as usize).map_err(|e| format!("mount: {e:?}"))?;
+        let root = EasyFileSystem::root_inode(&fs);
+        if let Some(name) = args.get(3) {
+            let f = root
+                .find(name)
+                .map_err(|e| format!("find:{e:?}"))?
+                .ok_or("not found")?;
+            let mut b = vec![0; f.size().map_err(|e| format!("size:{e:?}"))?];
+            f.read_at(0, &mut b).map_err(|e| format!("read:{e:?}"))?;
+            use std::io::Write;
+            std::io::stdout().write_all(&b)?;
+        } else {
+            for s in root.ls().map_err(|e| format!("ls:{e:?}"))? {
+                println!("{s}");
             }
-            let name = path.file_stem()?.to_str()?.to_string();
-            Some((name, path))
-        })
-        .collect();
-    programs.sort();
-
-    assert!(!programs.is_empty(), "{src_dir} 下没有找到任何 *.elf");
-
-    println!("打包 {} 个程序到 {image}：", programs.len());
-    let mut total_bytes = 0usize;
-    for (name, path) in &programs {
-        let mut data = Vec::new();
-        std::fs::File::open(path)
-            .unwrap()
-            .read_to_end(&mut data)
-            .unwrap();
-
-        let inode = root
-            .create(name)
-            .unwrap_or_else(|| panic!("创建 {name} 失败（重名？）"));
-        inode.write_at(0, &data);
-
-        // 立刻读回来核对。制作工具交出一个坏镜像的代价太大了 ——
-        // 内核启动失败时，你根本分不清是内核的问题还是镜像的问题。
-        let mut back = vec![0u8; data.len()];
-        assert_eq!(
-            inode.read_at(0, &mut back),
-            data.len(),
-            "{name} 回读长度不对"
-        );
-        assert_eq!(back, data, "{name} 回读内容不一致");
-
-        total_bytes += data.len();
-        println!("  {name:<20} {:>7} 字节", data.len());
+        }
+        return Ok(());
     }
-
-    sync_all_blocks();
-    clear_block_cache();
-
-    // 重新挂载一遍，确认交出去的是个能用的镜像
-    let fs = EasyFileSystem::open(Arc::clone(&device)).expect("刚做好的镜像自己挂不上");
+    let total: u32 = args.get(3).map(|s| s.parse()).transpose()?.unwrap_or(4096);
+    // Read and validate all inputs before creating the destination.
+    let mut programs = Vec::new();
+    for path in std::fs::read_dir(&args[2])? {
+        let path = path?.path();
+        if path.extension().is_some_and(|s| s == "elf") {
+            let name = path
+                .file_stem()
+                .and_then(|s| s.to_str())
+                .ok_or("invalid filename")?
+                .to_string();
+            if name.len() >= 28 {
+                return Err("ELF name too long".into());
+            }
+            let bytes = std::fs::read(&path)?;
+            if !bytes.starts_with(b"\x7fELF") || bytes.len() > easy_fs::MAX_FILE_SIZE {
+                return Err("invalid/oversize ELF".into());
+            }
+            programs.push((name, bytes));
+        }
+    }
+    programs.sort_by(|a, b| a.0.cmp(&b.0));
+    if !programs.iter().any(|p| p.0 == "initproc") || !programs.iter().any(|p| p.0 == "user_shell")
+    {
+        return Err("missing initproc/user_shell ELF".into());
+    }
+    let path = Path::new(&args[1]);
+    let d = Arc::new(FileDisk(
+        OpenOptions::new()
+            .read(true)
+            .write(true)
+            .create_new(true)
+            .open(path)?,
+    ));
+    d.0.set_len(u64::from(total) * 512)?;
+    let fs = EasyFileSystem::format(d.clone(), total).map_err(|e| format!("format:{e:?}"))?;
     let root = EasyFileSystem::root_inode(&fs);
-    let listed = root.ls();
-    assert_eq!(listed.len(), programs.len(), "重新挂载后程序数量对不上");
-
-    let (inodes, data_used, data_total) = fs.lock().usage();
+    for (name, bytes) in &programs {
+        let f = root
+            .create(name)
+            .map_err(|e| format!("create {name}: {e:?}"))?;
+        f.write_at(0, bytes)
+            .map_err(|e| format!("write {name}: {e:?}"))?;
+    }
+    fs.lock().sync();
+    d.0.sync_all()?;
     println!(
-        "完成：{} 个文件，共 {} KiB；inode {} 个，数据块 {}/{}（{} KiB / {} KiB）",
-        listed.len(),
-        total_bytes / 1024,
-        inodes,
-        data_used,
-        data_total,
-        data_used * BLOCK_SZ / 1024,
-        total_blocks as usize * BLOCK_SZ / 1024,
+        "formatted {}: {} real user ELFs, {} blocks",
+        path.display(),
+        programs.len(),
+        total
     );
+    Ok(())
 }

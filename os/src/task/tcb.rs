@@ -5,7 +5,7 @@ use super::pid::{pid_alloc, KernelStack, PidHandle};
 use crate::config::TRAP_CONTEXT;
 use crate::fs::{File, Stdin, Stdout};
 use crate::mm::{kernel_token, MemorySet, PhysPageNum, VirtAddr};
-use crate::sync::{UPSafeCell, WaitQueue};
+use crate::sync::UPSafeCell;
 use crate::trap::TrapContext;
 use alloc::sync::{Arc, Weak};
 use alloc::vec::Vec;
@@ -18,14 +18,7 @@ pub enum TaskStatus {
     Ready,
     /// 正在 CPU 上运行
     Running,
-    /// **阻塞**：在等某件事发生，不在就绪队列里。
-    ///
-    /// 和 `Ready` 的区别是关键的：`Ready` 的任务调度器会轮到它，
-    /// `Blocked` 的任务**调度器根本看不见** —— 只有别人显式唤醒它，
-    /// 它才会重新回到就绪队列。
-    ///
-    /// 第 14 周之前没有这个状态，于是"等待"只能靠不停 yield 轮询
-    /// （见 `Stdin::read` 和 `waitpid`），白白烧掉本该属于自己的时间片。
+    /// 已入等待队列；只有显式唤醒后才能重新调度。
     Blocked,
     /// **僵尸**：已经执行完毕，但父进程还没把它的退出码取走。
     ///
@@ -57,23 +50,8 @@ pub struct TaskControlBlock {
     // ---- 创建后不再改变 ----
     pub pid: PidHandle,
     pub kernel_stack: KernelStack,
-
-    /// 等着**这个进程的子进程退出**的那些进程（实际上只可能是它自己）。
-    ///
-    /// `waitpid` 发现子进程还活着时，就把自己挂进来然后阻塞；
-    /// 子进程退出时唤醒。第 9 周那个"返回 -2 让用户库循环重试"的
-    /// 权宜之计到这里退休了。
-    ///
-    /// # 为什么它在"不可变部分"而不是 `inner` 里
-    ///
-    /// [`WaitQueue`] 自己就带内部可变性，不需要外层那道 `RefCell`。
-    /// 更重要的是：唤醒一个等待者要访问**它的** `inner`，
-    /// 而等待者很可能就是这个进程自己。如果队列藏在 `inner` 里，
-    /// "取出队列"和"唤醒等待者"就会同时借用同一个 `RefCell` —— 当场 panic。
-    ///
-    /// 这个坑真实踩过一次。教训是：**能不放进锁里的东西就别放进去**，
-    /// 尤其是那些本身就是同步设施的东西。
-    pub child_waiters: WaitQueue,
+    /// 放在 inner 之外：唤醒父进程时不能递归借用 PCB。
+    pub child_waiters: crate::sync::WaitQueue,
 
     // ---- 会变的部分 ----
     inner: UPSafeCell<TaskControlBlockInner>,
@@ -171,7 +149,7 @@ impl TaskControlBlock {
         let tcb = Self {
             pid,
             kernel_stack,
-            child_waiters: WaitQueue::new(),
+            child_waiters: crate::sync::WaitQueue::new(),
             // SAFETY: 单核，且所有访问都限制在 inner_exclusive_access 的短作用域内。
             inner: unsafe {
                 UPSafeCell::new(TaskControlBlockInner {
@@ -190,10 +168,6 @@ impl TaskControlBlock {
 
         *tcb.inner_exclusive_access().trap_cx() =
             TrapContext::app_init_context(entry, user_sp, kernel_token(), kernel_sp, trap_entry());
-
-        tcb.inner_exclusive_access()
-            .memory_set
-            .trace_layout(tcb.pid());
 
         tcb
     }
@@ -224,7 +198,7 @@ impl TaskControlBlock {
         let child = Arc::new(Self {
             pid,
             kernel_stack,
-            child_waiters: WaitQueue::new(),
+            child_waiters: crate::sync::WaitQueue::new(),
             // SAFETY: 同 new()
             inner: unsafe {
                 UPSafeCell::new(TaskControlBlockInner {
@@ -251,14 +225,6 @@ impl TaskControlBlock {
         // 栈上去 —— 两个进程同时用一个内核栈，后果不堪设想。
         child.inner_exclusive_access().trap_cx().kernel_sp = kernel_sp;
 
-        // 把子进程的地址空间布局报出去。和父进程对比着看，能直接看到
-        // **相同的虚拟页号落在了不同的物理页上** —— fork 到底复制了什么，
-        // 这一眼就清楚了。
-        child
-            .inner_exclusive_access()
-            .memory_set
-            .trace_layout(child.pid());
-
         child
     }
 
@@ -266,8 +232,15 @@ impl TaskControlBlock {
     ///
     /// 注意 PID、父子关系、内核栈都不变 —— 换的只是"这个进程在执行什么"。
     /// 旧的 `MemorySet` 在赋值时被丢弃，它占的物理页帧全部自动归还。
-    pub fn exec(&self, elf_data: &[u8]) {
-        let (memory_set, user_sp, entry) = MemorySet::from_elf(elf_data);
+    pub fn exec(&self, elf_data: &[u8]) -> bool {
+        let before = crate::mm::allocation_stats();
+        let token = self.inner_exclusive_access().user_token();
+        let Ok((memory_set, user_sp, entry)) = MemorySet::try_from_elf(elf_data) else {
+            assert_eq!(self.inner_exclusive_access().user_token(), token);
+            assert_eq!(crate::mm::allocation_stats(), before);
+            info!("exec rejected ELF: old token, frames and heap unchanged");
+            return false;
+        };
         let trap_cx_ppn = memory_set
             .translate(VirtAddr::from(TRAP_CONTEXT).floor())
             .expect("from_elf 应该已经映射了 TrapContext 页")
@@ -286,13 +259,7 @@ impl TaskControlBlock {
             self.kernel_stack.top(),
             trap_entry(),
         );
-
-        // 先放掉借用再输出。原则见第 14 章那个坑：**能在锁外面做的事，
-        // 就别在锁里面做。**
-        drop(inner);
-        self.inner_exclusive_access()
-            .memory_set
-            .trace_layout(self.pid());
+        true
     }
 }
 

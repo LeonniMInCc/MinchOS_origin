@@ -256,6 +256,79 @@ pub struct MemorySet {
 }
 
 impl MemorySet {
+    /// 快照由 begin/end 围住；每次 exec 独立。PPN 仅表示区域首个页，
+    /// 不能推断后续物理页连续。guard 无映射，不读取页表取得 PPN。
+    pub fn trace_layout(&self, pid: usize, user_sp: usize, reason: &str) {
+        if !crate::trace::ENABLED {
+            return;
+        }
+        let snapshot = crate::trace::event(
+            "layout",
+            format_args!("pid={} phase=begin reason={}", pid, reason),
+        );
+        for area in &self.areas {
+            let vpn = area.vpn_range.start;
+            let pages = area.vpn_range.len();
+            let p = area.map_perm;
+            let role = if !p.contains(MapPermission::U) {
+                "trapcontext"
+            } else if area.vpn_range.end.0 * PAGE_SIZE == user_sp {
+                "stack"
+            } else {
+                "load"
+            };
+            let ppn = self.translate(vpn).expect("已映射区域").ppn().0;
+            event!(
+                "area",
+                "pid={} snapshot={} vpn={:#x} pages={} ppn={:#x} perm={}{}{}{} role={}",
+                pid,
+                snapshot,
+                vpn.0,
+                pages,
+                ppn,
+                if p.contains(MapPermission::R) {
+                    'R'
+                } else {
+                    '-'
+                },
+                if p.contains(MapPermission::W) {
+                    'W'
+                } else {
+                    '-'
+                },
+                if p.contains(MapPermission::X) {
+                    'X'
+                } else {
+                    '-'
+                },
+                if p.contains(MapPermission::U) {
+                    'U'
+                } else {
+                    '-'
+                },
+                role
+            );
+        }
+        let guard = (user_sp - USER_STACK_SIZE - PAGE_SIZE) / PAGE_SIZE;
+        event!(
+            "area",
+            "pid={} snapshot={} vpn={:#x} pages=1 perm=---- role=guard",
+            pid,
+            snapshot,
+            guard
+        );
+        let vpn = VirtAddr::from(TRAMPOLINE).floor();
+        event!(
+            "area",
+            "pid={} snapshot={} vpn={:#x} pages=1 ppn={:#x} perm=R-X- role=trampoline",
+            pid,
+            snapshot,
+            vpn.0,
+            self.translate(vpn).unwrap().ppn().0
+        );
+        event!("layout", "pid={} snapshot={} phase=end", pid, snapshot);
+    }
+
     pub fn new_bare() -> Self {
         Self {
             page_table: PageTable::new(),
@@ -352,6 +425,10 @@ impl MemorySet {
         };
 
         add(".text", sym!(stext), sym!(etext), r | x);
+        add("UART + virtio MMIO", 0x10000000, 0x10009000, r | w);
+        add("PLIC priority", 0x0c000000, 0x0c001000, r | w);
+        add("PLIC enable", 0x0c002000, 0x0c003000, r | w);
+        add("PLIC S context", 0x0c201000, 0x0c202000, r | w);
         add(".rodata", sym!(srodata), sym!(erodata), r);
         add(".data", sym!(sdata), sym!(edata), r | w);
         // 注意用 sbss_with_stack 而不是 sbss：启动栈也在 .bss 里，
@@ -361,16 +438,15 @@ impl MemorySet {
         // 比如往用户进程的页帧里装载程序、读用户传来的缓冲区。
         add("可用物理内存", sym!(ekernel), MEMORY_END, r | w);
 
-        // 设备寄存器（MMIO）。它不是"内存"，但 CPU 要用普通的 load/store
-        // 去访问，所以同样得在页表里有映射。恒等映射 + R|W，不带 X 也不带 U。
-        let (mmio_start, mmio_end) = crate::drivers::MMIO_REGION;
-        add("MMIO 设备寄存器", mmio_start, mmio_end, r | w);
-        let (plic_start, plic_end) = crate::drivers::PLIC_REGION;
-        add("PLIC 中断控制器", plic_start, plic_end, r | w);
-
         // 跳板页。内核地址空间也要映射它：trap_return 里那条
         // `jr restore_va` 是在内核地址空间里执行的。
         set.map_trampoline();
+        for address in (0x10001000usize..0x10009000).step_by(PAGE_SIZE) {
+            let pte = set.translate(VirtAddr::from(address).floor()).unwrap();
+            let flags = pte.flags();
+            assert!(flags.contains(PTEFlags::R | PTEFlags::W));
+            assert!(!flags.contains(PTEFlags::X) && !flags.contains(PTEFlags::U));
+        }
 
         set
     }
@@ -414,10 +490,13 @@ impl MemorySet {
     ///   TRAMPOLINE    R-X   ← 没有 U！
     /// ```
     pub fn from_elf(elf_data: &[u8]) -> (Self, usize, usize) {
+        Self::try_from_elf(elf_data).expect("用户程序不是合法的 ELF")
+    }
+    pub fn try_from_elf(elf_data: &[u8]) -> Result<(Self, usize, usize), &'static str> {
+        let elf = ElfFile::parse(elf_data)?;
+        elf.validate_user()?;
         let mut set = Self::new_bare();
         set.map_trampoline();
-
-        let elf = ElfFile::parse(elf_data).expect("用户程序不是合法的 ELF");
         let (r, w, x, u) = (
             MapPermission::R,
             MapPermission::W,
@@ -426,7 +505,10 @@ impl MemorySet {
         );
 
         let mut max_end = VirtAddr::from(0usize);
-        for ph in elf.program_headers().filter(|p| p.p_type == PT_LOAD) {
+        for ph in elf
+            .program_headers()
+            .filter(|p| p.p_type == PT_LOAD && p.memsz != 0)
+        {
             // 段的权限直接来自 ELF —— 这是第 7 章解析程序头的回报：
             // 代码段拿不到写权限，数据段拿不到执行权限。
             let mut perm = u;
@@ -443,7 +525,7 @@ impl MemorySet {
             let start_va = VirtAddr::from(ph.vaddr);
             let end_va = VirtAddr::from(ph.vaddr + ph.memsz);
             let area = MapArea::new(start_va, end_va, MapType::Framed, perm);
-            max_end = VirtAddr::from(area.range().end);
+            max_end = VirtAddr::from(max_end.0.max(VirtAddr::from(area.range().end).0));
 
             let [fr, fw, fx] = flags_str(ph.flags);
             debug!(
@@ -479,7 +561,7 @@ impl MemorySet {
             None,
         );
 
-        (set, stack_top, elf.entry())
+        Ok((set, stack_top, elf.entry()))
     }
 
     /// 深拷贝一个用户地址空间。`fork` 的核心。
@@ -516,60 +598,6 @@ impl MemorySet {
         {
             let mut area = self.areas.remove(idx);
             area.unmap(&mut self.page_table);
-        }
-    }
-
-    /// 把这个地址空间的布局作为结构化事件报出去（第 15 周）。
-    ///
-    /// # 为什么按"段"报而不是把页表倒出来
-    ///
-    /// SV39 的三级页表有 512 × 512 × 512 个槽位。整棵树倒出来既慢
-    /// （每个字符一次 SBI 调用）又没人看得下去。
-    ///
-    /// 而**段**恰好是人脑理解地址空间的那个粒度：代码、只读数据、
-    /// 数据、栈、跳板页 —— 一共七八条。每条再附上首页的物理页号，
-    /// 于是"同一个虚拟地址在不同进程里落到不同物理页"这件事
-    /// 直接就看得见了，这才是分页的重点。
-    pub fn trace_layout(&self, pid: usize) {
-        if !crate::trace::ENABLED {
-            return;
-        }
-        for area in self.areas.iter() {
-            let range = area.range();
-            let perm = area.permission();
-            // 首页的物理页号。恒等映射时它等于虚拟页号 —— 这本身就是信息。
-            let ppn = self
-                .translate(range.start)
-                .map(|pte| pte.ppn().0)
-                .unwrap_or(0);
-            crate::event!(
-                "area",
-                "pid={} vpn={:#x} pages={} ppn={:#x} perm={}{}{}{}",
-                pid,
-                range.start.0,
-                range.end.0 - range.start.0,
-                ppn,
-                if perm.contains(MapPermission::R) {
-                    "R"
-                } else {
-                    "-"
-                },
-                if perm.contains(MapPermission::W) {
-                    "W"
-                } else {
-                    "-"
-                },
-                if perm.contains(MapPermission::X) {
-                    "X"
-                } else {
-                    "-"
-                },
-                if perm.contains(MapPermission::U) {
-                    "U"
-                } else {
-                    "-"
-                },
-            );
         }
     }
 
@@ -768,4 +796,9 @@ pub fn memory_set_test() {
     assert_eq!(stats().0, baseline, "地址空间销毁后页帧没有全部归还");
 
     info!("地址空间自检通过：Framed 映射、跨页拷贝、RAII 整体回收均正确");
+}
+pub fn compact_metadata() {
+    if let Some(k) = KERNEL_SPACE.exclusive_access().as_mut() {
+        k.areas.shrink_to_fit();
+    }
 }

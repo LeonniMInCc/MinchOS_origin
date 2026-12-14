@@ -33,20 +33,23 @@ use core::arch::global_asm;
 mod console;
 #[macro_use]
 mod logging;
+#[macro_use]
+mod trace;
+mod block;
 mod config;
 mod csr;
-mod drivers;
 mod fs;
 mod lang_items;
+
 mod mm;
 mod sbi;
+mod stats;
 mod sync;
 mod syscall;
 mod task;
 mod timer;
-#[macro_use]
-mod trace;
 mod trap;
+mod uart;
 
 // 把入口汇编整段嵌进来，让它参与链接
 global_asm!(include_str!("entry.asm"));
@@ -99,6 +102,7 @@ const BANNER: &str = r#"
 /// 注意范围是 `sbss..ebss` 而不是 `sbss_with_stack..ebss`：启动栈虽然
 /// 也在 `.bss` 里，但我们此刻正站在这个栈上，清了就等于锯自己坐的树枝。
 fn clear_bss() {
+    // SAFETY: Linker sbss..ebss is writable RAM excluding the live boot stack; boot clears it before globals are borrowed.
     (sym_addr!(sbss)..sym_addr!(ebss)).for_each(|addr| unsafe {
         (addr as *mut u8).write_volatile(0);
     });
@@ -141,88 +145,45 @@ fn print_memory_layout() {
     );
 }
 
-/// 持久化自检：往磁盘上一个真实文件里记启动次数。
-///
-/// 第 12 周的版本是直接往一个裸块里写计数。现在有了文件系统，
-/// 换成写一个**真正的文件** —— 这条路径会经过 `open` / `read` / `write`
-/// 和 inode 的分配与扩容，覆盖面大得多。
-///
-/// 连开几次能看到计数递增，说明：文件被创建了、内容写进去了、
-/// 落盘了、而且重启后还能按名字找回来。
-fn persistence_check() {
-    use fs::OpenFlags;
-
-    const COUNTER_FILE: &str = "bootcount";
-    let flags = OpenFlags::RDWR.with(OpenFlags::CREATE);
-
-    let Some(file) = fs::open_file(COUNTER_FILE, flags) else {
-        error!("持久化自检：打不开 {}", COUNTER_FILE);
-        return;
-    };
-
-    let count = file.read_all().first().copied().unwrap_or(0) + 1;
-    // read_all 会把读写位置推到文件末尾，所以要重新打开才能从头写。
-    // 真实系统里这一步是 lseek —— 我们还没有，重开一次等效。
-    let Some(file) = fs::open_file(COUNTER_FILE, flags) else {
-        return;
-    };
-    file.write_bytes(&[count]);
-    easy_fs::sync_all_blocks();
-
-    if count == 1 {
-        info!(
-            "持久化自检：这是这块盘的第 1 次启动（已创建文件 {}）",
-            COUNTER_FILE
-        );
-    } else {
-        info!(
-            "持久化自检：这是第 {} 次启动 —— 上次写进 {} 的内容确实留在磁盘上了",
-            count, COUNTER_FILE
-        );
-    }
-
-    let (hits, misses, evictions) = easy_fs::block_cache_stats();
-    debug!(
-        "块缓存：命中 {}，未命中 {}，淘汰 {}",
-        hits, misses, evictions
-    );
-}
-
 /// 内核的 Rust 入口。由 `entry.asm` 在支起栈之后调用，永不返回。
 #[no_mangle]
 pub fn rust_main() -> ! {
     clear_bss();
 
     println!("{}", BANNER);
-    // 版本号只有 Cargo.toml 一个来源。之前这里写死过一次，
-    // 结果它一路涨到 v0.15 而 Cargo.toml 还停在 0.12。
     println!(
         "       CCNUOS v{} — RISC-V 64 (SV39) 教学操作系统",
         env!("CARGO_PKG_VERSION")
     );
-    println!("       第十五周：结构化事件输出 / 教学可视化\n");
+    println!("       第十五周：结构化事件 / 离线教学可视化\n");
 
     info!("内核已进入 S 态，启动栈可用，.bss 已清零");
     print_memory_layout();
 
+    event!(
+        "begin",
+        "version=1 detail={} tick_us={}",
+        trace::DETAIL as usize,
+        timer::tick_us()
+    );
     mm::init();
     mm::self_test();
     mm::enable_paging(); // 此后每一次访存都要经过 MMU
-
-    if !drivers::init() || !fs::mount() {
-        panic!("没有可用的文件系统 —— 用户程序都在盘上，无法继续");
+    block::init();
+    if !fs::init() {
+        sbi::shutdown(true);
     }
-    persistence_check();
+    // Mount cache residency is explicit; audit starts with an empty cache.
+    fs::clear_cache();
 
     trap::init();
+    uart::init();
     trap::enable_timer_interrupt();
-    trap::enable_external_interrupt();
-    drivers::uart::init();
     timer::set_next_trigger(); // 上好第一次闹钟，之后由 trap_handler 续期
 
     // 记下用户态启动前的页帧用量，退出时核对有没有泄漏
     mm::record_baseline();
-    trace::banner();
+    mm::record_heap_baseline();
     task::add_initproc();
 
     // 一去不回：进入 idle 控制流，不断从就绪队列取进程来跑。

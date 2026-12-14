@@ -26,9 +26,14 @@ const KERNEL_TEXT: usize = 0x8020_0000;
 
 #[no_mangle]
 pub fn main() -> i32 {
-    println!("  [越权] 我要直接往内核代码段 {:#x} 写一个字节。", KERNEL_TEXT);
+    println!(
+        "  [越权] 我要直接往内核代码段 {:#x} 写一个字节。",
+        KERNEL_TEXT
+    );
     println!("  [越权] 第 6 周之前这会成功，而且内核不会察觉。");
 
+    // SAFETY: Intentional invalid-address negative test, NOT a sound Rust pointer operation: this address is not a valid user allocation.
+    // MMU is expected to trap the volatile store, but that expectation does not prove Rust-level safety (see safety-review.md).
     unsafe {
         (KERNEL_TEXT as *mut u8).write_volatile(0x42);
     }

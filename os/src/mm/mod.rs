@@ -21,7 +21,7 @@ pub mod elf;
 mod frame_allocator;
 mod heap_allocator;
 mod memory_set;
-mod page_table;
+pub mod page_table;
 
 #[allow(unused_imports)]
 pub use address::{PhysAddr, PhysPageNum, VirtAddr, VirtPageNum};
@@ -62,4 +62,28 @@ pub fn self_test() {
     frame_allocator::frame_test();
     page_table::page_table_test();
     memory_set::memory_set_test();
+}
+static HEAP_BASELINE: core::sync::atomic::AtomicUsize = core::sync::atomic::AtomicUsize::new(0);
+pub fn compact_metadata() {
+    memory_set::compact_metadata();
+    frame_allocator::compact_metadata();
+}
+pub fn record_heap_baseline() {
+    compact_metadata();
+    let n = heap_allocator::stats().0;
+    HEAP_BASELINE.store(n, core::sync::atomic::Ordering::Relaxed);
+    info!("堆基线：{} B（FS 挂载对象常驻，块缓存已清空）", n);
+}
+pub fn allocation_stats() -> (usize, usize) {
+    (frame_allocator::stats().0, heap_allocator::stats().0)
+}
+pub fn report_heap() {
+    let before = HEAP_BASELINE.load(core::sync::atomic::Ordering::Relaxed);
+    let now = heap_allocator::stats().0;
+    info!(
+        "堆核对：基线 {} B，现在 {} B，差值 {} B",
+        before,
+        now,
+        now as isize - before as isize
+    );
 }

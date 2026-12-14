@@ -320,10 +320,28 @@ pub fn translated_byte_buffer(
     ptr: usize,
     len: usize,
 ) -> Option<Vec<&'static mut [u8]>> {
+    translated_buffer(token, ptr, len, false)
+}
+pub fn translated_write_buffer(
+    token: usize,
+    ptr: usize,
+    len: usize,
+) -> Option<Vec<&'static mut [u8]>> {
+    translated_buffer(token, ptr, len, true)
+}
+fn translated_buffer(
+    token: usize,
+    ptr: usize,
+    len: usize,
+    write: bool,
+) -> Option<Vec<&'static mut [u8]>> {
     if len == 0 {
         return Some(Vec::new());
     }
     let end = ptr.checked_add(len)?;
+    if end > (1usize << 38) {
+        return None;
+    }
 
     let page_table = PageTable::from_token(token);
     let mut buffers = Vec::new();
@@ -332,7 +350,9 @@ pub fn translated_byte_buffer(
     while cur < end {
         let va = VirtAddr::from(cur);
         let pte = page_table.translate(va.floor())?;
-        if !pte.flags().contains(PTEFlags::U | PTEFlags::R) {
+        if !pte.flags().contains(PTEFlags::U | PTEFlags::R)
+            || (write && !pte.flags().contains(PTEFlags::W))
+        {
             return None; // 没映射、或者是一个用户无权访问的内核页
         }
         let offset = va.page_offset();
@@ -480,7 +500,11 @@ pub fn translated_str(token: usize, ptr: usize, max_len: usize) -> Option<String
     let page_table = PageTable::from_token(token);
     let mut bytes = Vec::new();
     for i in 0..max_len {
-        let va = VirtAddr::from(ptr.checked_add(i)?);
+        let addr = ptr.checked_add(i)?;
+        if addr >= 1usize << 38 {
+            return None;
+        }
+        let va = VirtAddr::from(addr);
         let pte = page_table.translate(va.floor())?;
         if !pte.flags().contains(PTEFlags::U | PTEFlags::R) {
             return None;
@@ -512,6 +536,9 @@ pub fn translated_refmut<T>(token: usize, ptr: usize) -> Option<&'static mut T> 
     let pa: PhysAddr = pte.ppn().into();
     // SAFETY: 上面已验证该页在用户空间可写、且 T 不跨页；
     // 内核恒等映射了全部物理内存，所以物理地址可以直接当指针用。
+    // SAFETY: These checks alone are insufficient: caller must additionally ensure canonical ptr,
+    // T alignment/validity, owned live frame and unique borrowing. This safe helper
+    // does not enforce those obligations; sys_pipe currently calls it (see safety-review.md).
     Some(unsafe { &mut *((pa.0 + va.page_offset()) as *mut T) })
 }
 

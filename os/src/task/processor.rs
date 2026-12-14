@@ -88,54 +88,43 @@ pub fn current_trap_cx() -> &'static mut TrapContext {
 pub fn run_tasks() -> ! {
     loop {
         let Some(task) = fetch_task() else {
-            // 就绪队列空了。本项目还没有阻塞（没有 I/O 等待、没有睡眠），
-            // 所以"队列空"就等于"活干完了"。
-            //
-            // 有了阻塞之后这里不能直接关机 —— 那时要区分"没人可跑"
-            // 和"大家都在等 I/O"，后者应该 wfi 等中断。
-            // 有人在等 I/O：硬件迟早会来中断把它叫醒。用 wfi 睡着等，
-            // 别空转烧 CPU（在真机上这直接关系到发热和功耗）。
-            //
-            // 注意 wfi 只是"停下等中断"，即使 sstatus.SIE = 0 也会被
-            // pending 的中断唤醒 —— 这正是我们要的。
-            if super::io_blocked_count() > 0 {
-                // 先主动问一趟 PLIC。内核态中断只会挂起不会送达，
-                // 而此刻没有用户态可回 —— 不自己来这一趟就永远醒不了。
-                if crate::drivers::poll_external() {
-                    continue; // 处理了，下一轮就有活干
+            if crate::uart::io_blocked_count() > 0 {
+                if crate::uart::poll_external() {
+                    continue;
                 }
-                // 确实没事做。睡着等下一个中断，别空转烧 CPU。
-                // SAFETY: wfi 最坏情况是立刻返回。
-                unsafe { core::arch::asm!("wfi") };
+                event!("idle", "reason=io");
+                crate::uart::idle_wait();
                 continue;
             }
-
-            let stuck = super::blocked_count();
-            if stuck > 0 {
-                // 没人能跑，但还有人在等 —— 它们在等的东西永远不会来了。
-                // 这就是死锁。**必须报出来**：一次死锁如果表现成
-                // "系统正常关机"，是最糟糕的失败方式。
+            if super::blocked_count() != 0 {
                 error!(
                     "死锁：就绪队列已空，但还有 {} 个进程阻塞在等待队列上",
-                    stuck
+                    super::blocked_count()
                 );
-                // 这里**不做**页帧核对：死锁的进程还占着内存，
-                // 报出来的"泄漏"是必然的，只会混淆视听。
-                error!("（死锁进程仍占用着内存，故跳过页帧核对）");
+                crate::fs::sync();
+                crate::trace::finish("deadlock");
                 shutdown(true);
             }
-            let lost = crate::drivers::uart::dropped();
-            if lost > 0 {
-                warn!("串口输入缓冲区溢出，共丢弃 {} 个字符", lost);
-            }
+            // 没有就绪任务或阻塞任务，此时才允许正常关机。
             info!("就绪队列已空，全部进程执行完毕");
             // initproc 没有父进程，没人 waitpid 它 —— 内核这边主动撒手，
             // 让它的页表和内核栈也走完 RAII 回收，核对才有意义。
             super::release_initproc();
+            crate::sync::clear_objects();
+            crate::fs::sync();
+            easy_fs::sync_all_blocks();
+            crate::fs::clear_cache();
             crate::mm::report_leak();
+            super::manager::trim_empty();
+            super::pid::trim_empty();
+            crate::mm::compact_metadata();
+            crate::mm::report_heap();
+            crate::stats::report();
+            crate::trace::finish("ok");
             shutdown(false);
         };
 
+        event!("sched", "pid={}", task.pid());
         let (idle_cx, next_cx) = {
             let mut processor = PROCESSOR.exclusive_access();
             let idle_cx = &raw mut processor.idle_task_cx;
@@ -145,7 +134,6 @@ pub fn run_tasks() -> ! {
             let next_cx = &raw const inner.task_cx;
             drop(inner);
 
-            crate::event!("sched", "pid={}", task.pid());
             processor.current = Some(task);
             (idle_cx, next_cx)
             // processor 在这里析构 —— 必须的，__switch 之后我们就离开
@@ -169,7 +157,9 @@ pub fn schedule(switched_task_cx: *mut TaskContext) {
         let processor = PROCESSOR.exclusive_access();
         &raw const processor.idle_task_cx
     };
-    // SAFETY: 两个指针都指向有效的 TaskContext。
+    // SAFETY: switched_task_cx is the caller-owned live task context (or exit scratch);
+    // idle_cx is PROCESSOR storage. All RefMut guards are dropped before assembly
+    // saves/restores ra/sp/s0..s11, and the destination stack remains mapped.
     unsafe {
         __switch(switched_task_cx, idle_cx);
     }

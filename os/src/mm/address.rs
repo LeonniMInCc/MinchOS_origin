@@ -263,6 +263,8 @@ impl PhysPageNum {
     /// 不会在帧被回收之后继续使用返回的引用**。
     pub fn get_pte_array(&self) -> &'static mut [super::page_table::PageTableEntry] {
         let pa: PhysAddr = (*self).into();
+        // SAFETY: Caller must supply an owned live page-table frame, identity mapped and page aligned; 512 PTEs fit.
+        // Caller must not alias this mutable slice or retain it after FrameTracker release; the safe signature does not enforce this.
         unsafe { core::slice::from_raw_parts_mut(pa.0 as *mut _, PTES_PER_PAGE) }
     }
 
@@ -283,6 +285,8 @@ impl PhysPageNum {
     /// 把这一页当作 4096 个字节来看。装载用户程序、清零页面时用。
     pub fn get_bytes_array(&self) -> &'static mut [u8] {
         let pa: PhysAddr = (*self).into();
+        // SAFETY: Caller must own a live identity-mapped frame and prevent overlapping references for this 4096-byte slice.
+        // The returned static lifetime is not a guarantee that a recycled frame remains valid.
         unsafe { core::slice::from_raw_parts_mut(pa.0 as *mut u8, PAGE_SIZE) }
     }
 
@@ -305,6 +309,8 @@ impl PhysPageNum {
     /// 把这一页的开头当作一个 `T`。
     pub fn get_mut<T>(&self) -> &'static mut T {
         let pa: PhysAddr = (*self).into();
+        // SAFETY: Caller must ensure a live identity-mapped frame contains an initialized valid T, with size/alignment fitting the page.
+        // It must also exclude aliases and drop the reference before frame reclamation; these are not enforced by this safe API.
         unsafe { &mut *(pa.0 as *mut T) }
     }
 

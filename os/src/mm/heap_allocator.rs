@@ -63,6 +63,7 @@ impl FreeList {
     /// # Safety
     ///
     /// `block` 必须指向一块至少 `size_of::<usize>()` 字节、当前无人使用的内存。
+    /// SAFETY: block must also be usize-aligned, writable and absent from every free list.
     unsafe fn push(&mut self, block: *mut usize) {
         *block = self.head as usize;
         self.head = block;
@@ -171,7 +172,8 @@ impl BuddyAllocator {
     ///
     /// # Safety
     ///
-    /// 由 [`GlobalAlloc`] 的契约保证。
+    /// SAFETY: layout must be nonzero and valid under GlobalAlloc; free lists contain
+    /// disjoint aligned live heap blocks, exclusively owned by this allocator.
     unsafe fn alloc(&mut self, layout: Layout) -> *mut u8 {
         let size = Self::block_size(&layout);
         let class = size.trailing_zeros() as usize;
@@ -260,17 +262,22 @@ const fn prev_power_of_two(n: usize) -> usize {
 /// `Box` / `Vec` / `String` / `BTreeMap` 就全都能用了。
 struct LockedHeap(UPSafeCell<BuddyAllocator>);
 
+// SAFETY: Single-hart SIE=0 plus exclusive_access serializes the buddy lists; aligned disjoint blocks come from HEAP_SPACE.
+// Allocation paths do not recursively allocate; deallocation relies on GlobalAlloc exact-layout/live-pointer obligations.
 unsafe impl GlobalAlloc for LockedHeap {
+    // SAFETY: Forward the valid nonzero GlobalAlloc layout under the exclusive allocator borrow; returned blocks are disjoint.
     unsafe fn alloc(&self, layout: Layout) -> *mut u8 {
         self.0.exclusive_access().alloc(layout)
     }
 
+    // SAFETY: GlobalAlloc caller must pass a still-live allocation from this heap with its original layout, exactly once.
     unsafe fn dealloc(&self, ptr: *mut u8, layout: Layout) {
         self.0.exclusive_access().dealloc(ptr, layout)
     }
 }
 
 #[global_allocator]
+// SAFETY: All allocator accesses are on one hart with SIE=0 and release RefMut before any scheduling point.
 static HEAP_ALLOCATOR: LockedHeap = LockedHeap(unsafe { UPSafeCell::new(BuddyAllocator::empty()) });
 
 /// 内核堆空间。

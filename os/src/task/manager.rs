@@ -38,3 +38,8 @@ pub fn add_task(task: Arc<TaskControlBlock>) {
 pub fn fetch_task() -> Option<Arc<TaskControlBlock>> {
     TASK_MANAGER.exclusive_access().ready_queue.pop_front()
 }
+pub fn trim_empty() {
+    let mut m = TASK_MANAGER.exclusive_access();
+    assert!(m.ready_queue.is_empty());
+    m.ready_queue.shrink_to_fit();
+}
