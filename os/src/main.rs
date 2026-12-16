@@ -126,20 +126,11 @@ fn print_memory_layout() {
 /// 内核的 Rust 入口。由 `entry.asm` 在支起栈之后调用，永不返回。
 #[no_mangle]
 pub fn rust_main() -> ! {
-    // TODO: 第 1 章任务 1：在进入任何依赖全局变量的逻辑前清零 .bss。
-    // clear_bss();
-    let _ = clear_bss as fn();
-
-    // TODO: 第 1 章任务 2：用 SBI 串口输出接好 println!/info!，
-    // 打印课程要求的启动横幅、S 态入口确认和内存布局。
-    let _ = BANNER;
-    println!("CCNUOS v0.1 starter");
-
-    // TODO: 第 1 章任务 3：调用 print_memory_layout()，确认链接脚本导出的
-    // .text/.rodata/.data/.bss/boot_stack/kernel total 区间都正确。
-    let _ = print_memory_layout as fn();
-
-    // 当前 starter 会正常关机，但不会通过本章 selfcheck。
-    // 完成上面的 TODO 后，提交 ch01 分支让平台判题。
+    clear_bss();
+    println!("{}", BANNER);
+    println!("CCNUOS v0.1.0 — RISC-V 64");
+    info!("内核已进入 S 态，启动栈可用，.bss 已清零");
+    print_memory_layout();
+    info!("第一周目标达成，主动关机");
     sbi::shutdown(false)
 }
