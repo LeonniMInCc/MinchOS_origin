@@ -2,6 +2,10 @@
 
 使用 Rust 在 RISC-V 64 位 QEMU 环境中逐步实现操作系统课程 Level B 实验，长期目标是探索微内核设计。早期 Go 进程管理模拟保留作为学习记录。
 
+## 16 章实验导航
+
+[实验流程、各章源码、验证方法与未决项](docs/experiments.md) · [最终实现](https://github.com/LeonniMInCc/MinchOS_origin/tree/campus/ch16)
+
 ## 当前进度
 
 - 2026-11-06：完整归档校园项目。`campus/` 为校园 main 源码快照；所有章节历史见 `campus/ch01`—`campus/ch16` 分支。同步结构及后续约定见[校园项目同步](docs/校园项目同步.md)。
